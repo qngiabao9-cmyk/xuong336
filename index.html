@@ -297,9 +297,19 @@ function nvlSel(id,val,showKto){let h='<option value="">— Chọn —</option>'
 /* tổng số lượng theo đơn vị, vd "34 kiện · 1.052 kg" */
 function sumUnits(list){const u={};list.forEach(x=>{const k=x.unit||'';u[k]=(u[k]||0)+(+x.qty||0)});return Object.keys(u).map(k=>fmtQ(u[k])+' '+k).join(' + ')}
 function kNhChips(){const cnt={};S.dc.filter(x=>x.status==='kho').forEach(x=>{const g=nhkOf(x.item);cnt[g]=(cnt[g]||0)+1});
-  return `<div class="chips" style="margin:0 0 10px"><button data-act="k-nh" data-v="" class="${!S.knh?'on':''}">Tất cả (${S.dc.filter(x=>x.status==='kho').length})</button>${NHK.filter(g=>cnt[g[0]]||S.knh===g[0]).map(g=>`<button data-act="k-nh" data-v="${g[0]}" class="${S.knh===g[0]?'on':''}">${esc(g[1])}${cnt[g[0]]?' ('+cnt[g[0]]+')':''}</button>`).join('')}</div>`}
+  return `<div class="chips" style="margin:0 0 10px"><button data-act="k-nh" data-v="" class="${!S.knh?'on':''}">Tất cả (${S.dc.filter(x=>x.status==='kho').length})</button>${NHK.filter(g=>g[0]!=='khac'||cnt.khac).map(g=>`<button data-act="k-nh" data-v="${g[0]}" class="${S.knh===g[0]?'on':''}">${esc(g[1])} (${cnt[g[0]]||0})</button>`).join('')}</div>`}
+/* nhóm: kiện có tem (nếu có) + tồn hàng rời lấy từ đợt kiểm kê gốc / mới nhất, + các mã trong nhóm */
+function nhRoi(g,a){const ls=S.nvl.filter(n=>nhkOf(n.code)===g),inf=nhkInfo(g),gd=S.kd.filter(x=>!x.goc&&x.status==='chot').sort((p,q)=>(q.date+q.ts>p.date+p.ts?1:-1))[0],gm={};
+  if(gd)kkEffC(gd.id).forEach(l=>{if(l.kind==='ma')gm[l.ref]=(gm[l.ref]||0)+(+l.qty||0)});
+  const k=a.filter(x=>x.status==='kho');
+  const head=`<div class="nhh"><b>${esc(inf[1])}</b> <span class="mut">· ${k.length?k.length+' kiện có tem · '+esc(sumUnits(k)):'chưa có kiện có tem'}</span></div>`;
+  const tb=`<div class="card"><h2>Các mã trong nhóm${gd?' · tồn hàng rời theo '+esc(gd.name):''}</h2>${ls.map(n=>{const m=gm[n.code];const kk=k.filter(x=>x.item===n.code);return `<div class="row"><div class="t"><div class="n">${esc(n.name)}</div><div class="s">${esc(n.code)}${n.mkt?' · KTO '+esc(n.mkt):''}</div></div><span>${kk.length?kk.length+' kiện · '+fmtQ(kk.reduce((s,x)=>s+(+x.qty||0),0))+' '+esc(n.unit):(m!==undefined?fmtQ(m)+' '+esc(n.unit):'<span class="mut">chưa có số</span>')}</span></div>`}).join('')}</div>`;
+  return head+tb+(k.length?a.length?'':'':'')+(a.length?kListItems(a):'')}
+function kListItems(a){const g={};a.forEach(x=>{(g[x.item]=g[x.item]||[]).push(x)});
+  return Object.keys(g).sort().map(it=>{const k=g[it].filter(x=>x.status==='kho');return `<div class="card"><h2>${esc(itemName(it))} <span class="mut" style="font-weight:400">${esc(it)} · ${k.length} kiện</span></h2>${g[it].map(kRow).join('')}</div>`}).join('')}
 function kList(){
   const a=S.dc.filter(x=>(!S.knh||nhkOf(x.item)===S.knh)&&kMatch(x,S.kq.trim())).sort((p,q)=>(p.date+p.id<q.date+q.id?-1:1));
+  if(S.knh&&!S.kq.trim())return nhRoi(S.knh,a);
   if(!a.length)return `<div class="card mut">${S.dc.length?'Không tìm thấy kiện nào khớp.':'Chưa có kiện nào trong kho.'}${canKho()&&!S.dc.length?' Bấm “＋ Nhập kho” để bắt đầu.':''}</div>`;
   const g={};a.forEach(x=>{(g[x.item]=g[x.item]||[]).push(x)});
   const byN={};Object.keys(g).forEach(it=>{(byN[nhkOf(it)]=byN[nhkOf(it)]||[]).push(it)});

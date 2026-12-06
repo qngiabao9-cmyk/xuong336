@@ -376,6 +376,7 @@ function vtForm(c,p){
 }
 /* ---------- KHO đợt 2: phiếu nhập · xếp hàng · kiểm kê · hao hụt · quét QR · in tem ---------- */
 const PNST={du:'✓ Đủ',cho:'⏳ Chờ NCC',bu:'✓ Đã giao bù',huy:'✕ Đã huỷ'};
+function pnTongTag(p){if(p.status==='huy')return'';return p.tong?`<span class="st duyet">✓ Tổng ${esc(p.tong)}</span>`:p.chepTs?'<span class="st cho">📋 Đã chép · chờ số Tổng</span>':'<span class="st tra">⚠ Chưa sang Tổng</span>'}
 const KDK={goc:'Chốt tồn gốc',dk:'Kiểm kê định kỳ',bs:'Kiểm bổ sung'};
 /* số kiểu VN / Excel: 36,5 · 36.5 · 1.053,6 · 1,053.6 */
 const numVN=v=>{let s=String(v==null?'':v).trim().replace(/\s/g,'');if(!s)return NaN;
@@ -445,8 +446,9 @@ function grpLines(L){const g={};L.forEach(l=>{const r=g[l.item]||(g[l.item]={ite
 function idRange(ids){const a=ids.filter(Boolean).slice().sort();return a.length?(a.length>1?a[0]+' → '+a[a.length-1]:a[0]):''}
 function rPn(){
   const a=S.pn.slice().sort((p,q)=>(q.date+q.ts>p.date+p.ts?1:-1));
-  return (canKho()?`<div class="btns" style="margin:0 0 10px"><button class="pri" data-act="pf-open" data-m="moi">🧾 Phiếu nhập mới</button>${chu()?'<button data-act="pf-open" data-m="san">📥 Nhập kiện có mã sẵn</button>':''}</div>`:'')+
-  (a.length?`<div class="card">${a.map(p=>`<div class="row" data-act="pn-open" data-id="${esc(p.id)}"><div class="t"><div class="n">${esc(p.id)} · ${esc(p.ncc||'(chưa ghi NCC)')}</div><div class="s">${dmy(p.date)} · ${esc(p.nhanKien)} kiện · ${fmtQ(p.nhanKg)}${p.so?' · '+esc(p.so):''}${p.ref?' · bù cho '+esc(p.ref):''}</div></div><span class="st ${p.status==='cho'?'cho':p.status==='huy'?'tra':'duyet'}">${PNST[p.status]||esc(p.status)}</span></div>`).join('')}</div>`:'<div class="card mut">Chưa có phiếu nhập (150 ngày gần đây).</div>');
+  const nt=a.filter(p=>p.status!=='huy'&&!p.tong).length;
+  return (nt&&chu()?`<div class="card" style="border-left:4px solid #e0a000">⚠ <b>${nt} phiếu</b> chưa có số phiếu bên App Tổng. Bấm vào phiếu để chép hoặc ghi số.</div>`:'')+(canKho()?`<div class="btns" style="margin:0 0 10px"><button class="pri" data-act="pf-open" data-m="moi">🧾 Phiếu nhập mới</button>${chu()?'<button data-act="pf-open" data-m="san">📥 Nhập kiện có mã sẵn</button>':''}</div>`:'')+
+  (a.length?`<div class="card">${a.map(p=>`<div class="row" data-act="pn-open" data-id="${esc(p.id)}"><div class="t"><div class="n">${esc(p.id)} · ${esc(p.ncc||'(chưa ghi NCC)')}</div><div class="s">${dmy(p.date)} · ${esc(p.nhanKien)} kiện · ${fmtQ(p.nhanKg)}${p.so?' · '+esc(p.so):''}${p.ref?' · bù cho '+esc(p.ref):''}</div><div class="s">${pnTongTag(p)}</div></div><span class="st ${p.status==='cho'?'cho':p.status==='huy'?'tra':'duyet'}">${PNST[p.status]||esc(p.status)}</span></div>`).join('')}</div>`:'<div class="card mut">Chưa có phiếu nhập (150 ngày gần đây).</div>');
 }
 function pfOpen(mode,ref){const r=ref?S.pn.find(x=>x.id===ref):null;
   S.pf={mode,ref:ref||'',lines:[],h:{date:mode==='san'?'':S.today,ncc:r?r.ncc:'',so:r?r.so:'',ctKien:'',ctKg:'',loc:S.lastLoc||'T',note:'',cho:false,du:false,item:S.lastItem||''}};pfForm()}
@@ -526,9 +528,10 @@ function pnSheet(id){const p=S.pn.find(x=>x.id===id);if(!p){closeSheet();return}
   sheet(`<h2>🧾 ${esc(p.id)}</h2><div class="mut">${esc(dLabel(p.date))} · ${esc(p.by)} · <span class="st ${p.status==='cho'?'cho':p.status==='huy'?'tra':'duyet'}">${PNST[p.status]||esc(p.status)}</span></div>
   <div class="card"><div><b>${esc(p.ncc||'(chưa ghi NCC)')}</b>${p.so?' · '+esc(p.so):''}</div><div>Nhận ${esc(p.nhanKien)} kiện · ${fmtQ(p.nhanKg)}${p.ctKien||p.ctKg?` <span class="mut">(chứng từ ${esc(p.ctKien||'?')} kiện / ${p.ctKg?fmtQ(p.ctKg):'?'})</span>`:''}</div>
   ${p.ref?`<div class="mut">Giao bù cho ${esc(p.ref)}</div>`:''}${bu.length?`<div class="mut">Đã có phiếu giao bù: ${bu.map(x=>esc(x.id)).join(', ')}</div>`:''}${p.note?`<div class="mut">${esc(p.note)}</div>`:''}<div class="mut">Để ở lúc nhập: ${esc(vtPath(p.loc))}</div></div>
+  <div class="card"><div><b>App Tổng</b> ${pnTongTag(p)}</div>${p.tong?`<div class="mut">Số phiếu Tổng ${esc(p.tong)} · ${esc(p.tongBy)}${p.tongTs?' · '+esc(dLabel(new Date(+p.tongTs).toISOString().slice(0,10))):''}. Phiếu này đã có bên Tổng: chép lại sẽ bị nhập trùng.</div>`:p.chepTs?`<div class="mut">Đã chép lúc ${esc(new Date(+p.chepTs).toLocaleString('vi-VN'))}. Sau khi Tổng ghi xong, ghi số phiếu Tổng vào đây.</div>`:'<div class="mut">Chưa chép sang Tổng.</div>'}${chu()&&p.status!=='huy'?`<div class="btns"><button data-act="pn-tong" data-id="${esc(p.id)}">🔗 ${p.tong?'Sửa':'Ghi'} số phiếu bên Tổng</button></div>`:''}</div>
   <table><tr><th>NVL</th><th>Kiện</th><th>Số lượng</th></tr>${g.map(r=>`<tr><td>${esc(itemName(r.item))}<div class="mut">${esc(r.item)}${mktOf(r.item)?' · KTO '+esc(mktOf(r.item)):''} · ${esc(idRange(r.ids))}</div></td><td>${r.n}</td><td>${fmtQ(r.q)}</td></tr>`).join('')}</table>
   <details style="margin-top:8px"><summary>Danh sách ${L.length} kiện</summary>${L.map(l=>`<div class="mut">${esc(l.id)} · ${esc(itemName(l.item))} · ${fmtQ(l.qty)}</div>`).join('')}</details>
-  <div class="btns" style="flex-direction:column"><button class="pri" data-act="pn-copy" data-id="${esc(p.id)}">📋 Chép phiếu cho App Tổng</button>${p.status!=='huy'?`<button data-act="pn-tem" data-id="${esc(p.id)}">🖨 Đưa tem cả phiếu vào hàng chờ in</button>`:''}
+  <div class="btns" style="flex-direction:column"><button class="${p.tong?'':'pri'}" data-act="pn-copy" data-id="${esc(p.id)}">📋 Chép phiếu cho App Tổng</button>${p.status!=='huy'?`<button data-act="pn-tem" data-id="${esc(p.id)}">🖨 Đưa tem cả phiếu vào hàng chờ in</button>`:''}
   ${p.status==='cho'&&canKho()?`<button data-act="pf-open" data-m="moi" data-ref="${esc(p.id)}">＋ Phiếu giao bù (NCC giao thêm)</button>`:''}
   ${chu()&&p.status!=='huy'?`<button class="del" data-act="pn-huy" data-id="${esc(p.id)}">Huỷ phiếu nhập sai</button>`:''}<button data-act="close">Đóng</button></div>`)}
 
@@ -930,7 +933,14 @@ document.addEventListener('click',async e=>{
     case 'pf-rm':pfRead();S.pf.lines=S.pf.lines.filter(l=>l.item!==D.i);pfForm();break;
     case 'pf-save':pfSave();break;
     case 'pn-open':pnSheet(D.id);break;
-    case 'pn-copy':{const p=S.pn.find(x=>x.id===D.id);if(p)copyText(pnTsv(p));break}
+    case 'pn-copy':{const p=S.pn.find(x=>x.id===D.id);if(!p)break;
+      if(p.tong&&!confirm('Phiếu này đã có bên App Tổng ('+p.tong+'). Chép lại dễ bị nhập trùng. Vẫn chép?'))break;
+      copyText(pnTsv(p));if(!p.tong)act('pnChep',{id:p.id});break}
+    case 'pn-tong':{const p=S.pn.find(x=>x.id===D.id);if(!p)break;
+      const v=prompt('Số phiếu nhập bên App Tổng (vd PN2611-004). Để trống = bỏ liên kết:',p.tong||'');if(v===null)break;
+      const t=v.trim().toUpperCase().replace(/\s+/g,'');const dup=t&&S.pn.find(x=>x.id!==p.id&&x.tong===t&&x.status!=='huy');
+      if(dup&&!confirm('Số '+t+' đã gắn với phiếu '+dup.id+'. Vẫn gắn cho phiếu này (vd phiếu giao bù cùng một phiếu Tổng)?'))break;
+      act('pnTong',{id:p.id,tong:t,force:dup?1:0}).then(ok=>{if(ok){toast(t?'Đã ghi số phiếu Tổng.':'Đã bỏ liên kết.');pnSheet(p.id)}});break}
     case 'pn-tem':{const p=S.pn.find(x=>x.id===D.id);if(p){const n=qAdd(pnLines(p).filter(l=>S.dc.some(y=>y.id===l[0])).map(l=>temK(l[0],l[1],l[2],p.ncc,p.date)));toast('Đã thêm '+n+' tem vào hàng chờ in.')}break}
     case 'pn-huy':{if(!confirm('Huỷ phiếu '+D.id+'? Chỉ huỷ được khi chưa kiện nào được chuyển / xuất.'))break;const n=prompt('Lý do huỷ:','');if(n!==null)actU('pnHuy',{id:D.id,note:n},'Đã huỷ phiếu '+D.id+'.');break}
     case 'xh-open':S.xh=null;if(S.tab!=='kho'){S.tab='kho';render()}xhForm();break;

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Xưởng 336 – index.html v4.7b (07/12/2026): 🛒 Kiểm đơn An Khang (đọc app donAK, chỉ đọc). v4.7: 🏷 Kho TP, 🧺 Kho BTP (tồn = kiểm kê + nhập/xuất sau đó), 🏭 Xuất kho vào SX (phiếu từ ảnh Zalo → CSV, trừ kiện FIFO / tồn rời); máy chủ ở tệp KhoTP.gs. v4.6: 💰 Lương (chỉ Giám đốc; tệp Luong.gs). v4.4: nối phiếu nhập với App Tổng. v4.1: mã chung theo app Tổng, BTP:<mã TP>, mã nhân viên, hao hụt chỉ Giám đốc. v4.0: Kho đợt 2. v3.x: OEE, nút Máy. v2.x: chấm công tại xưởng, bộ đếm ESP32. -->
+<!-- Xưởng 336 – index.html v4.9b (07/12/2026): 📂 nhập packing list Excel/CSV ngay trên app, tự nhớ mã. v4.9: 📥 Nhập NVL (chứng từ NCC → Claude đọc → duyệt → tem QR từng kiện). v4.8: 📷 gửi ảnh phiếu xuất / kiểm kê → Claude đọc 17:40 → duyệt trong app. v4.7b: 🛒 Kiểm đơn An Khang (đọc app donAK, chỉ đọc). v4.7: 🏷 Kho TP, 🧺 Kho BTP (tồn = kiểm kê + nhập/xuất sau đó), 🏭 Xuất kho vào SX (phiếu từ ảnh Zalo → CSV, trừ kiện FIFO / tồn rời); máy chủ ở tệp KhoTP.gs. v4.6: 💰 Lương (chỉ Giám đốc; tệp Luong.gs). v4.4: nối phiếu nhập với App Tổng. v4.1: mã chung theo app Tổng, BTP:<mã TP>, mã nhân viên, hao hụt chỉ Giám đốc. v4.0: Kho đợt 2. v3.x: OEE, nút Máy. v2.x: chấm công tại xưởng, bộ đếm ESP32. -->
 <html lang="vi">
 <head>
 <meta charset="utf-8">
@@ -143,7 +143,7 @@ function hideSplash(){const s=$('splash');if(s)s.remove()}
 
 /* ---------- gọi máy chủ ---------- */
 let busyN=0;function busy(d){busyN=Math.max(0,busyN+d);$('reload').textContent=busyN?'⏳':'↻'}
-const READ_A={ver:1,who:1,load:1,ping:1,hh:1,lgLoad:1,akLoad:1};
+const READ_A={ver:1,who:1,load:1,ping:1,hh:1,lgLoad:1,akLoad:1,anhGet:1};
 function callOnce(action,p){return new Promise((ok,no)=>{
   if(!GAS){
     if(!/^https:\/\/script\.google\.com\/.+\/exec$/.test(API)){no(new Error('Chưa khai báo địa chỉ máy chủ trong tệp config.js.'));return}
@@ -163,7 +163,7 @@ async function call(action,p){busy(1);try{
 function fail(e){const m=String((e&&e.message)||e);console.error(e);if(m==='AUTH')logout();if(m==='GONE')act('load');toast(ERR[m]||('Không thực hiện được: '+m))}
 function apply(d){
   if(d.token){token=d.token;try{localStorage.setItem('x336tok',token)}catch(e){}}
-  ['me','users','may','sp','kh','sl','dm','cc','vt','nvl','dc','kls','pn','kd','kk','kmh','dmuc','nhom','nv','dt','logs','lydo','site','allUsers','roi'].forEach(k=>{if(d[k]!==undefined)S[k]=d[k]});
+  ['me','users','may','sp','kh','sl','dm','cc','vt','nvl','dc','kls','pn','kd','kk','kmh','dmuc','nhom','nv','dt','logs','lydo','site','allUsers','roi','ac'].forEach(k=>{if(d[k]!==undefined)S[k]=d[k]});
   if(d.on)S.on=d.on;if(d.ver)S.ver=d.ver;
   if(d.today){if(!S.d||S.d===S.today)S.d=d.today;S.today=d.today}
   S.at=Date.now();
@@ -236,12 +236,14 @@ function rHome(){
   const dow=new Date().getDay();
   if(dow!==0&&(dayInfo(t)||{}).sp!=='NGHI'&&!myCc.some(x=>x.kind==='vao'))al.push('<button class="alert warn" data-act="go" data-t="cc">⏱ Bạn chưa bấm VÀO CA hôm nay</button>');
   if(ql()&&hm>='16:00')manualLines(t).filter(l=>!slAt(t,l).length).forEach(l=>al.push(`<button class="alert warn" data-act="sl-new">📝 Chuyền ${esc(lnm(l))} chưa có sản lượng (máy không có bộ đếm): nhập tay</button>`));
+  if(canKho()&&acCho().length)al.push(`<button class="alert info" data-act="rx-ac-open" data-id="${esc(acCho()[0].id)}">📥 ${acCho().length} phiếu ảnh Claude đã đọc – bấm để duyệt</button>`);
   if(ql()&&pending())al.push(`<button class="alert info" data-act="go" data-t="may">📝 ${pending()} lần dừng máy cần bổ sung lý do / xác nhận</button>`);
   const di=dayInfo(t),nghi=di&&di.sp==='NGHI',ls=nghi?lines().filter(l=>slAt(t,l).length):(di?lines().filter(l=>plan(t,l)&&plan(t,l).sp||slAt(t,l).length):lines());
   return `<div class="card"><b>Chào ${esc(me.name)}</b> <span class="mut">${roleTxt(me.role)?'· '+esc(roleTxt(me.role))+' ':''}· ${esc(dLabel(t))}</span></div>
   ${di?`<div class="alert info">${esc(DAYK[di.sp]||'')}${di.note?' · '+esc(di.note):''}${di.sp==='DON'?'<br>Vẫn chấm công như bình thường.':''}</div>`:''}${al.join('')}
   <div class="tiles">
     <button class="tile" data-act="go" data-t="kho"><b>🏬</b>Kho${S.dc.some(x=>x.miss)?`<i>${S.dc.filter(x=>x.miss).length}</i>`:''}</button>
+    ${canKho()?'<button class="tile" data-act="kho-tab" data-v="nh"><b>📥</b>Nhập NVL</button>':''}
     <button class="tile" data-act="kho-tab" data-v="tp"><b>🏷</b>Kho TP</button>
     <button class="tile" data-act="kho-tab" data-v="btp"><b>🧺</b>Kho BTP</button>
     ${canKho()?'<button class="tile" data-act="kho-tab" data-v="xs"><b>🏭</b>Xuất NVL cho SX</button>':''}
@@ -323,9 +325,9 @@ function kList(){
   }).join('')}).join('');
 }
 function rKho(){
-  const tabs=[['ds','📦 Kiện'],['tp','🏷 Kho TP'],['btp','🧺 Kho BTP'],['xs','🏭 Xuất NVL cho SX'],['ak','🛒 Đơn AK'],['pn','🧾 Phiếu nhập'],['cay','🗺 Vị trí'],['kk','📋 Kiểm kê']].concat(chu()?[['hh','📉 Hao hụt']]:[]).concat([['in','🖨 In tem'+(Q.length?' ('+Q.length+')':'')]]);
+  const tabs=[['ds','📦 Kiện'],['nh','📥 Nhập NVL'],['tp','🏷 Kho TP'],['btp','🧺 Kho BTP'],['xs','🏭 Xuất NVL cho SX'],['ak','🛒 Đơn AK'],['pn','🧾 Phiếu nhập'],['cay','🗺 Vị trí'],['kk','📋 Kiểm kê']].concat(chu()?[['hh','📉 Hao hụt']]:[]).concat([['in','🖨 In tem'+(Q.length?' ('+Q.length+')':'')]]);
   const t=`<div class="chips" style="margin:0 0 10px">${tabs.map(x=>`<button data-act="kho-tab" data-v="${x[0]}" class="${S.kv===x[0]?'on':''}">${x[1]}</button>`).join('')}</div>`;
-  const v={cay:rCay,pn:rPn,kk:rKk,hh:rHh,in:rIn,tp:()=>rRoi('TP'),btp:()=>rRoi('BTP'),xs:rXs,ak:rAk}[S.kv];
+  const v={cay:rCay,pn:rPn,kk:rKk,hh:rHh,in:rIn,tp:()=>rRoi('TP'),btp:()=>rRoi('BTP'),xs:rXs,ak:rAk,nh:rNh}[S.kv];
   if(v&&(S.kv!=='hh'||chu()))return backBtn+t+v();
   const miss=S.dc.filter(x=>x.miss).length;
   return backBtn+t+(canKho()?'<div class="btns" style="margin:0 0 10px"><button class="pri" data-act="pf-open" data-m="moi">🧾 Nhập nhiều kiện</button><button data-act="k-nhap">＋ 1 kiện</button><button data-act="xh-open">📍 Xếp hàng</button></div>':'')+
@@ -510,11 +512,12 @@ function pfAdd(){pfRead();const P=S.pf,t=$('pf-txt').value;
   const r=parseCan(t);if(!r.out.length){toast('Không đọc được số cân nào.');return}
   P.lines=P.lines.concat(r.out.map(q=>({item:it,qty:q})));S.lastItem=it;pfForm();
   toast('Thêm '+r.out.length+' kiện '+itemName(it)+(r.skip.length?' · bỏ dòng tổng '+r.skip.map(fmtV).join(', '):''))}
-async function pfSave(){pfRead();const P=S.pf,h=P.h;if(!P.lines.length){toast('Phiếu chưa có dòng kiện.');return}
+async function pfSave(){if(!S.pf)return;pfRead();const P=S.pf,h=P.h;if(!P.lines.length){toast('Phiếu chưa có dòng kiện.');return}
   if(!h.ncc&&!confirm('Chưa ghi nhà cung cấp. Vẫn lưu?'))return;
   S.lastLoc=h.loc;
   const r=await act('pnSave',{pn:{date:h.date,ncc:h.ncc,so:h.so,ctKien:h.ctKien,ctKg:h.ctKg,loc:h.loc,note:h.note,cho:h.cho,du:h.du,ref:P.ref,lines:P.lines.map(l=>({id:l.id||'',item:l.item,qty:l.qty}))}});
   if(!r||!r.res)return;const san=P.mode==='san',p=S.pn.find(x=>x.id===r.res.id);S.pf=null;
+  if(P.ac)call('anhXong',{id:P.ac,kq:r.res.id}).then(apply).catch(()=>toast('Đã lưu phiếu, nhưng chưa đánh dấu được chứng từ đã duyệt.'));
   if(!san&&p)qAdd(pnLines(p).map(l=>temK(l[0],l[1],l[2],p.ncc,p.date)));
   sheet(`<h2>✅ Đã lưu ${esc(r.res.id)}</h2><div class="card"><div class="kid">${esc(idRange(r.res.ids))}</div><div class="mut">${r.res.ids.length} kiện · ${esc(vtPath(h.loc))}${r.res.status==='cho'?' · ⏳ chờ NCC giao bù':''}</div></div>
   ${san?'<div class="mut">Kiện có tem sẵn nên không đưa vào hàng chờ in.</div>':`<div class="mut">Đã đưa ${r.res.ids.length} tem vào 🖨 hàng chờ in.</div>`}
@@ -853,7 +856,7 @@ async function duyetGo(){
   if(await act('duyet',{k:'dm',date:S.d,ids:b,kq:'duyet'}))toast('Đã xác nhận '+b.length+' dòng.');
 }
 /* nhật ký */
-const AT={themsl:'nhập sản lượng',suasl:'sửa sản lượng',xoasl:'xoá sản lượng',themdm:'ghi dừng máy',suadm:'sửa dừng máy',xoadm:'xoá dừng máy',themkh:'lập kế hoạch',suakh:'sửa kế hoạch',xoakh:'xoá kế hoạch',duyet:'duyệt',tralai:'trả lại',vaoca:'vào ca',raca:'ra ca',themnd:'thêm người dùng',suand:'sửa người dùng',resetma:'xoá mã của',vitrixuong:'đặt vị trí xưởng',hoantac:'hoàn tác',themkien:'nhập kho',chuyenkien:'chuyển kiện',xuatkien:'xuất kho ra xưởng',trakien:'trả kiện về kho',hetkien:'ghi dùng hết',khongthay:'báo không thấy kiện',dathay:'báo đã thấy kiện',themvt:'thêm vị trí',suavt:'sửa vị trí',themphieu:'lập phiếu nhập',huyphieu:'huỷ phiếu nhập',xephang:'xếp hàng',modot:'mở đợt kiểm kê',chotdot:'chốt đợt kiểm kê',kiemke:'ghi kiểm kê',napgoc:'nạp tồn gốc',xuatsx:'xuất kho vào SX',huypx:'huỷ phiếu xuất SX',roinhap:'nhập hàng rời',roixuat:'xuất hàng rời',roidem:'kiểm lại tồn',roihuy:'huỷ dòng hàng rời'};
+const AT={guianh:'gửi ảnh chứng từ',themsl:'nhập sản lượng',suasl:'sửa sản lượng',xoasl:'xoá sản lượng',themdm:'ghi dừng máy',suadm:'sửa dừng máy',xoadm:'xoá dừng máy',themkh:'lập kế hoạch',suakh:'sửa kế hoạch',xoakh:'xoá kế hoạch',duyet:'duyệt',tralai:'trả lại',vaoca:'vào ca',raca:'ra ca',themnd:'thêm người dùng',suand:'sửa người dùng',resetma:'xoá mã của',vitrixuong:'đặt vị trí xưởng',hoantac:'hoàn tác',themkien:'nhập kho',chuyenkien:'chuyển kiện',xuatkien:'xuất kho ra xưởng',trakien:'trả kiện về kho',hetkien:'ghi dùng hết',khongthay:'báo không thấy kiện',dathay:'báo đã thấy kiện',themvt:'thêm vị trí',suavt:'sửa vị trí',themphieu:'lập phiếu nhập',huyphieu:'huỷ phiếu nhập',xephang:'xếp hàng',modot:'mở đợt kiểm kê',chotdot:'chốt đợt kiểm kê',kiemke:'ghi kiểm kê',napgoc:'nạp tồn gốc',xuatsx:'xuất kho vào SX',huypx:'huỷ phiếu xuất SX',roinhap:'nhập hàng rời',roixuat:'xuất hàng rời',roidem:'kiểm lại tồn',roihuy:'huỷ dòng hàng rời'};
 function rNk(){return backBtn+`<div class="card"><h2>📜 Nhật ký${ql()?'':' của bạn'}</h2>${S.logs.length?S.logs.map(g=>`<div class="row"><div class="t"><div class="n">${esc(g.user)} ${esc(AT[g.act]||g.act)} · ${esc(g.name)}</div><div class="s">${g.note?esc(g.note)+' · ':''}${when(g.ts)}</div></div>${g.canUndo?`<button class="chip" data-act="undo" data-ts="${esc(g.ts)}" data-k="${esc(g.key)}">Hoàn tác</button>`:''}</div>`).join(''):'<div class="mut">Chưa có.</div>'}</div>`}
 /* người dùng (chủ) – gắn mã nhân viên (trang NhanVien, dùng chung chấm công / lương / BHXH) */
 const nvBy=m=>(S.nv||[]).find(x=>x.manv===m)||null;
@@ -1046,8 +1049,8 @@ function rRoi(nh){
   return `<div class="card"><h2>${L.t}</h2><div style="font-size:24px;font-weight:800">≈ ${fmtQ(Math.round(th*10)/10)} thùng</div>
   <div class="mut">Tồn = ${dots.length?esc(dots.join(', ')):'kiểm kê đã chốt'} + nhập / xuất ghi trong app sau ngày kiểm.${nh==='BTP'?' BTP: bịch 10 cái · 5 bịch/hộp · 70 hộp (350 bịch)/thùng.':' TP: hộp · 50 hộp/thùng (KF94 30).'}</div></div>`+
   (neg.length?`<div class="alert bad">⚠ ${neg.length} mã đang âm: đã xuất nhiều hơn tồn trong app. Giám đốc 🔢 kiểm lại tồn.</div>`:'')+
-  (canKho()?`<div class="btns" style="margin:0 0 10px"><button class="pri" data-act="rx-form" data-nh="${nh}" data-a="nhap">${L.nhap}</button><button class="pri" data-act="rx-form" data-nh="${nh}" data-a="xuat">${L.xuat}</button>${chu()?`<button data-act="rx-form" data-nh="${nh}" data-a="dem">🔢 Kiểm lại tồn</button>`:''}</div>`:'')+(nh==='TP'&&canKho()?'<button class="big ghost" data-act="kho-tab" data-v="ak">🛒 Kiểm đơn An Khang: đủ hàng giao chưa?</button>':'')+
-  `<label class="ck"><input type="checkbox" data-act="rx-all" ${all?'checked':''}>Hiện cả mã đang = 0</label>`+
+  (canKho()?`<div class="btns" style="margin:0 0 10px"><button class="pri" data-act="rx-form" data-nh="${nh}" data-a="nhap">${L.nhap}</button><button class="pri" data-act="rx-form" data-nh="${nh}" data-a="xuat">${L.xuat}</button>${chu()?`<button data-act="rx-form" data-nh="${nh}" data-a="dem">🔢 Kiểm lại tồn</button>`:''}</div>`:'')+acBanner('kiem')+(canKho()?'<button class="big ghost" data-act="rx-an-new" data-l="kiem">📷 Gửi ảnh phiếu kiểm kê (Claude đọc)</button>':'')+(nh==='TP'&&canKho()?'<button class="big ghost" data-act="kho-tab" data-v="ak">🛒 Kiểm đơn An Khang: đủ hàng giao chưa?</button>':'')+
+  `<label class="ck"><input type="checkbox" data-act="rx-all" ${all?'checked':''}>Hiện cả mã đang = 0</label>`+(nh==='BTP'?acList('kiem'):'')+
   (rows.length?TPGO.filter(x=>g[x]).map(x=>{const a=g[x],t=a.reduce((s,r)=>s+Math.max(0,thungOf(r.k,r.q||0)),0);
     return `<div class="nhh"><b>${esc(x)}</b> <span class="mut">· ≈ ${fmtQ(Math.round(t*10)/10)} thùng</span></div><div class="card">${a.map(r=>`<div class="row" data-act="rx-open" data-m="${esc(r.k.ma)}"><div class="t"><div class="n">${esc(r.k.ma.replace(/^BTP:/,''))}${r.k.mkt?' <span class="mut" style="font-weight:400">· KTO '+esc(r.k.mkt)+'</span>':''}</div><div class="s">${esc(r.k.ten)}</div></div><div style="text-align:right"><div class="${(r.q||0)<0?'no':''}" style="font-weight:700">${r.q===null?'<span class="mut">chưa có số</span>':esc(qBreak(r.k,r.q))}</div>${r.q?`<div class="mut" style="font-size:13px">${fmtQ(r.q)} ${esc(r.k.dvc)}</div>`:''}</div></div>`).join('')}</div>`}).join(''):'<div class="card mut">Chưa có mã nào có tồn.</div>');
 }
@@ -1109,8 +1112,8 @@ function xsPlan(lines){const used={},ru={};const by={};S.dc.filter(x=>x.status==
 function rXs(){
   if(!roiOk())return noRoi;
   const a=(S.roi.px||[]).slice().sort((p,q)=>(q.date+q.ts>p.date+p.ts?1:-1));
-  return `<div class="card"><h2>🏭 Xuất NVL cho sản xuất</h2><div class="mut">Gửi ảnh phiếu xuất kho (Zalo) cho Claude → Claude đọc ra file CSV → bấm <b>＋ Phiếu xuất NVL cho SX</b> → 📂 Chọn file CSV → xem trước → Lưu. Kho tự trừ: kiện có ghi mã → đúng kiện đó; vải, thun… có kiện trong kho → lấy kiện nhập trước (FIFO); hộp, thùng, bao → trừ tồn rời.</div></div>`+
-  (canKho()?'<button class="big" data-act="rx-xs-new">＋ Phiếu xuất NVL cho SX</button>':'')+
+  return `<div class="card"><h2>🏭 Xuất NVL cho sản xuất</h2><div class="mut">bấm <b>📷 Gửi ảnh phiếu xuất</b> → Claude đọc lúc 17:40 → app báo 📥 chờ duyệt → xem trước → Duyệt. Kho tự trừ: kiện có ghi mã → đúng kiện đó; vải, thun… có kiện trong kho → lấy kiện nhập trước (FIFO); hộp, thùng, bao → trừ tồn rời.</div></div>`+
+  acBanner('xuat')+(canKho()?'<button class="big" data-act="rx-an-new" data-l="xuat">📷 Gửi ảnh phiếu xuất (Claude đọc)</button><button class="big ghost" data-act="rx-xs-new">＋ Phiếu xuất NVL cho SX (dán CSV / nhập tay)</button>':'')+acList('xuat')+
   (a.length?`<div class="card">${a.map(p=>{let L=[];try{L=JSON.parse(p.lines||'[]')}catch(e){}const nk=L.reduce((s,r)=>s+r.k.length,0);
     return `<div class="row" data-act="rx-xs-open" data-id="${esc(p.id)}"><div class="t"><div class="n">${esc(p.id)}${p.so?' · '+esc(p.so):''}</div><div class="s">${esc(dmy(p.date))} · ${L.length} dòng${nk?' · '+nk+' kiện':''} · ${esc(p.by)}</div></div><span class="st ${p.status==='huy'?'tra':'duyet'}">${p.status==='huy'?'✕ Đã huỷ':'✓ Đã trừ kho'}</span></div>`}).join('')}</div>`:'<div class="card mut">Chưa có phiếu xuất vào SX (90 ngày gần đây).</div>')}
 function xsSheet(id){const p=((S.roi&&S.roi.px)||[]).find(x=>x.id===id);if(!p){closeSheet();return}let L=[];try{L=JSON.parse(p.lines||'[]')}catch(e){}
@@ -1135,8 +1138,126 @@ function xsForm(){const F=S.xf,P=xsPlan(F.lines.map(l=>Object.assign({},l,{may:l
   <div class="btns"><button class="pri" data-act="rx-xs-save" ${!F.lines.length||err?'disabled':''}>Lưu và trừ kho (${F.lines.length} dòng)</button><button data-act="close">Đóng</button></div>`)}
 async function xsSave(){xsRead();const F=S.xf,g={};F.lines.forEach(l=>{const d=l.ngay||F.date;(g[d]=g[d]||[]).push(l)});const ds=Object.keys(g).sort(),ids=[];
   if(ds.length>1&&!confirm('Danh sách có '+ds.length+' ngày khác nhau → lưu thành '+ds.length+' phiếu. Tiếp tục?'))return;
-  for(const d of ds){const r=await actF('pxSave',{date:d,so:F.so,may:F.may,note:F.note,lines:g[d].map(l=>({ma:l.ma,sl:l.sl,dvt:l.dvt,kien:l.kien,may:l.may,note:l.note}))});if(!r||!r.res)break;ids.push(r.res.id);F.lines=F.lines.filter(l=>(l.ngay||F.date)!==d)}
+  for(const d of ds){const r=await actF('pxSave',{date:d,so:F.so,may:F.may,note:F.note,ac:F.ac||'',lines:g[d].map(l=>({ma:l.ma,sl:l.sl,dvt:l.dvt,kien:l.kien,may:l.may,note:l.note}))});if(!r||!r.res)break;ids.push(r.res.id);F.lines=F.lines.filter(l=>(l.ngay||F.date)!==d)}
   if(ids.length){if(!F.lines.length){S.xf=null;closeSheet();S.tab='kho';S.kv='xs';render()}else xsForm();toast('Đã lưu '+ids.join(', ')+' và trừ kho.')}}
+/* ---- 📷 v4.8: ảnh chứng từ (Claude đọc lúc 17:40, duyệt trong app) ---- */
+const AC=()=>S.ac||[];
+const ACST={cho:'⏳ Chờ Claude đọc',doc:'📥 Claude đã đọc · chờ duyệt',duyet:'✓ Đã duyệt',bo:'✕ Đã bỏ'};
+const acJ=x=>{try{return JSON.parse(x.draft||'{}')||{}}catch(e){return{}}};
+const acCho=l=>AC().filter(x=>x.status==='doc'&&(!l||x.loai===l));
+function acList(loai){const a=AC().filter(x=>x.loai===loai).sort((p,q)=>q.ts-p.ts).slice(0,30);if(!a.length)return '';
+  return `<div class="card"><h2>📷 ${loai==='kiem'?'Ảnh phiếu kiểm kê':loai==='nhap'?'Chứng từ NCC':'Ảnh phiếu xuất'} đã gửi</h2>${a.map(x=>`<div class="row" data-act="rx-ac-open" data-id="${esc(x.id)}"><div class="t"><div class="n">${esc(dmy(x.date))} · ${String(x.files).split(',').filter(Boolean).length} ảnh${x.so?' · '+esc(x.so):''}</div><div class="s">${esc(x.by)}${x.ketqua?' · '+esc(x.ketqua):''}${x.canh?' · <span class="no">⚠ có điểm cần xem</span>':''}</div></div><span class="st ${x.status==='doc'?'cho':x.status==='bo'?'tra':'duyet'}">${ACST[x.status]||esc(x.status)}</span></div>`).join('')}</div>`}
+function acBanner(loai){const n=acCho(loai).length;return n&&canKho()?`<button class="alert info" data-act="rx-ac-open" data-id="${esc(acCho(loai)[0].id)}">📥 ${n} phiếu ảnh Claude đã đọc – bấm để duyệt</button>`:''}
+function anForm(loai){S.an={loai,files:[],date:S.today,so:''};anFormR()}
+function anFormR(){const A=S.an;sheet(`<h2>📷 Gửi ${A.loai==='kiem'?'ảnh phiếu kiểm kê (đếm tay)':A.loai==='nhap'?'chứng từ NCC (phiếu giao + packing list)':'ảnh phiếu xuất NVL cho SX'}</h2>
+  <div class="mut">Chụp hoặc chọn ảnh (ảnh lưu từ Zalo cũng được), nhiều ảnh một lần. Claude đọc lúc 17:40 (Thứ 2–7) rồi gửi bản nháp về đây để duyệt. Cần gấp: nhắn Claude "${A.loai==='kiem'?'đọc ảnh kiểm kê':A.loai==='nhap'?'đọc phiếu nhập':'đọc ảnh xuất kho'}".${A.loai==='kiem'?' Phiếu kiểm kê: ghi rõ mã / tên hàng và số thùng, hộp, bịch.':''}${A.loai==='nhap'?' Đính kèm packing list (Excel / CSV / PDF) có kg từng kiện để in tem đúng từng kiện.':''}</div>
+  <div style="display:flex;gap:8px"><div style="flex:1"><label>Ngày ${A.loai==='kiem'?'kiểm':A.loai==='nhap'?'nhận hàng':'xuất'}</label><input id="an-d" type="date" value="${esc(A.date)}"></div><div style="flex:1"><label>Ghi chú</label><input id="an-so" value="${esc(A.so)}" placeholder="${A.loai==='nhap'?'vd NCC Thuận Đức, PO…':'vd ca sáng, Máy 2'}"></div></div>
+  <div class="btns"><label class="big" style="text-align:center;cursor:pointer;margin:0">📷 Chụp / chọn ảnh${A.loai==='nhap'?' hoặc file':''}<input id="an-f" type="file" accept="${A.loai==='nhap'?'image/*,.xlsx,.xls,.csv,.pdf':'image/*'}" multiple style="display:none"></label></div>
+  <div class="card"><b>${A.files.length} ảnh đã chọn</b>${A.files.length?`<div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px">${A.files.map((f,i)=>`<div style="position:relative">${f.url?`<img src="${f.url}" style="width:88px;height:88px;object-fit:cover;border-radius:8px">`:`<div class="chip" style="width:88px;height:88px;display:flex;align-items:center;justify-content:center;text-align:center;font-size:12px;overflow:hidden">📄 ${esc(f.name)}</div>`}<button class="chip" data-act="rx-an-rm" data-i="${i}" style="position:absolute;top:2px;right:2px;padding:2px 8px">✕</button></div>`).join('')}</div>`:''}</div>
+  <div class="btns"><button class="pri" data-act="rx-an-send" ${A.files.length?'':'disabled'}>Gửi ${A.files.length} ${A.loai==='nhap'?'tệp':'ảnh'}</button><button data-act="close">Đóng</button></div>`)}
+function imgSmall(f){return new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const m=1600,s=Math.min(1,m/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);c.getContext('2d').drawImage(im,0,0,c.width,c.height);ok(c.toDataURL('image/jpeg',0.8))};im.onerror=()=>no(new Error('Không mở được ảnh'));im.src=r.result};r.onerror=()=>no(new Error('Không đọc được ảnh'));r.readAsDataURL(f)})}
+async function anSend(){const A=S.an;A.date=$('an-d').value;A.so=$('an-so').value;const id='AC'+Date.now().toString(36).toUpperCase()+Math.floor(Math.random()*1296).toString(36).toUpperCase();let last=null;
+  for(let i=0;i<A.files.length;i++){toast('Đang gửi ảnh '+(i+1)+'/'+A.files.length+'…');try{last=await call('anhUp',{id,i,loai:A.loai,date:A.date,so:A.so,img:A.files[i].data,name:A.files[i].name||''})}catch(e){fail(e);if(last)apply(last);return}}
+  if(last)apply(last);closeSheet();S.an=null;toast(A.loai==='nhap'?'Đã gửi. Nhắn Claude "đọc phiếu nhập" để có bản nháp ngay.':'Đã gửi '+A.files.length+' ảnh. Claude đọc lúc 17:40 rồi báo duyệt.')}
+async function acImgs(x){const box=$('ac-img');if(!box)return;box.innerHTML='<div class="mut">Đang tải ảnh…</div>';const fs=String(x.files).split(',').filter(Boolean);let h='';
+  for(const f of fs){try{const r=await call('anhGet',{f});h+=r.img?`<img src="${r.img}" style="width:100%;border-radius:10px;margin:4px 0">`:`<div class="card">📄 <a href="${esc(r.url)}" target="_blank" rel="noopener">${esc(r.name)}</a></div>`}catch(e){h+='<div class="no">Không tải được 1 ảnh.</div>'}}box.innerHTML=h}
+function acOpen(id){const x=AC().find(y=>y.id===id);if(!x){closeSheet();return}const d=acJ(x),L=d.lines||[];S.acv=id;
+  const rows=x.loai==='kiem'?L.map((l,i)=>{const k=kmBy(l.ma),c=roiTon(l.ma);return `<tr><td>${esc(l.ma)}<div class="mut">${esc(l.raw||'')}</div></td><td>${k?esc(qBreak(k,+l.qty)):'<span class="no">mã lạ</span>'}<div class="mut">sổ: ${c===null?'?':esc(qBreak(k||{dvc:''},c))}</div></td><td>${x.status==='doc'&&chu()?`<button class="chip" data-act="rx-ac-rm" data-i="${i}">Bỏ</button>`:''}</td></tr>`}).join('')
+    :x.loai==='nhap'?grpLines(L.map(l=>({id:l.id||'',item:(nvlFind(l.item||l.ma)||{}).code||l.item||l.ma,qty:+l.qty||0}))).map(r=>`<tr><td>${esc(itemName(r.item))}<div class="mut">${esc(r.item)}</div></td><td>${r.n} kiện · ${fmtQ(r.q)} kg</td></tr>`).join('')+(d.ncc||d.so?`<tr><td colspan="2" class="mut">${esc(d.ncc||'')} ${esc(d.so||'')}${d.ctKien?' · chứng từ '+esc(d.ctKien)+' kiện':''}${d.ctKg?' / '+esc(d.ctKg)+' kg':''}</td></tr>`:'')
+    :L.map(l=>`<tr><td>${esc(itemName(l.ma))}<div class="mut">${esc(l.ma)}${l.may?' · '+esc(l.may):''}${l.note?' · '+esc(l.note):''}</div></td><td>${l.sl?fmtQ(l.sl)+' '+esc(l.dvt||''):''}${l.kien?'<div class="mut">'+esc(l.kien)+'</div>':''}</td></tr>`).join('');
+  sheet(`<h2>📷 ${x.loai==='kiem'?'Phiếu kiểm kê':x.loai==='nhap'?'Chứng từ nhập NVL':'Phiếu xuất NVL'} · ${esc(dmy(x.date))}</h2><div class="mut">${esc(x.by)} gửi ${esc(when(x.ts))}${x.so?' · '+esc(x.so):''} · ${ACST[x.status]||esc(x.status)}${x.ketqua?' · '+esc(x.ketqua):''}</div>
+  ${x.canh?`<div class="alert warn">⚠ ${esc(x.canh)}</div>`:''}
+  ${x.status==='cho'?'<div class="card mut">Claude chưa đọc. Lịch đọc 17:40; cần gấp thì nhắn Claude "'+(x.loai==='kiem'?'đọc ảnh kiểm kê':x.loai==='nhap'?'đọc phiếu nhập':'đọc ảnh xuất kho')+'".</div>':''}
+  ${L.length?`<div class="card"><h2>Claude đọc được (${L.length} dòng)</h2><table>${rows}</table></div>`:''}
+  <div class="btns" style="flex-direction:column">${x.status==='doc'&&canKho()&&x.loai==='nhap'?`<button class="pri" data-act="rx-ac-ok">✅ Mở phiếu nhập: kiểm số, lưu và in tem QR</button>`:''}${x.status==='doc'&&canKho()&&x.loai!=='nhap'?(x.loai==='kiem'?(chu()?`<button class="pri" data-act="rx-ac-ok">✅ Duyệt: ghi kiểm lại ${L.length} mã</button>`:'<div class="mut">Chỉ Giám đốc duyệt phiếu kiểm kê.</div>'):`<button class="pri" data-act="rx-ac-ok">✅ Mở phiếu xuất để xem trước và duyệt</button>`):''}
+  <button data-act="rx-ac-img">🖼 Xem ảnh</button>${(x.status==='cho'||x.status==='doc')&&canKho()?`<button class="del" data-act="rx-ac-bo">Bỏ phiếu ảnh này</button>`:''}<button data-act="close">Đóng</button></div><div id="ac-img"></div>`)}
+document.addEventListener('change',e=>{if(e.target.id!=='an-f'||!S.an)return;const fs=[...(e.target.files||[])];S.an.date=$('an-d').value;S.an.so=$('an-so').value;
+  Promise.all(fs.map(f=>/^image\//.test(f.type)?imgSmall(f).then(d=>({data:d,url:d,name:f.name})).catch(()=>null):new Promise(ok=>{if(f.size>8e6){toast(f.name+' quá lớn');ok(null);return}const r=new FileReader();r.onload=()=>{let d=String(r.result);const T={csv:'text/csv',xlsx:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',xls:'application/vnd.ms-excel',pdf:'application/pdf'},e=(f.name.match(/\.(\w+)$/)||[])[1];if(e&&T[e.toLowerCase()])d=d.replace(/^data:[^;]*;/,'data:'+T[e.toLowerCase()]+';');ok({data:d,url:'',name:f.name})};r.onerror=()=>ok(null);r.readAsDataURL(f)}))).then(a=>{a=a.filter(Boolean);if(a.length<fs.length)toast((fs.length-a.length)+' ảnh không mở được.');S.an.files=S.an.files.concat(a).slice(0,20);anFormR()})});
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-act^="rx-a"]');if(!b)return;const a=b.dataset.act,D=b.dataset;
+  switch(a){
+    case 'rx-an-new':if(canKho())anForm(D.l);break;
+    case 'rx-an-rm':S.an.date=$('an-d').value;S.an.so=$('an-so').value;S.an.files.splice(+D.i,1);anFormR();break;
+    case 'rx-an-send':anSend();break;
+    case 'rx-ac-open':acOpen(D.id);break;
+    case 'rx-ac-img':{const x=AC().find(y=>y.id===S.acv);if(x)acImgs(x);break}
+    case 'rx-ac-rm':{const x=AC().find(y=>y.id===S.acv);const d=acJ(x);d.lines.splice(+D.i,1);x.draft=JSON.stringify(d);acOpen(x.id);break}
+    case 'rx-ac-bo':{const n=prompt('Lý do bỏ (vd ảnh trùng, chụp nhầm):','');if(n===null)break;const r=await actF('anhBo',{id:S.acv,note:n});if(r){closeSheet();toast('Đã bỏ phiếu ảnh.')}break}
+    case 'rx-ac-ok':{const x=AC().find(y=>y.id===S.acv);if(!x)break;const d=acJ(x),L=d.lines||[];
+      if(x.loai==='nhap'){acNhap(x);break}
+      if(x.loai==='kiem'){if(!L.length){toast('Không có dòng nào.');break}if(!confirm('Ghi kiểm lại '+L.length+' mã theo số Claude đọc? App ghi phần chênh so với sổ.'))break;
+        const r=await actF('roiMove',{act:'dem',date:d.date||x.date,so:'Ảnh '+x.id,note:x.so,lines:L.map(l=>({ma:l.ma,qty:+l.qty})),ac:x.id});if(r){closeSheet();toast('Đã ghi kiểm lại.')}break}
+      S.xf={date:d.date||x.date,so:x.so||d.so||'Ảnh '+x.id,may:d.may||'',note:'Claude đọc ảnh '+x.id,lines:L.map(l=>({ngay:'',ma:(nvlFind(l.ma)||{}).code||l.ma,sl:+l.sl||0,dvt:l.dvt||'',kien:String(l.kien||'').split(/[\s,;]+/).map(kNorm).filter(Boolean).join(' '),may:l.may||'',note:l.note||''})),bad:[],ac:x.id};
+      S.tab='kho';S.kv='xs';render();xsForm();break}
+  }});
+/* ---- 📥 v4.9: NHẬP NVL vào kho từ chứng từ NCC (ảnh phiếu giao + packing list) ---- */
+function rNh(){
+  if(!roiOk())return noRoi;
+  const a=S.pn.slice().sort((p,q)=>(q.date+q.ts>p.date+p.ts?1:-1)).slice(0,8);
+  return `<div class="card"><h2>📥 Nhập NVL vào kho</h2><div class="mut"><b>Có file packing list (Excel / CSV):</b> bấm 📂, app đọc ngay, chọn mã NVL (lần sau tự nhớ) → Lưu → in tem QR từng kiện. Không cần Claude.<br><b>Chỉ có ảnh / PDF:</b> bấm 📷 gửi, Claude đọc lúc 17:40 (hoặc khi anh nhắn) rồi báo duyệt.</div></div>`+
+  acBanner('nhap')+(canKho()?'<button class="big" data-act="rx-pl-new">📂 Nhập từ packing list (Excel / CSV)</button><button class="big ghost" data-act="rx-an-new" data-l="nhap">📷 Chỉ có ảnh / PDF: gửi Claude đọc</button><button class="big ghost" data-act="pf-open" data-m="moi">🧾 Nhập tay (dán cột cân)</button>'+(chu()?'<button class="big ghost" data-act="pf-open" data-m="san">📥 NCC đã dán tem sẵn (CSV)</button>':''):'')+
+  (Q.length?`<button class="alert warn" data-act="kho-tab" data-v="in">🖨 Còn ${Q.length} tem chờ in – bấm để in</button>`:'')+acList('nhap')+
+  (a.length?`<div class="card"><h2>Phiếu nhập gần đây</h2>${a.map(p=>`<div class="row" data-act="pn-open" data-id="${esc(p.id)}"><div class="t"><div class="n">${esc(p.id)} · ${esc(p.ncc||'')}</div><div class="s">${dmy(p.date)} · ${esc(p.nhanKien)} kiện · ${fmtQ(p.nhanKg)}${p.so?' · '+esc(p.so):''}</div></div><span class="st ${p.status==='cho'?'cho':p.status==='huy'?'tra':'duyet'}">${PNST[p.status]||esc(p.status)}</span></div>`).join('')}</div>`:'')}
+/* mở phiếu nhập từ bản nháp Claude */
+function acNhap(x){const d=acJ(x),L=(d.lines||[]).map(l=>({id:kNorm(l.id||''),item:(nvlFind(l.item||l.ma)||{}).code||l.item||l.ma,qty:+String(l.qty).replace(',','.')||0,note:l.note||''})).filter(l=>l.qty>0);
+  const san=L.length&&L.every(l=>l.id);if(san&&!chu()){toast('Kiện NCC có mã sẵn: nhờ Giám đốc duyệt.');return}
+  const it0=(L[0]||{}).item||'',loc=(nhkInfo(nhkOf(it0))||[])[2]||S.lastLoc||'T';
+  S.pf={mode:san?'san':'moi',ref:'',ac:x.id,lines:L.map(l=>san?l:{item:l.item,qty:l.qty,note:l.note}),h:{date:d.date||x.date,ncc:d.ncc||'',so:d.so||x.so||'',ctKien:d.ctKien||'',ctKg:d.ctKg||'',loc:vtBy(loc)?loc:'T',note:'Claude đọc chứng từ '+x.id,cho:false,du:false,item:it0}};
+  S.tab='kho';S.kv='nh';render();pfForm()}
+/* ---- 📂 v4.9b: nhập từ packing list ngay trên app (không cần Claude) ---- */
+LIB.xlsx=['https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js','https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js','https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js'];
+const PLW=/(n\.?\s?w|net|tịnh|trọng\s*lượng|khối\s*lượng|weight|kg)/i,PLWG=/(g\.?\s?w|gross|cả bì)/i,PLI=/(tên|mô\s*tả|description|quy\s*cách|mã\s*hàng|item|sản\s*phẩm|loại|hàng hoá|hàng hóa|product|art)/i,PLT=/(tổng|total|cộng|sum)/i,PLR=/(số\s*cuộn|roll|cuộn|mã\s*kiện|lot|stt|no\.?)/i;
+const plMapGet=()=>{try{return JSON.parse(localStorage.getItem('x336plmap')||'{}')}catch(e){return{}}};
+const plMapSet=m=>{try{localStorage.setItem('x336plmap',JSON.stringify(m))}catch(e){}};
+const plNorm=t=>String(t||'').toLowerCase().replace(/\s+/g,' ').trim();
+/* đoán mã NVL từ chữ trong packing list: mã app / mã phụ (mã ECO, tên NCC) / tên; rồi tìm mã phụ nằm trong chữ */
+function plGuess(t,ncc){const m=plMapGet()[plNorm(ncc)+'|'+plNorm(t)];if(m&&nvlBy(m))return m;const f=nvlFind(t);if(f)return f.code;const n=plNorm(t);
+  const hit=S.nvl.filter(x=>[x.code].concat(String(x.alias||'').split(',')).some(a=>{a=plNorm(a);return a.length>=5&&n.includes(a)}));return hit.length===1?hit[0].code:''}
+/* đọc bảng: tìm dòng tiêu đề có cột kg; mỗi dòng có kg > 0 = 1 kiện; ô tên trống thì lấy theo dòng trên (ô gộp) */
+function plRows(aoa){let hr=-1,cw=-1,ci=-1,cr=-1;
+  for(let r=0;r<Math.min(aoa.length,40)&&hr<0;r++){const row=aoa[r].map(x=>String(x==null?'':x));const ws=row.map((x,i)=>PLW.test(x)&&!PLWG.test(x)?i:-1).filter(i=>i>=0);if(ws.length){hr=r;cw=ws[0];ci=row.findIndex(x=>PLI.test(x));cr=row.findIndex((x,i)=>i!==cw&&PLR.test(x))}}
+  const out=[];let last='',sum=0;
+  for(let r=hr+1;r<aoa.length;r++){const row=aoa[r]||[];const txt=row.map(x=>String(x==null?'':x)).join(' ');if(!txt.trim())continue;if(PLT.test(txt)){continue}
+    let w=cw>=0?numVN(row[cw]):NaN;if(!(w>0)&&cw<0){for(let i=row.length-1;i>=0;i--){const v=numVN(row[i]);if(v>0){w=v;break}}}
+    if(!(w>0)||w>3000)continue;
+    let it=ci>=0?String(row[ci]==null?'':row[ci]).trim():row.map(x=>String(x==null?'':x).trim()).find(x=>x&&!/^[\d.,]+$/.test(x))||'';
+    if(!it)it=last;else last=it;
+    if(out.length>1&&Math.abs(w-sum)<0.15)continue;
+    out.push({t:it,qty:Math.round(w*1000)/1000,note:cr>=0?String(row[cr]==null?'':row[cr]).trim():''});sum+=w}
+  return out}
+async function plFile(f){if(!window.XLSX&&!(await loadJs(LIB.xlsx))){toast('Không tải được bộ đọc Excel (cần mạng).');return null}
+  const buf=await f.arrayBuffer(),wb=/\.csv$/i.test(f.name)?XLSX.read(new TextDecoder('utf-8').decode(buf).replace(/^﻿/,''),{type:'string'}):XLSX.read(buf);
+  let best=[];wb.SheetNames.forEach(n=>{const a=plRows(XLSX.utils.sheet_to_json(wb.Sheets[n],{header:1,raw:true,defval:''}));if(a.length>best.length)best=a});return best}
+function plNew(){S.pl={date:S.today,ncc:'',so:'',rows:[],map:{},fname:'',photos:[]};plForm()}
+function plRead(){const P=S.pl;if(!P||!$('pl-d'))return;P.date=$('pl-d').value;P.ncc=$('pl-ncc').value;P.so=$('pl-so').value;document.querySelectorAll('.pl-m').forEach(e=>{P.map[e.dataset.t]=e.value})}
+function plForm(){const P=S.pl,g={};P.rows.forEach(r=>{const x=g[r.t]||(g[r.t]={t:r.t,n:0,q:0});x.n++;x.q+=r.qty});const gs=Object.values(g),tot=P.rows.reduce((s,r)=>s+r.qty,0),miss=gs.filter(x=>!P.map[x.t]).length;
+  sheet(`<h2>📂 Nhập từ packing list</h2><div class="mut">Chọn file Excel / CSV packing list NCC gửi (mỗi kiện 1 dòng có kg). App đọc ngay, chọn mã NVL cho từng loại hàng (lần sau app tự nhớ), rồi Lưu → in tem QR từng kiện.</div>
+  <div style="display:flex;gap:8px"><div style="flex:1"><label>Ngày nhận</label><input id="pl-d" type="date" value="${esc(P.date)}"></div><div style="flex:1"><label>NCC</label><input id="pl-ncc" list="pl-nl" value="${esc(P.ncc)}">${nccList('pl-nl')}</div></div>
+  <label>Số PO / phiếu giao / HĐ</label><input id="pl-so" value="${esc(P.so)}">
+  <div class="btns"><label class="big" style="text-align:center;cursor:pointer;margin:0">📂 ${P.rows.length?'Chọn file khác':'Chọn file packing list'}<input id="pl-f" type="file" accept=".xlsx,.xls,.csv" style="display:none"></label></div>
+  ${P.fname?`<div class="mut">File: ${esc(P.fname)}</div>`:''}
+  ${gs.length?`<div class="card"><h2>${P.rows.length} kiện · ${fmtQ(tot)} kg</h2>${gs.map(x=>`<label>${esc(x.t||'(không có tên hàng)')} <span class="mut">· ${x.n} kiện · ${fmtQ(x.q)} kg</span></label>${nvlSel('pl-m-'+gs.indexOf(x),P.map[x.t]||'',false).replace('<select ','<select class="pl-m" data-t="'+esc(x.t)+'" ')}`).join('')}
+  <details style="margin-top:8px"><summary>Xem ${P.rows.length} kiện</summary>${P.rows.map((r,i)=>`<div class="mut">${i+1}. ${esc(r.t)} · ${fmtQ(r.qty)} kg${r.note?' · '+esc(r.note):''}</div>`).join('')}</details></div>`:''}
+  <label>Ảnh phiếu giao (lưu làm chứng từ, không bắt buộc)</label><label class="chip" style="display:inline-block;padding:10px 14px;cursor:pointer">📷 ${P.photos.length?P.photos.length+' ảnh':'Thêm ảnh'}<input id="pl-p" type="file" accept="image/*" multiple style="display:none"></label>
+  ${miss?`<div class="alert warn">${miss} loại hàng chưa chọn mã NVL.</div>`:''}
+  <div class="btns"><button class="pri" data-act="rx-pl-save" ${!P.rows.length||miss?'disabled':''}>Lưu ${P.rows.length} kiện và in tem</button><button data-act="close">Đóng</button></div>`)}
+async function plSave(){plRead();const P=S.pl,m=plMapGet();if(!P.ncc&&!confirm('Chưa ghi NCC. Vẫn lưu?'))return;
+  Object.keys(P.map).forEach(t=>{if(P.map[t])m[plNorm(P.ncc)+'|'+plNorm(t)]=P.map[t]});plMapSet(m);
+  const L=P.rows.map(r=>({item:P.map[r.t],qty:r.qty,note:r.note})),it0=L[0].item,loc=(nhkInfo(nhkOf(it0))||[])[2]||'T',tot=Math.round(P.rows.reduce((s,r)=>s+r.qty,0)*1000)/1000;
+  const ph=P.photos,fn=P.fileData;S.pl=null;
+  S.pf={mode:'moi',ref:'',lines:L,h:{date:P.date,ncc:P.ncc,so:P.so,ctKien:String(L.length),ctKg:String(tot),loc:vtBy(loc)?loc:'T',note:'Từ packing list '+(P.fname||''),cho:false,du:false,item:it0}};
+  await pfSave();
+  /* lưu file + ảnh làm chứng từ (chạy nền, không chặn in tem) */
+  const pn=S.pn.slice().sort((a,b)=>b.ts-a.ts)[0];const files=(fn?[fn]:[]).concat(ph);if(!files.length||!pn)return;
+  const id='AC'+Date.now().toString(36).toUpperCase()+'PL';let ok=true;
+  for(let i=0;i<files.length;i++){try{await call('anhUp',{id,i,loai:'nhap',date:P.date,so:(P.ncc+' '+P.so).trim(),img:files[i].data,name:files[i].name||''})}catch(e){ok=false;break}}
+  if(ok)call('anhXong',{id,kq:pn.id}).then(apply).catch(()=>{})}
+document.addEventListener('change',async e=>{const i=e.target.id;if(!S.pl||(i!=='pl-f'&&i!=='pl-p'))return;plRead();const fs=[...(e.target.files||[])];if(!fs.length)return;
+  if(i==='pl-p'){const a=await Promise.all(fs.map(f=>imgSmall(f).then(d=>({data:d,name:f.name})).catch(()=>null)));S.pl.photos=S.pl.photos.concat(a.filter(Boolean)).slice(0,10);plForm();return}
+  const f=fs[0];toast('Đang đọc '+f.name+'…');try{const rows=await plFile(f);if(!rows)return;if(!rows.length){toast('Không thấy dòng nào có kg trong file. Gửi file cho Claude đọc giúp.');return}
+    S.pl.rows=rows;S.pl.fname=f.name;S.pl.map={};[...new Set(rows.map(r=>r.t))].forEach(t=>{S.pl.map[t]=plGuess(t,S.pl.ncc)});
+    S.pl.fileData=await new Promise(ok=>{if(f.size>8e6){ok(null);return}const r=new FileReader();r.onload=()=>{const T={csv:'text/csv',xlsx:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',xls:'application/vnd.ms-excel'},x=(f.name.match(/\.(\w+)$/)||[])[1]||'';ok({data:String(r.result).replace(/^data:[^;]*;/,'data:'+(T[x.toLowerCase()]||'text/csv')+';'),name:f.name})};r.onerror=()=>ok(null);r.readAsDataURL(f)});
+    plForm();toast('Đọc được '+rows.length+' kiện.')}catch(err){toast('Không đọc được file: '+(err.message||err))}});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-act="rx-pl-new"],[data-act="rx-pl-save"]');if(!b)return;if(b.dataset.act==='rx-pl-new'){if(canKho())plNew()}else plSave()});
 /* ---- 🛒 kiểm đơn An Khang (đọc app donAK, chỉ đọc) ---- */
 async function akGet(force){S.akBusy=1;render();try{const r=await call('akLoad',{force:force?1:0});S.ak=r.ak;S.akErr=''}catch(e){S.akErr=String((e&&e.message)||e)}S.akBusy=0;render()}
 function akPlan(){const A=S.ak,av={},bv={},per={},bper={},out=[],sum={};

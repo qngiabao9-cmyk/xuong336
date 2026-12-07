@@ -244,7 +244,7 @@ function rHome(){
     <button class="tile" data-act="go" data-t="kho"><b>🏬</b>Kho${S.dc.some(x=>x.miss)?`<i>${S.dc.filter(x=>x.miss).length}</i>`:''}</button>
     <button class="tile" data-act="kho-tab" data-v="tp"><b>🏷</b>Kho TP</button>
     <button class="tile" data-act="kho-tab" data-v="btp"><b>🧺</b>Kho BTP</button>
-    ${canKho()?'<button class="tile" data-act="kho-tab" data-v="xs"><b>🏭</b>Xuất vào SX</button>':''}
+    ${canKho()?'<button class="tile" data-act="kho-tab" data-v="xs"><b>🏭</b>Xuất NVL cho SX</button>':''}
     <button class="tile" data-act="go" data-t="sl"><b>📦</b>Sản lượng</button>
     <button class="tile" data-act="go" data-t="may"><b>⚙️</b>Máy${(ql()?pending():stopping().length)?`<i>${ql()?pending():stopping().length}</i>`:''}</button>
     <button class="tile" data-act="go" data-t="cc"><b>⏱</b>Chấm công</button>
@@ -323,7 +323,7 @@ function kList(){
   }).join('')}).join('');
 }
 function rKho(){
-  const tabs=[['ds','📦 Kiện'],['tp','🏷 Kho TP'],['btp','🧺 Kho BTP'],['xs','🏭 Xuất SX'],['pn','🧾 Phiếu nhập'],['cay','🗺 Vị trí'],['kk','📋 Kiểm kê']].concat(chu()?[['hh','📉 Hao hụt']]:[]).concat([['in','🖨 In tem'+(Q.length?' ('+Q.length+')':'')]]);
+  const tabs=[['ds','📦 Kiện'],['tp','🏷 Kho TP'],['btp','🧺 Kho BTP'],['xs','🏭 Xuất NVL cho SX'],['pn','🧾 Phiếu nhập'],['cay','🗺 Vị trí'],['kk','📋 Kiểm kê']].concat(chu()?[['hh','📉 Hao hụt']]:[]).concat([['in','🖨 In tem'+(Q.length?' ('+Q.length+')':'')]]);
   const t=`<div class="chips" style="margin:0 0 10px">${tabs.map(x=>`<button data-act="kho-tab" data-v="${x[0]}" class="${S.kv===x[0]?'on':''}">${x[1]}</button>`).join('')}</div>`;
   const v={cay:rCay,pn:rPn,kk:rKk,hh:rHh,in:rIn,tp:()=>rRoi('TP'),btp:()=>rRoi('BTP'),xs:rXs}[S.kv];
   if(v&&(S.kv!=='hh'||chu()))return backBtn+t+v();
@@ -1109,8 +1109,8 @@ function xsPlan(lines){const used={},ru={};const by={};S.dc.filter(x=>x.status==
 function rXs(){
   if(!roiOk())return noRoi;
   const a=(S.roi.px||[]).slice().sort((p,q)=>(q.date+q.ts>p.date+p.ts?1:-1));
-  return `<div class="card"><h2>🏭 Xuất kho vào sản xuất</h2><div class="mut">Gửi ảnh phiếu xuất kho (Zalo) cho Claude → Claude đọc ra file CSV → bấm <b>＋ Phiếu xuất SX</b> → 📂 Chọn file CSV → xem trước → Lưu. Kho tự trừ: kiện có ghi mã → đúng kiện đó; vải, thun… có kiện trong kho → lấy kiện nhập trước (FIFO); hộp, thùng, bao → trừ tồn rời.</div></div>`+
-  (canKho()?'<button class="big" data-act="rx-xs-new">＋ Phiếu xuất SX</button>':'')+
+  return `<div class="card"><h2>🏭 Xuất NVL cho sản xuất</h2><div class="mut">Gửi ảnh phiếu xuất kho (Zalo) cho Claude → Claude đọc ra file CSV → bấm <b>＋ Phiếu xuất NVL cho SX</b> → 📂 Chọn file CSV → xem trước → Lưu. Kho tự trừ: kiện có ghi mã → đúng kiện đó; vải, thun… có kiện trong kho → lấy kiện nhập trước (FIFO); hộp, thùng, bao → trừ tồn rời.</div></div>`+
+  (canKho()?'<button class="big" data-act="rx-xs-new">＋ Phiếu xuất NVL cho SX</button>':'')+
   (a.length?`<div class="card">${a.map(p=>{let L=[];try{L=JSON.parse(p.lines||'[]')}catch(e){}const nk=L.reduce((s,r)=>s+r.k.length,0);
     return `<div class="row" data-act="rx-xs-open" data-id="${esc(p.id)}"><div class="t"><div class="n">${esc(p.id)}${p.so?' · '+esc(p.so):''}</div><div class="s">${esc(dmy(p.date))} · ${L.length} dòng${nk?' · '+nk+' kiện':''} · ${esc(p.by)}</div></div><span class="st ${p.status==='huy'?'tra':'duyet'}">${p.status==='huy'?'✕ Đã huỷ':'✓ Đã trừ kho'}</span></div>`}).join('')}</div>`:'<div class="card mut">Chưa có phiếu xuất vào SX (90 ngày gần đây).</div>')}
 function xsSheet(id){const p=((S.roi&&S.roi.px)||[]).find(x=>x.id===id);if(!p){closeSheet();return}let L=[];try{L=JSON.parse(p.lines||'[]')}catch(e){}
@@ -1121,7 +1121,7 @@ function xsNew(){S.xf={date:S.today,so:'',may:'',note:'',lines:[],bad:[]};xsForm
 function xsRead(){const F=S.xf;if(!F||!$('xf-d'))return;F.date=$('xf-d').value;F.so=$('xf-so').value;F.may=$('xf-may').value;F.note=$('xf-n').value}
 function xsForm(){const F=S.xf,P=xsPlan(F.lines.map(l=>Object.assign({},l,{may:l.may||F.may}))),err=P.filter(x=>x.err).length,warn=P.filter(x=>x.warn).length;
   const mayOpt=v=>`<option value="">— Không ghi —</option>${lines().map(l=>`<option value="${esc(l)}" ${l===v?'selected':''}>Chuyền ${esc(lnm(l))}</option>`).join('')}${S.may.map(m=>`<option value="${esc(m.code)}" ${m.code===v?'selected':''}>${esc(m.code)} · ${esc(m.name)}</option>`).join('')}`;
-  sheet(`<h2>🏭 Phiếu xuất kho vào SX</h2>
+  sheet(`<h2>🏭 Phiếu xuất NVL cho SX</h2>
   <div style="display:flex;gap:8px"><div style="flex:1"><label>Ngày xuất</label><input id="xf-d" type="date" value="${esc(F.date)}"></div><div style="flex:1"><label>Đưa vào chuyền / máy</label><select id="xf-may">${mayOpt(F.may)}</select></div></div>
   <label>Chứng từ (ảnh / phiếu)</label><input id="xf-so" value="${esc(F.so)}" placeholder="vd Ảnh Zalo kho 07/12 08:15">
   <div class="card" style="margin-top:10px"><h2>Dòng xuất</h2><div class="mut">Dán nội dung CSV Claude gửi, hoặc chọn file CSV. Cột: ngày; mã; SL; ĐVT; mã kiện; chuyền; ghi chú. ĐVT = kg / cái theo mã, hoặc "cuộn" / "kiện" để lấy theo số kiện.</div>

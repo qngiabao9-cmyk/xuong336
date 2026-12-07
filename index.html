@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Xưởng 336 – index.html v4.1 (05/12/2026): mã chung theo app Tổng (tem in mã app, cột mã kế toán KTO riêng), BTP:<mã TP>, người dùng gắn mã nhân viên (trang NhanVien), danh sách NCC theo mã KTO, hao hụt chỉ Giám đốc xem. Trước đó v4.0: KHO đợt 2 – phiếu nhập hàng loạt, nhập kiện có mã sẵn, xếp hàng bằng quét QR, kiểm kê theo vị trí + theo mã có quy đổi, chốt tồn gốc + kiểm bổ sung, hao hụt so định mức, in tem PDF 35×22 mm, chép phiếu cho App Tổng. v3.x: OEE, nút Máy, hàng lỗi cuối ca, tình trạng ngày, KHO đợt 1. v2.x: công nhân chỉ xem + chấm công tại xưởng; số liệu từ bộ đếm ESP32. -->
+<!-- Xưởng 336 – index.html v4.7 (07/12/2026): 🏷 Kho TP, 🧺 Kho BTP (tồn = kiểm kê + nhập/xuất sau đó), 🏭 Xuất kho vào SX (phiếu từ ảnh Zalo → CSV, trừ kiện FIFO / tồn rời); máy chủ ở tệp KhoTP.gs. v4.6: 💰 Lương (chỉ Giám đốc; tệp Luong.gs). v4.4: nối phiếu nhập với App Tổng. v4.1: mã chung theo app Tổng, BTP:<mã TP>, mã nhân viên, hao hụt chỉ Giám đốc. v4.0: Kho đợt 2. v3.x: OEE, nút Máy. v2.x: chấm công tại xưởng, bộ đếm ESP32. -->
 <html lang="vi">
 <head>
 <meta charset="utf-8">
@@ -143,7 +143,7 @@ function hideSplash(){const s=$('splash');if(s)s.remove()}
 
 /* ---------- gọi máy chủ ---------- */
 let busyN=0;function busy(d){busyN=Math.max(0,busyN+d);$('reload').textContent=busyN?'⏳':'↻'}
-const READ_A={ver:1,who:1,load:1,ping:1,hh:1};
+const READ_A={ver:1,who:1,load:1,ping:1,hh:1,lgLoad:1};
 function callOnce(action,p){return new Promise((ok,no)=>{
   if(!GAS){
     if(!/^https:\/\/script\.google\.com\/.+\/exec$/.test(API)){no(new Error('Chưa khai báo địa chỉ máy chủ trong tệp config.js.'));return}
@@ -163,7 +163,7 @@ async function call(action,p){busy(1);try{
 function fail(e){const m=String((e&&e.message)||e);console.error(e);if(m==='AUTH')logout();if(m==='GONE')act('load');toast(ERR[m]||('Không thực hiện được: '+m))}
 function apply(d){
   if(d.token){token=d.token;try{localStorage.setItem('x336tok',token)}catch(e){}}
-  ['me','users','may','sp','kh','sl','dm','cc','vt','nvl','dc','kls','pn','kd','kk','kmh','dmuc','nhom','nv','dt','logs','lydo','site','allUsers'].forEach(k=>{if(d[k]!==undefined)S[k]=d[k]});
+  ['me','users','may','sp','kh','sl','dm','cc','vt','nvl','dc','kls','pn','kd','kk','kmh','dmuc','nhom','nv','dt','logs','lydo','site','allUsers','roi'].forEach(k=>{if(d[k]!==undefined)S[k]=d[k]});
   if(d.on)S.on=d.on;if(d.ver)S.ver=d.ver;
   if(d.today){if(!S.d||S.d===S.today)S.d=d.today;S.today=d.today}
   S.at=Date.now();
@@ -217,7 +217,7 @@ function render(){
   if(!S.me){$('ttl').textContent='🏭 Xưởng 336';m.innerHTML=renderLogin();return}
   $('ttl').textContent='🏭 Xưởng 336';
   renderOn();
-  const f={home:rHome,kho:rKho,kh:rKh,sl:rSl,dm:rMay,may:rMay,cc:rCc,duyet:rMay,nk:rNk,nd:rNd,cd:rCd}[S.tab]||rHome;
+  const f={home:rHome,kho:rKho,kh:rKh,sl:rSl,dm:rMay,may:rMay,cc:rCc,duyet:rMay,nk:rNk,nd:rNd,cd:rCd,lg:rLg}[S.tab]||rHome;
   m.innerHTML=f();
 }
 function renderOn(){const e=$('onl');if(!S.me){e.textContent='';return}const n=(S.on||[]).filter(i=>i!==S.me.id).length;e.textContent=n?'👥 '+n:''}
@@ -242,12 +242,15 @@ function rHome(){
   ${di?`<div class="alert info">${esc(DAYK[di.sp]||'')}${di.note?' · '+esc(di.note):''}${di.sp==='DON'?'<br>Vẫn chấm công như bình thường.':''}</div>`:''}${al.join('')}
   <div class="tiles">
     <button class="tile" data-act="go" data-t="kho"><b>🏬</b>Kho${S.dc.some(x=>x.miss)?`<i>${S.dc.filter(x=>x.miss).length}</i>`:''}</button>
+    <button class="tile" data-act="kho-tab" data-v="tp"><b>🏷</b>Kho TP</button>
+    <button class="tile" data-act="kho-tab" data-v="btp"><b>🧺</b>Kho BTP</button>
+    ${canKho()?'<button class="tile" data-act="kho-tab" data-v="xs"><b>🏭</b>Xuất vào SX</button>':''}
     <button class="tile" data-act="go" data-t="sl"><b>📦</b>Sản lượng</button>
     <button class="tile" data-act="go" data-t="may"><b>⚙️</b>Máy${(ql()?pending():stopping().length)?`<i>${ql()?pending():stopping().length}</i>`:''}</button>
     <button class="tile" data-act="go" data-t="cc"><b>⏱</b>Chấm công</button>
     <button class="tile" data-act="go" data-t="kh"><b>📋</b>Kế hoạch</button>
     <button class="tile" data-act="go" data-t="nk"><b>📜</b>Nhật ký</button>
-    ${chu()?'<button class="tile" data-act="go" data-t="nd"><b>👥</b>Người dùng</button><button class="tile" data-act="go" data-t="cd"><b>⚙️</b>Cài đặt</button>':''}
+    ${chu()?'<button class="tile" data-act="go" data-t="lg"><b>💰</b>Lương</button><button class="tile" data-act="go" data-t="nd"><b>👥</b>Người dùng</button><button class="tile" data-act="go" data-t="cd"><b>⚙️</b>Cài đặt</button>':''}
   </div>
   <h2 style="font-size:18px;margin:4px 2px 8px">Hôm nay</h2>
   ${ls.length?ls.map(l=>lineCard(t,l,'')).join(''):(di?'':`<div class="card mut">Chưa có kế hoạch hôm nay.${ql()?' Vào 📋 Kế hoạch để lập.':''}</div>`)}`;
@@ -303,7 +306,7 @@ function nhRoi(g,a){const ls=S.nvl.filter(n=>nhkOf(n.code)===g),inf=nhkInfo(g),g
   if(gd)kkEffC(gd.id).forEach(l=>{if(l.kind==='ma')gm[l.ref]=(gm[l.ref]||0)+(+l.qty||0)});
   const k=a.filter(x=>x.status==='kho');
   const head=`<div class="nhh"><b>${esc(inf[1])}</b> <span class="mut">· ${k.length?k.length+' kiện có tem · '+esc(sumUnits(k)):'chưa có kiện có tem'}</span></div>`;
-  const tb=`<div class="card"><h2>Các mã trong nhóm${gd?' · tồn hàng rời theo '+esc(gd.name):''}</h2>${ls.map(n=>{const m=gm[n.code];const kk=k.filter(x=>x.item===n.code);return `<div class="row"><div class="t"><div class="n">${esc(n.name)}</div><div class="s">${esc(n.code)}${n.mkt?' · KTO '+esc(n.mkt):''}</div></div><span>${kk.length?kk.length+' kiện · '+fmtQ(kk.reduce((s,x)=>s+(+x.qty||0),0))+' '+esc(n.unit):(m!==undefined?fmtQ(m)+' '+esc(n.unit):'<span class="mut">chưa có số</span>')}</span></div>`}).join('')}</div>`;
+  const tb=`<div class="card"><h2>Các mã trong nhóm${gd?' · tồn hàng rời = '+esc(gd.name)+' + nhập / xuất sau đó':''}</h2>${ls.map(n=>{const m=roiTon(n.code)!==null?roiTon(n.code):gm[n.code];const kk=k.filter(x=>x.item===n.code);return `<div class="row"><div class="t"><div class="n">${esc(n.name)}</div><div class="s">${esc(n.code)}${n.mkt?' · KTO '+esc(n.mkt):''}</div></div><span>${kk.length?kk.length+' kiện · '+fmtQ(kk.reduce((s,x)=>s+(+x.qty||0),0))+' '+esc(n.unit):(m!==undefined?fmtQ(m)+' '+esc(n.unit):'<span class="mut">chưa có số</span>')}</span></div>`}).join('')}</div>`;
   return head+tb+(k.length?a.length?'':'':'')+(a.length?kListItems(a):'')}
 function kListItems(a){const g={};a.forEach(x=>{(g[x.item]=g[x.item]||[]).push(x)});
   return Object.keys(g).sort().map(it=>{const k=g[it].filter(x=>x.status==='kho');return `<div class="card"><h2>${esc(itemName(it))} <span class="mut" style="font-weight:400">${esc(it)} · ${k.length} kiện</span></h2>${g[it].map(kRow).join('')}</div>`}).join('')}
@@ -320,9 +323,9 @@ function kList(){
   }).join('')}).join('');
 }
 function rKho(){
-  const tabs=[['ds','📦 Kiện'],['pn','🧾 Phiếu nhập'],['cay','🗺 Vị trí'],['kk','📋 Kiểm kê']].concat(chu()?[['hh','📉 Hao hụt']]:[]).concat([['in','🖨 In tem'+(Q.length?' ('+Q.length+')':'')]]);
+  const tabs=[['ds','📦 Kiện'],['tp','🏷 Kho TP'],['btp','🧺 Kho BTP'],['xs','🏭 Xuất SX'],['pn','🧾 Phiếu nhập'],['cay','🗺 Vị trí'],['kk','📋 Kiểm kê']].concat(chu()?[['hh','📉 Hao hụt']]:[]).concat([['in','🖨 In tem'+(Q.length?' ('+Q.length+')':'')]]);
   const t=`<div class="chips" style="margin:0 0 10px">${tabs.map(x=>`<button data-act="kho-tab" data-v="${x[0]}" class="${S.kv===x[0]?'on':''}">${x[1]}</button>`).join('')}</div>`;
-  const v={cay:rCay,pn:rPn,kk:rKk,hh:rHh,in:rIn}[S.kv];
+  const v={cay:rCay,pn:rPn,kk:rKk,hh:rHh,in:rIn,tp:()=>rRoi('TP'),btp:()=>rRoi('BTP'),xs:rXs}[S.kv];
   if(v&&(S.kv!=='hh'||chu()))return backBtn+t+v();
   const miss=S.dc.filter(x=>x.miss).length;
   return backBtn+t+(canKho()?'<div class="btns" style="margin:0 0 10px"><button class="pri" data-act="pf-open" data-m="moi">🧾 Nhập nhiều kiện</button><button data-act="k-nhap">＋ 1 kiện</button><button data-act="xh-open">📍 Xếp hàng</button></div>':'')+
@@ -850,7 +853,7 @@ async function duyetGo(){
   if(await act('duyet',{k:'dm',date:S.d,ids:b,kq:'duyet'}))toast('Đã xác nhận '+b.length+' dòng.');
 }
 /* nhật ký */
-const AT={themsl:'nhập sản lượng',suasl:'sửa sản lượng',xoasl:'xoá sản lượng',themdm:'ghi dừng máy',suadm:'sửa dừng máy',xoadm:'xoá dừng máy',themkh:'lập kế hoạch',suakh:'sửa kế hoạch',xoakh:'xoá kế hoạch',duyet:'duyệt',tralai:'trả lại',vaoca:'vào ca',raca:'ra ca',themnd:'thêm người dùng',suand:'sửa người dùng',resetma:'xoá mã của',vitrixuong:'đặt vị trí xưởng',hoantac:'hoàn tác',themkien:'nhập kho',chuyenkien:'chuyển kiện',xuatkien:'xuất kho ra xưởng',trakien:'trả kiện về kho',hetkien:'ghi dùng hết',khongthay:'báo không thấy kiện',dathay:'báo đã thấy kiện',themvt:'thêm vị trí',suavt:'sửa vị trí',themphieu:'lập phiếu nhập',huyphieu:'huỷ phiếu nhập',xephang:'xếp hàng',modot:'mở đợt kiểm kê',chotdot:'chốt đợt kiểm kê',kiemke:'ghi kiểm kê',napgoc:'nạp tồn gốc'};
+const AT={themsl:'nhập sản lượng',suasl:'sửa sản lượng',xoasl:'xoá sản lượng',themdm:'ghi dừng máy',suadm:'sửa dừng máy',xoadm:'xoá dừng máy',themkh:'lập kế hoạch',suakh:'sửa kế hoạch',xoakh:'xoá kế hoạch',duyet:'duyệt',tralai:'trả lại',vaoca:'vào ca',raca:'ra ca',themnd:'thêm người dùng',suand:'sửa người dùng',resetma:'xoá mã của',vitrixuong:'đặt vị trí xưởng',hoantac:'hoàn tác',themkien:'nhập kho',chuyenkien:'chuyển kiện',xuatkien:'xuất kho ra xưởng',trakien:'trả kiện về kho',hetkien:'ghi dùng hết',khongthay:'báo không thấy kiện',dathay:'báo đã thấy kiện',themvt:'thêm vị trí',suavt:'sửa vị trí',themphieu:'lập phiếu nhập',huyphieu:'huỷ phiếu nhập',xephang:'xếp hàng',modot:'mở đợt kiểm kê',chotdot:'chốt đợt kiểm kê',kiemke:'ghi kiểm kê',napgoc:'nạp tồn gốc',xuatsx:'xuất kho vào SX',huypx:'huỷ phiếu xuất SX',roinhap:'nhập hàng rời',roixuat:'xuất hàng rời',roidem:'kiểm lại tồn',roihuy:'huỷ dòng hàng rời'};
 function rNk(){return backBtn+`<div class="card"><h2>📜 Nhật ký${ql()?'':' của bạn'}</h2>${S.logs.length?S.logs.map(g=>`<div class="row"><div class="t"><div class="n">${esc(g.user)} ${esc(AT[g.act]||g.act)} · ${esc(g.name)}</div><div class="s">${g.note?esc(g.note)+' · ':''}${when(g.ts)}</div></div>${g.canUndo?`<button class="chip" data-act="undo" data-ts="${esc(g.ts)}" data-k="${esc(g.key)}">Hoàn tác</button>`:''}</div>`).join(''):'<div class="mut">Chưa có.</div>'}</div>`}
 /* người dùng (chủ) – gắn mã nhân viên (trang NhanVien, dùng chung chấm công / lương / BHXH) */
 const nvBy=m=>(S.nv||[]).find(x=>x.manv===m)||null;
@@ -874,6 +877,295 @@ function rCd(){const s=S.site;return backBtn+`<div class="card"><h2>📍 Vị tr
   <div class="card"><h2>🗂 Danh mục</h2><div class="mut">Mã hàng theo app Tổng (cột code), mã kế toán KTO ở cột mkt, mã cũ ở cột alias. Sửa trực tiếp trong Google Sheet: NVL, SanPham (perCarton = số cái/thùng), MaKiem, DinhMuc, NhanVien, DoiTac, May; sửa xong bấm ↻ trong app. Trang CuaRa là cửa ra cho App Tổng (Claude đọc lúc 17h40), không sửa tay trừ cột trangThai.</div></div>`}
 function acctSheet(){sheet(`<h2>👤 ${esc(S.me.name)}</h2><div class="mut">${esc(roleTxt(S.me.role))}</div>
   <div class="btns" style="flex-direction:column"><button data-act="pin-form">🔑 Đổi mã đăng nhập</button><button data-act="xfer">🧭 Liên kết đăng nhập cho Safari (iPhone)</button><button class="del" data-act="logout">Thoát tài khoản trên máy này</button><button data-act="close">Đóng</button></div>`)}
+
+/* ---------- 💰 LƯƠNG (v4.6, chỉ Giám đốc; dữ liệu nằm ở Luong.gs, không lưu trên máy) ---------- */
+const LGT=[['bl','📊 Bảng lương'],['cong','🗓 Công'],['tu','💵 Tạm ứng'],['ml','👤 Mức lương'],['qd','⚖️ Quy định']];
+const LGC={X2:'#1e8a4c','X2/2':'#7fbf3f',PN:'#0b5d8a',NL:'#6a4bc4',KL:'#c0392b',O:'#c25a12'};
+const ymLabel=ym=>'Tháng '+ym.slice(5,7)+'/'+ym.slice(0,4);
+const ymAdd=(ym,n)=>{const a=ym.split('-').map(Number),d=new Date(Date.UTC(a[0],a[1]-1+n,1));return d.getUTCFullYear()+'-'+pad(d.getUTCMonth()+1)};
+const vnd=n=>fmtN(Math.round(+n||0));
+const lgNum=v=>{const n=Math.round(Number(String(v==null?'':v).replace(/[.\s]/g,'').replace(',','.')));return isFinite(n)?n:NaN};
+async function lgCall(action,p){try{const r=await call(action,p);if(r&&r.lg){S.lg=r.lg;S.lgYm=r.lg.ym}render();return r||true}catch(e){fail(e);return false}}
+function lgGo(ym){S.lgYm=ym;S.lg=null;render();lgCall('lgLoad',{ym})}
+const lgNv=m=>((S.lg&&S.lg.nv)||[]).find(x=>x.manv===m)||{manv:m,ten:m};
+const lgRow=m=>((S.lg&&S.lg.rows)||[]).find(x=>x.manv===m)||null;
+const lgDow=(ym,d)=>{const a=ym.split('-').map(Number);return new Date(Date.UTC(a[0],a[1]-1,d,12)).getUTCDay()};
+function rLg(){
+  if(!chu())return backBtn+'<div class="card mut">Chỉ Giám đốc xem được lương.</div>';
+  const ym=S.lgYm||(S.lgYm=S.today.slice(0,7)),L=S.lg;
+  if(!L||L.ym!==ym){if(!S.lgBusy){S.lgBusy=1;call('lgLoad',{ym}).then(r=>{S.lgBusy=0;if(r&&r.lg){S.lg=r.lg;render()}}).catch(e=>{S.lgBusy=0;fail(e);S.lgErr=String((e&&e.message)||e);render()})}
+    return backBtn+lgNav(ym,null)+`<div class="card mut">${S.lgErr==='DENY'?'Máy chủ chưa có phần lương: thêm tệp <b>Luong.gs</b> vào Apps Script (qngiabao9) rồi tạo Phiên bản mới.':'Đang tải…'}</div>`}
+  const tab=S.lgTab||'bl',v={bl:lgBl,cong:lgCong,tu:lgTu,ml:lgMl,qd:lgQd}[tab]||lgBl;
+  return backBtn+lgNav(ym,L)+`<div class="chips" style="margin:0 0 10px">${LGT.map(t=>`<button data-act="lg-tab" data-v="${t[0]}" class="${tab===t[0]?'on':''}">${t[1]}</button>`).join('')}</div>`+v(L);
+}
+function lgNav(ym,L){return `<div class="dnav"><button data-act="lg-ym" data-n="-1">‹</button><b>${esc(ymLabel(ym))}${L?`<br><span class="mut" style="font-weight:400">${L.cc} ngày công chuẩn · ${L.chot?'🔒 đã chốt':'nháp'}</span>`:''}</b><button data-act="lg-ym" data-n="1">›</button></div>`}
+/* bảng lương */
+function lgBl(L){
+  const R=L.chot?L.chot.rows:L.rows,t=k=>R.reduce((s,r)=>s+(+r[k]||0),0),tb=R.reduce((s,r)=>s+r.b.cong,0),td=R.reduce((s,r)=>s+r.d.cong,0);
+  const diff=L.chot?L.rows.filter(r=>{const c=L.chot.rows.find(x=>x.manv===r.manv);return !c||c.thuc!==r.thuc}).length:0;
+  return (L.chot?`<div class="alert info">🔒 Đã chốt bởi ${esc(L.chot.by)} lúc ${esc(when(L.chot.ts))}. Số dưới đây là số lúc chốt.${diff?` <b>${diff} người</b> có số mới khác số đã chốt (công / tạm ứng sửa sau khi chốt?).`:''}</div>`:'')+
+  `<div class="card"><div class="mut">Tổng thực nhận</div><div style="font-size:28px;font-weight:800">${vnd(t('thuc'))} đ</div>
+  <div class="mut">Tổng thu nhập ${vnd(t('tong'))} · BH người LĐ ${vnd(tb)} · BH DN đóng ${vnd(td)} · TNCN ${vnd(t('thue'))} · tạm ứng + trừ nợ ${vnd(t('tu')+t('no'))}</div>
+  <div class="mut">Chi phí lương của công ty (thu nhập + BH DN): <b>${vnd(t('cp'))} đ</b></div></div>`+
+  (R.length?R.map(r=>`<div class="card" data-act="lg-phieu" data-m="${esc(r.manv)}"><div style="display:flex;justify-content:space-between;gap:8px"><b>${esc(r.ten)}</b><span class="mut">${esc(r.manv)}</span></div>
+  <div style="font-size:22px;font-weight:700">${vnd(r.thuc)} đ</div><div class="mut">${fmtQ(r.cong)}/${r.cc} công · thu nhập ${vnd(r.tong)}${r.ot?' · tăng ca '+vnd(r.ot):''}${r.b.cong?' · BH '+vnd(r.b.cong):''}${r.tu?' · ứng '+vnd(r.tu):''}${r.thue?' · TNCN '+vnd(r.thue):''}</div>
+  ${r.canh.length?`<div class="no" style="font-size:14px;margin-top:4px">⚠ ${r.canh.map(esc).join('<br>⚠ ')}</div>`:''}</div>`).join(''):'<div class="card mut">Chưa có ai được tính lương tháng này (xem 👤 Mức lương).</div>')+
+  `<div class="btns" style="flex-direction:column"><button data-act="lg-copy">📋 Chép bảng lương (dán vào Excel)</button>${L.chot?'<button class="del" data-act="lg-mo">🔓 Mở lại để sửa</button>':`<button class="pri" data-act="lg-chot">🔒 Chốt bảng lương ${esc(ymLabel(L.ym).toLowerCase())}</button>`}</div>
+  <div class="card mut">Bảng nháp: Claude chỉ đề xuất, anh chị kiểm rồi chốt. Chốt sổ công cuối tháng, trả lương ngày 5–6 tháng sau. Số lương không ghi vào Nhật ký, không gửi về máy người khác.</div>`;
+}
+function lgPhieuTxt(r,ym){const l=[['Lương cơ bản',r.cb],['Ngày công',fmtQ(r.cong)+'/'+r.cc+' ngày'],['Lương theo ngày công',r.lCong]];
+  if(r.gTc)l.push(['Tăng ca ngày thường '+fmtQ(r.gTc)+' giờ × 150%',r.tTc]);if(r.gCn)l.push(['Làm Chủ nhật '+fmtQ(r.gCn)+' giờ × 200%',r.tCn]);if(r.gLe)l.push(['Làm ngày lễ '+fmtQ(r.gLe)+' giờ × 300%',r.tLe]);
+  if(r.pc)l.push(['Phụ cấp trách nhiệm',r.pc]);if(r.them)l.push(['Cộng thêm (thưởng / hỗ trợ)',r.them]);l.push(['TỔNG THU NHẬP',r.tong]);
+  if(r.b.cong)l.push(['BHXH 8% + BHYT 1,5% + BHTN 1% (lương đóng BH '+vnd(r.bh)+')',-r.b.cong]);if(r.thue)l.push(['Thuế TNCN (tạm tính)',-r.thue]);if(r.tu)l.push(['Tạm ứng',-r.tu]);if(r.no)l.push(['Trừ nợ cá nhân',-r.no]);
+  l.push(['THỰC NHẬN (làm tròn nghìn)',r.thuc]);return l}
+function lgPhieu(m){const L=S.lg,r=(L.chot?L.chot.rows:L.rows).find(x=>x.manv===m);if(!r)return;const l=lgPhieuTxt(r,L.ym);
+  sheet(`<h2>Phiếu lương · ${esc(r.ten)}</h2><div class="mut">${esc(ymLabel(L.ym))} · ${esc(r.chucvu||'')} · ${esc(r.manv)}</div>
+  <table style="margin-top:8px">${l.map(x=>`<tr><td>${esc(x[0])}</td><td style="text-align:right;white-space:nowrap">${typeof x[1]==='number'?(x[1]<0?'− ':'')+vnd(Math.abs(x[1])):esc(x[1])}</td></tr>`).join('')}</table>
+  <div class="mut" style="margin-top:6px">Lương 1 ngày ${vnd(r.lNgay)} · 1 giờ ${vnd(r.lGio)} (${r.gio} giờ/ngày). ${Object.keys(r.dem).map(k=>k+': '+r.dem[k]).join(' · ')}${r.trong?' · <span class="no">'+r.trong+' ngày thường chưa chấm</span>':''}</div>
+  <div class="mut">Công ty đóng BH ${vnd(r.d.cong)} (BHXH ${vnd(r.d.bhxh)} · BHYT ${vnd(r.d.bhyt)} · BHTN ${vnd(r.d.bhtn)}${r.d.kpcd?' · KPCĐ '+vnd(r.d.kpcd):''}). Thu nhập tính thuế ${vnd(r.tinhThue)}${r.npt?' ('+r.npt+' người phụ thuộc)':''}.</div>
+  ${r.canh.length?`<div class="no" style="margin-top:6px">⚠ ${r.canh.map(esc).join('<br>⚠ ')}</div>`:''}
+  <div class="btns" style="flex-direction:column"><button class="pri" data-act="lg-phieu-copy" data-m="${esc(m)}">📋 Chép phiếu (gửi Zalo / in)</button><button data-act="lg-edit" data-m="${esc(m)}">🗓 Sửa công</button><button data-act="close">Đóng</button></div>`)}
+function lgTsv(L){const R=L.chot?L.chot.rows:L.rows,h=['STT','Mã NV','Họ tên','Chức vụ','Lương CB','Ngày công','Công chuẩn','Lương theo công','Tăng ca','Phụ cấp TN','Cộng thêm','Tổng thu nhập','Lương đóng BH','BHXH 8%','BHYT 1,5%','BHTN 1%','Cộng 10,5%','DN đóng 21,5%','Thuế TNCN','Tạm ứng','Trừ nợ','Thực nhận'];
+  const rows=['BẢNG TÍNH LƯƠNG – '+ymLabel(L.ym).toUpperCase()+(L.chot?' (đã chốt)':' (nháp)'),'',h.join('\t')];
+  R.forEach((r,i)=>rows.push([i+1,r.manv,r.ten,r.chucvu||'',r.cb,String(r.cong).replace('.',','),r.cc,r.lCong,r.ot,r.pc,r.them,r.tong,r.bh,r.b.bhxh,r.b.bhyt,r.b.bhtn,r.b.cong,r.d.cong,r.thue,r.tu,r.no,r.thuc].join('\t')));
+  const s=k=>R.reduce((a,r)=>a+(+k(r)||0),0);rows.push(['','','Tổng','',s(r=>r.cb),'','',s(r=>r.lCong),s(r=>r.ot),s(r=>r.pc),s(r=>r.them),s(r=>r.tong),s(r=>r.bh),s(r=>r.b.bhxh),s(r=>r.b.bhyt),s(r=>r.b.bhtn),s(r=>r.b.cong),s(r=>r.d.cong),s(r=>r.thue),s(r=>r.tu),s(r=>r.no),s(r=>r.thuc)].join('\t'));return rows.join('\n')}
+/* công tháng */
+function lgCong(L){const ids=L.rows.map(r=>r.manv);
+  return `<div class="card mut">Bấm vào từng người để chấm. Mã: X2 cả ngày · X2/2 nửa ngày · PN phép năm · NL nghỉ lễ · KL không lương · Ô ốm (BHXH trả). Chủ nhật đi làm: ghi số giờ (tính 200%).</div>
+  <div class="btns" style="margin:0 0 10px"><button data-act="lg-goiy">📍 Lấy gợi ý từ chấm công trong app</button></div>`+
+  (ids.length?`<div class="card">${ids.map(m=>{const r=lgRow(m);return `<div class="row" data-act="lg-edit" data-m="${esc(m)}"><div class="t"><div class="n">${esc(r.ten)}</div><div class="s">${fmtQ(r.cong)}/${r.cc} công${r.gTc?' · TC '+fmtQ(r.gTc)+'g':''}${r.gCn?' · CN '+fmtQ(r.gCn)+'g':''}${r.gLe?' · lễ '+fmtQ(r.gLe)+'g':''}${r.trong?' · <span class="no">'+r.trong+' ngày chưa chấm</span>':''}</div></div><span class="mut">✏️</span></div>`}).join('')}</div>`:'<div class="card mut">Chưa có nhân viên được tính lương.</div>')}
+function lgEdit(m){const L=S.lg,c=L.cong.find(x=>x.manv===m)||{},J=s=>{try{return JSON.parse(s||'{}')||{}}catch(e){return{}}};
+  S.lgE={manv:m,ngay:J(c.ngay),tc:J(c.tc),cn:J(c.cn),le:J(c.le),note:c.note||'',mode:'ma'};
+  const g=L.goiY&&L.goiY[m];if(g){let n=0;Object.keys(g).forEach(k=>{if(k.startsWith('cn')){const d=k.slice(2);if(!S.lgE.cn[d]&&g[k]>0){S.lgE.cn[d]=g[k];n++}}else if(g[k]&&!S.lgE.ngay[k]){S.lgE.ngay[k]=g[k];n++}});if(n)toast('Đã điền '+n+' ngày theo chấm công trong app. Kiểm tra rồi Lưu.')}
+  lgEditForm()}
+function lgEditForm(){const E=S.lgE,L=S.lg,ym=L.ym,dn=L.days,nv=lgNv(E.manv),off=(lgDow(ym,1)+6)%7,MD={ma:'Mã công',tc:'Giờ tăng ca',cn:'Giờ Chủ nhật',le:'Giờ ngày lễ'};
+  const he={};L.ma.forEach(x=>he[x[0]]=x[2]);let cong=0,trong=0;for(let d=1;d<=dn;d++){const v=E.ngay[d];if(v)cong+=he[v]||0;else if(lgDow(ym,d))trong++}
+  const sm=o=>Object.values(o).reduce((s,x)=>s+(+x||0),0);
+  let cells='';for(let i=0;i<off;i++)cells+='<div></div>';
+  for(let d=1;d<=dn;d++){const v=E.ngay[d]||'',cn=!lgDow(ym,d),h=[E.tc[d]?'+'+E.tc[d]+'g':'',E.cn[d]?'CN '+E.cn[d]+'g':'',E.le[d]?'lễ '+E.le[d]+'g':''].filter(Boolean).join(' ');
+    cells+=`<button data-act="lg-d" data-d="${d}" style="min-height:58px;border-radius:10px;border:1px solid var(--line);background:${v?LGC[v]:cn?'var(--soft)':'var(--card)'};color:${v?'#fff':'inherit'};padding:2px;font-size:13px;line-height:1.2"><b style="font-size:12px;opacity:.8">${d}</b><br><b>${esc(v||(cn?'CN':'·'))}</b>${h?`<br><span style="font-size:11px">${esc(h)}</span>`:''}</button>`}
+  sheet(`<h2>🗓 ${esc(nv.ten)} · ${esc(ymLabel(ym))}</h2><div class="mut"><b>${fmtQ(cong)}/${L.cc} công</b>${trong?` · <span class="no">${trong} ngày thường chưa chấm</span>`:''} · TC ${fmtQ(sm(E.tc))}g · CN ${fmtQ(sm(E.cn))}g · lễ ${fmtQ(sm(E.le))}g</div>
+  <div class="chips" style="margin:8px 0">${Object.keys(MD).map(k=>`<button data-act="lg-mode" data-v="${k}" class="${E.mode===k?'on':''}">${MD[k]}</button>`).join('')}</div>
+  <div class="mut">${E.mode==='ma'?'Bấm ngày để đổi mã: trống → X2 → X2/2 → PN → NL → KL → Ô → trống. Bấm Chủ nhật để ghi giờ làm Chủ nhật.':'Bấm ngày để ghi '+MD[E.mode].toLowerCase()+' (để trống = xoá).'}</div>
+  <div style="display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-top:8px;text-align:center">${['T2','T3','T4','T5','T6','T7','CN'].map(x=>`<div class="mut" style="font-size:13px">${x}</div>`).join('')}${cells}</div>
+  <div class="btns"><button data-act="lg-fill">Điền X2 cho ngày thường còn trống</button></div>
+  <label>Ghi chú</label><input id="lg-note" value="${esc(E.note)}">
+  <div class="btns"><button class="pri" data-act="lg-cong-save">Lưu công</button><button data-act="close">Đóng</button></div>`)}
+const LGCYC=['','X2','X2/2','PN','NL','KL','O'];
+function lgDay(d){const E=S.lgE,ym=S.lg.ym,cn=!lgDow(ym,d);
+  if(E.mode==='ma'&&!cn){const i=LGCYC.indexOf(E.ngay[d]||'');const n=LGCYC[(i+1)%LGCYC.length];if(n)E.ngay[d]=n;else delete E.ngay[d];lgEditForm();return}
+  const k=E.mode==='ma'?'cn':E.mode,lb={tc:'giờ tăng ca',cn:'giờ làm Chủ nhật',le:'giờ làm ngày lễ'}[k];
+  const v=prompt('Ngày '+d+': số '+lb+' (để trống = xoá)',E[k][d]||'');if(v===null)return;const h=Math.round(Number(String(v).replace(',','.'))*4)/4;
+  if(h>0&&h<=16)E[k][d]=h;else delete E[k][d];lgEditForm()}
+/* tạm ứng / trừ nợ / cộng thêm */
+function lgTu(L){const K=L.khoan.slice().sort((a,b)=>(a.manv+a.ngay<b.manv+b.ngay?-1:1));
+  return (L.chot?'':'<button class="big" data-act="lg-k-new">＋ Thêm khoản</button>')+
+  (K.length?`<div class="card">${K.map(k=>`<div class="row"><div class="t"><div class="n">${esc(lgNv(k.manv).ten)} · ${vnd(k.tien)} đ</div><div class="s">${esc(L.loai[k.loai]||k.loai)}${k.ngay?' · '+esc(dmy(k.ngay)):''}${k.ht?' · '+esc(k.ht):''}${k.note?' · '+esc(k.note):''}</div></div>${L.chot?'':`<button class="chip" data-act="lg-k-del" data-id="${esc(k.id)}">Xoá</button>`}</div>`).join('')}</div>`:'<div class="card mut">Tháng này chưa có tạm ứng / trừ nợ / khoản cộng thêm.</div>')+
+  '<div class="card mut">Tạm ứng ghi vào tháng sẽ trừ lương. Trừ nợ cá nhân: khoản nhân viên nợ công ty. Cộng thêm: thưởng, hỗ trợ (tính vào thu nhập chịu thuế).</div>'}
+function lgKForm(){const L=S.lg;sheet(`<h2>＋ Thêm khoản · ${esc(ymLabel(L.ym))}</h2>
+  <label>Nhân viên</label><select id="lk-m">${L.rows.map(r=>`<option value="${esc(r.manv)}">${esc(r.ten)}</option>`).join('')}</select>
+  <label>Loại</label><select id="lk-l">${Object.keys(L.loai).map(k=>`<option value="${k}">${esc(L.loai[k])}</option>`).join('')}</select>
+  <label>Số tiền (đ)</label><input id="lk-t" inputmode="numeric" placeholder="vd 3.000.000">
+  <div style="display:flex;gap:8px"><div style="flex:1"><label>Ngày</label><input id="lk-d" type="date" value="${esc(S.today)}"></div><div style="flex:1"><label>Hình thức</label><select id="lk-h"><option>CK</option><option>Tiền mặt</option></select></div></div>
+  <label>Ghi chú</label><input id="lk-n"><div class="btns"><button class="pri" data-act="lg-k-save">Lưu</button><button data-act="close">Đóng</button></div>`)}
+/* mức lương */
+function lgMl(L){const ym=L.ym;
+  return `<div class="card mut">Mỗi lần đổi lương: thêm mức mới, chọn tháng bắt đầu áp dụng. Mức cũ giữ lại để tính các tháng trước.</div>`+L.nv.map(n=>{const rs=L.rates.filter(r=>r.manv===n.manv).sort((a,b)=>a.tu<b.tu?1:-1),cur=rs.find(r=>r.tu<=ym);
+    return `<div class="card" data-act="lg-ml" data-m="${esc(n.manv)}"><div style="display:flex;justify-content:space-between"><b>${esc(n.ten)}</b><span class="mut">${esc(n.manv)} ✏️</span></div>
+    ${cur?(cur.tinh==='1'?`<div>CB ${vnd(cur.cb)}${+cur.pc?' · PC '+vnd(cur.pc):''} · đóng BH ${+cur.bh?vnd(cur.bh):'<span class="no">chưa</span>'} · ${esc(cur.gio)} giờ/ngày${+cur.npt?' · '+cur.npt+' NPT':''}</div>`:'<div class="mut">Không tính lương trong app</div>')+`<div class="mut">áp dụng từ ${esc(ymLabel(cur.tu).toLowerCase())}${cur.note?' · '+esc(cur.note):''}</div>`:'<div class="mut">Chưa có mức lương cho tháng này</div>'}
+    ${rs.length>1?`<details><summary>Lịch sử (${rs.length})</summary>${rs.map(r=>`<div class="mut">${esc(r.tu)}: CB ${vnd(r.cb)} · PC ${vnd(r.pc)} · BH ${vnd(r.bh)}${r.tinh==='1'?'':' · không tính'}</div>`).join('')}</details>`:''}</div>`}).join('')}
+function lgMlForm(m){const L=S.lg,n=lgNv(m),cur=L.rates.filter(r=>r.manv===m&&r.tu<=L.ym).sort((a,b)=>a.tu<b.tu?1:-1)[0]||{cb:'',pc:0,bh:0,gio:8,npt:0,tinh:'1',note:''};
+  const mi=(id,lb,v)=>`<label>${lb}</label><input id="${id}" inputmode="numeric" value="${esc(v===''?'':fmtN(v))}">`;
+  sheet(`<h2>👤 Mức lương · ${esc(n.ten)}</h2><div class="mut">${esc(n.chucvu||'')}${n.ngayvao?' · vào làm '+esc(dmy(n.ngayvao))+'/'+esc(n.ngayvao.slice(0,4)):''}</div>
+  <label>Áp dụng từ tháng</label><input id="ml-tu" type="month" value="${esc(L.ym)}">
+  ${mi('ml-cb','Lương cơ bản / tháng (đ)',cur.cb)}${mi('ml-pc','Phụ cấp trách nhiệm / tháng (đ, cộng nguyên tháng)',cur.pc)}${mi('ml-bh','Lương đóng BHXH (đ, 0 = chưa đóng)',cur.bh)}
+  <div style="display:flex;gap:8px"><div style="flex:1"><label>Giờ làm / ngày</label><input id="ml-gio" inputmode="decimal" value="${esc(cur.gio||8)}"></div><div style="flex:1"><label>Người phụ thuộc</label><input id="ml-npt" inputmode="numeric" value="${esc(cur.npt||0)}"></div></div>
+  <label class="ck"><input type="checkbox" id="ml-tinh" ${cur.tinh!=='0'?'checked':''}>Tính lương người này trong app</label>
+  <label>Ghi chú</label><input id="ml-note" value="${esc(cur.note||'')}">
+  <div class="btns"><button class="pri" data-act="lg-ml-save" data-m="${esc(m)}">Lưu</button><button data-act="close">Đóng</button></div>`)}
+/* quy định */
+function lgQd(L){const c=L.cfg;return `<div class="card"><h2>⚖️ Quy định đang dùng</h2><table>
+  <tr><td>Ngày công chuẩn</td><td>Số ngày trong tháng trừ Chủ nhật (tháng này ${L.cc})</td></tr>
+  <tr><td>Lương giờ</td><td>Lương CB ÷ ngày công chuẩn ÷ giờ/ngày</td></tr>
+  <tr><td>Tăng ca</td><td>Ngày thường ${c.ot.tc}% · Chủ nhật ${c.ot.cn}% · lễ ${c.ot.le}%</td></tr>
+  <tr><td>BH người LĐ</td><td>BHXH ${c.nld.bhxh}% · BHYT ${c.nld.bhyt}% · BHTN ${c.nld.bhtn}%</td></tr>
+  <tr><td>BH doanh nghiệp</td><td>BHXH ${c.dn.bhxh}% · BHYT ${c.dn.bhyt}% · BHTN ${c.dn.bhtn}%${c.kpcd?' · KPCĐ '+c.kpcd+'%':' · KPCĐ chưa tính'}</td></tr>
+  <tr><td>TNCN</td><td>Giảm trừ ${vnd(c.gt)} · NPT ${vnd(c.npt)} · bậc ${c.bieu.map(b=>b[1]+'%').join(' / ')} · tăng ca miễn thuế</td></tr>
+  <tr><td>Lương tối thiểu vùng I</td><td>${Object.keys(c.ltt).map(y=>y+': '+vnd(c.ltt[y])).join(' · ')}</td></tr>
+  <tr><td>Làm tròn</td><td>Thực nhận làm tròn ${vnd(c.tron)} đ</td></tr></table></div>
+  <div class="card"><h2>Căn cứ (tra ngày ${esc(c.tra)})</h2>${c.nguon.map(x=>`<div class="mut">• ${esc(x)}</div>`).join('')}<div class="mut" style="margin-top:6px">Mỗi kỳ lương Claude tra lại quy định đang hiệu lực; có thay đổi thì sửa tệp Luong.gs (hoặc thuộc tính LGCFG).</div></div>`}
+document.addEventListener('click',async e=>{
+  const b=e.target.closest('[data-act^="lg-"]');if(!b||!chu())return;const a=b.dataset.act,D=b.dataset,L=S.lg;
+  switch(a){
+    case 'lg-tab':S.lgTab=D.v;render();break;
+    case 'lg-ym':lgGo(ymAdd(S.lgYm,+D.n));break;
+    case 'lg-phieu':lgPhieu(D.m);break;
+    case 'lg-phieu-copy':{const r=(L.chot?L.chot.rows:L.rows).find(x=>x.manv===D.m);if(r)copyText('PHIẾU LƯƠNG '+ymLabel(L.ym).toUpperCase()+'\n'+r.ten+' ('+r.manv+')\n'+lgPhieuTxt(r,L.ym).map(x=>x[0]+': '+(typeof x[1]==='number'?(x[1]<0?'- ':'')+vnd(Math.abs(x[1]))+' đ':x[1])).join('\n'));break}
+    case 'lg-copy':copyText(lgTsv(L));break;
+    case 'lg-chot':{const w=L.rows.filter(r=>r.canh.some(c=>/chưa chấm|âm/.test(c)));if(confirm((w.length?'⚠ '+w.map(r=>r.ten).join(', ')+' còn ngày chưa chấm công hoặc thực nhận âm.\n\n':'')+'Chốt bảng lương '+ymLabel(L.ym).toLowerCase()+'? Sau khi chốt không sửa công / tạm ứng được nữa, trừ khi mở lại.'))lgCall('lgChot',{ym:L.ym}).then(r=>{if(r)toast('Đã chốt bảng lương.')});break}
+    case 'lg-mo':if(confirm('Mở lại bảng lương đã chốt để sửa?'))lgCall('lgMo',{ym:L.ym}).then(r=>{if(r)toast('Đã mở lại. Sửa xong nhớ chốt lại.')});break;
+    case 'lg-goiy':{const r=await lgCall('lgLoad',{ym:L.ym,goiY:1});if(r){const g=S.lg.goiY||{};const n=Object.keys(g).length;toast(n?'Có gợi ý cho '+n+' người. Mở từng người để xem và Lưu.':'Chưa có dữ liệu chấm công trong app tháng này (hoặc tài khoản chưa gắn mã NV).')}break}
+    case 'lg-edit':if(L.chot){toast('Bảng lương đã chốt. Bấm 🔓 Mở lại để sửa công.');break}lgEdit(D.m);break;
+    case 'lg-mode':S.lgE.note=$('lg-note').value;S.lgE.mode=D.v;lgEditForm();break;
+    case 'lg-d':S.lgE.note=$('lg-note').value;lgDay(+D.d);break;
+    case 'lg-fill':{const E=S.lgE;E.note=$('lg-note').value;let n=0;for(let d=1;d<=L.days;d++)if(lgDow(L.ym,d)&&!E.ngay[d]&&(L.ym+'-'+pad(d))<=S.today){E.ngay[d]='X2';n++}lgEditForm();toast(n?'Đã điền X2 cho '+n+' ngày (đến hôm nay).':'Không còn ngày trống đến hôm nay.');break}
+    case 'lg-cong-save':{const E=S.lgE;if(await lgCall('lgCongSave',{ym:L.ym,manv:E.manv,ngay:E.ngay,tc:E.tc,cn:E.cn,le:E.le,note:$('lg-note').value})){closeSheet();toast('Đã lưu công '+lgNv(E.manv).ten+'.')}break}
+    case 'lg-k-new':lgKForm();break;
+    case 'lg-k-save':{const t=lgNum($('lk-t').value);if(!(t>0)){toast('Nhập số tiền.');break}
+      if(await lgCall('lgKhoanSave',{ym:L.ym,k:{ym:L.ym,manv:$('lk-m').value,loai:$('lk-l').value,tien:t,ngay:$('lk-d').value,ht:$('lk-h').value,note:$('lk-n').value}})){closeSheet();toast('Đã lưu.')}break}
+    case 'lg-k-del':if(twice(b,'lk'+D.id))lgCall('lgKhoanDel',{ym:L.ym,id:D.id}).then(r=>{if(r)toast('Đã xoá.')});break;
+    case 'lg-ml':lgMlForm(D.m);break;
+    case 'lg-ml-save':{const cb=lgNum($('ml-cb').value),pc=lgNum($('ml-pc').value||0),bh=lgNum($('ml-bh').value||0),tu=$('ml-tu').value;
+      if(!(cb>=0)||!(pc>=0)||!(bh>=0)){toast('Số tiền không hợp lệ.');break}if(!/^\d{4}-\d{2}$/.test(tu)){toast('Chọn tháng áp dụng.');break}
+      if(await lgCall('lgNvSave',{ym:L.ym,nv:{manv:D.m,tu,cb,pc,bh,gio:$('ml-gio').value,npt:$('ml-npt').value||0,tinh:$('ml-tinh').checked?'1':'0',note:$('ml-note').value}})){closeSheet();toast('Đã lưu mức lương.')}break}
+  }
+});
+
+/* ---------- v4.7: 🏷 KHO TP · 🧺 KHO BTP · 🏭 XUẤT KHO VÀO SX (máy chủ ở tệp KhoTP.gs) ---------- */
+const roiOk=()=>!!S.roi;
+const roiTon=m=>{const r=S.roi&&S.roi.ton;return r&&r[m]!=null?+r[m]:null};
+const roiBase=m=>(S.roi&&S.roi.base&&S.roi.base[m])||null;
+function kmUnits(k){const u=[[k.dvc,1]];if(k.dv2&&+k.he2>0)u.push([k.dv2,+k.he2]);if(k.dv3&&+k.he3>0)u.push([k.dv3,+k.he3]);return u.sort((a,b)=>b[1]-a[1])}
+/* 7.000 bịch → "20 thùng"; 485 hộp → "9 thùng + 35 hộp" */
+function qBreak(k,q){if(!k)return fmtQ(q);const neg=q<0;let r=Math.abs(+q||0);const p=[],u=kmUnits(k);
+  u.forEach((x,i)=>{if(i===u.length-1){if(r>1e-9||!p.length)p.push(fmtV(Math.round(r*1000)/1000)+' '+x[0])}else{const c=Math.floor(r/x[1]+1e-9);if(c){p.push(fmtN(c)+' '+x[0]);r=Math.round((r-c*x[1])*1000)/1000}}});
+  return (neg?'− ':'')+p.join(' + ')}
+const thungOf=(k,q)=>{const u=kmUnits(k)[0];return u[1]>1?q/u[1]:0};
+const TPG=c=>{c=String(c).replace(/^BTP:/,'');return /^(AP4L|AK4L)/.test(c)?'An Phúc / An Khang 4 lớp':/^GB4L/.test(c)?'Gia Bảo Phương 4 lớp':/^(KF94|KFZ|KFK)/.test(c)?'KF94':/^APKID/.test(c)?'AP Kids':'Hàng in nhãn khách / khác'};
+const TPGO=['An Phúc / An Khang 4 lớp','Gia Bảo Phương 4 lớp','KF94','AP Kids','Hàng in nhãn khách / khác'];
+const RXL={TP:{t:'🏷 Kho thành phẩm',nhap:'＋ Nhập TP (đóng thùng xong)',xuat:'− Xuất TP (giao hàng)'},BTP:{t:'🧺 Kho BTP (WIP)',nhap:'＋ Nhập BTP (từ máy)',xuat:'− Xuất BTP (đem đóng hộp)'}};
+const RXA={rnhap:'Nhập',rxuat:'Xuất',dchinh:'Kiểm lại / điều chỉnh',xuat:'Xuất vào SX',tra:'Trả về'};
+const noRoi='<div class="card mut">Máy chủ chưa có phần Kho TP / BTP / Xuất SX: thêm tệp <b>KhoTP.gs</b> vào Apps Script (tài khoản <b>qngiabao9</b>) rồi tạo Phiên bản mới.</div>';
+function rRoi(nh){
+  if(!roiOk())return noRoi;
+  const all=!!S.roiAll,ks=S.kmh.filter(k=>k.nhom===nh),L=RXL[nh];
+  const rows=ks.map(k=>({k,q:roiTon(k.ma),b:roiBase(k.ma)})).filter(r=>all||(r.q!==null&&Math.abs(r.q)>1e-9));
+  const th=rows.reduce((s,r)=>s+Math.max(0,thungOf(r.k,r.q||0)),0),neg=rows.filter(r=>(r.q||0)<-1e-9);
+  const dots=[...new Set(rows.map(r=>r.b&&r.b[1]).filter(Boolean))];
+  const g={};rows.forEach(r=>(g[TPG(r.k.ma)]=g[TPG(r.k.ma)]||[]).push(r));
+  return `<div class="card"><h2>${L.t}</h2><div style="font-size:24px;font-weight:800">≈ ${fmtQ(Math.round(th*10)/10)} thùng</div>
+  <div class="mut">Tồn = ${dots.length?esc(dots.join(', ')):'kiểm kê đã chốt'} + nhập / xuất ghi trong app sau ngày kiểm.${nh==='BTP'?' BTP: bịch 10 cái · 5 bịch/hộp · 70 hộp (350 bịch)/thùng.':' TP: hộp · 50 hộp/thùng (KF94 30).'}</div></div>`+
+  (neg.length?`<div class="alert bad">⚠ ${neg.length} mã đang âm: đã xuất nhiều hơn tồn trong app. Giám đốc 🔢 kiểm lại tồn.</div>`:'')+
+  (canKho()?`<div class="btns" style="margin:0 0 10px"><button class="pri" data-act="rx-form" data-nh="${nh}" data-a="nhap">${L.nhap}</button><button class="pri" data-act="rx-form" data-nh="${nh}" data-a="xuat">${L.xuat}</button>${chu()?`<button data-act="rx-form" data-nh="${nh}" data-a="dem">🔢 Kiểm lại tồn</button>`:''}</div>`:'')+
+  `<label class="ck"><input type="checkbox" data-act="rx-all" ${all?'checked':''}>Hiện cả mã đang = 0</label>`+
+  (rows.length?TPGO.filter(x=>g[x]).map(x=>{const a=g[x],t=a.reduce((s,r)=>s+Math.max(0,thungOf(r.k,r.q||0)),0);
+    return `<div class="nhh"><b>${esc(x)}</b> <span class="mut">· ≈ ${fmtQ(Math.round(t*10)/10)} thùng</span></div><div class="card">${a.map(r=>`<div class="row" data-act="rx-open" data-m="${esc(r.k.ma)}"><div class="t"><div class="n">${esc(r.k.ma.replace(/^BTP:/,''))}${r.k.mkt?' <span class="mut" style="font-weight:400">· KTO '+esc(r.k.mkt)+'</span>':''}</div><div class="s">${esc(r.k.ten)}</div></div><div style="text-align:right"><div class="${(r.q||0)<0?'no':''}" style="font-weight:700">${r.q===null?'<span class="mut">chưa có số</span>':esc(qBreak(r.k,r.q))}</div>${r.q?`<div class="mut" style="font-size:13px">${fmtQ(r.q)} ${esc(r.k.dvc)}</div>`:''}</div></div>`).join('')}</div>`}).join(''):'<div class="card mut">Chưa có mã nào có tồn.</div>');
+}
+function rxHist(ma){return S.kls.filter(l=>!l.dc&&l.item===ma).sort((a,b)=>b.ts-a.ts)}
+function rxOpen(ma){const k=kmBy(ma)||{ma,ten:itemName(ma),dvc:(nvlBy(ma)||{}).unit||'',nhom:'NVL'},q=roiTon(ma),b=roiBase(ma),h=rxHist(ma),huy=new Set(h.filter(l=>/^Huỷ /.test(l.note)).map(l=>l.note.slice(5)));
+  sheet(`<h2>${esc(ma.replace(/^BTP:/,'BTP '))}</h2><div class="mut">${esc(k.ten||'')}${k.mkt?' · KTO '+esc(k.mkt):''}</div>
+  <div class="card"><div style="font-size:24px;font-weight:800" class="${(q||0)<0?'no':''}">${q===null?'Chưa có số':esc(qBreak(k,q))}</div>${q?`<div class="mut">${fmtQ(q)} ${esc(k.dvc)}</div>`:''}
+  <div class="mut">${b?'Kiểm kê '+esc(b[1])+': '+esc(qBreak(k,b[0])):'Chưa có trong đợt kiểm kê nào'}</div></div>
+  ${canKho()&&(k.nhom==='TP'||k.nhom==='BTP')?`<div class="btns"><button class="pri" data-act="rx-form" data-nh="${k.nhom}" data-a="nhap" data-m="${esc(ma)}">＋ Nhập</button><button class="pri" data-act="rx-form" data-nh="${k.nhom}" data-a="xuat" data-m="${esc(ma)}">− Xuất</button>${chu()?`<button data-act="rx-form" data-nh="${k.nhom}" data-a="dem" data-m="${esc(ma)}">🔢 Kiểm lại</button>`:''}</div>`:''}
+  <h2 style="font-size:17px;margin-top:12px">Nhập / xuất sau kiểm kê (60 ngày)</h2>${h.length?h.map(l=>{const v=(RXA[l.act]&&l.act!=='dchinh'&&l.act!=='rnhap'&&l.act!=='tra'?-1:1)*(+l.qty||0);
+    return `<div class="row"><div class="t"><div class="n">${esc(RXA[l.act]||l.act)} · <span class="${v<0?'no':'ok'}">${v>0?'+':''}${esc(qBreak(k,v))}</span>${huy.has(l.id)?' <span class="mut">(đã huỷ)</span>':''}</div><div class="s">${esc(dmy(l.date))} · ${esc(l.user)}${l.may?' · '+esc(l.may):''}${l.note?' · '+esc(l.note):''}</div></div>${chu()&&!/^Huỷ /.test(l.note)&&!huy.has(l.id)&&l.act!=='xuat'?`<button class="chip" data-act="rx-huy" data-id="${esc(l.id)}" data-ym="${esc(l.date.slice(0,7))}">Huỷ</button>`:''}</div>`}).join(''):'<div class="mut">Chưa có.</div>'}
+  <div class="btns"><button data-act="close">Đóng</button></div>`)}
+/* phiếu nhập / xuất / kiểm lại hàng rời: nhiều mã một lần */
+function rxForm(nh,a,ma){S.rf={nh,a,lines:[],ma:ma||(S.rf&&S.rf.nh===nh?S.rf.ma:'')||'',date:S.today,so:'',note:''};rxFormR()}
+function rxRead(){const F=S.rf;if(!F||!$('rf-d'))return;F.date=$('rf-d').value;F.so=$('rf-so').value;F.note=$('rf-n').value;F.ma=$('rf-m').value}
+function rxQty(){const k=kmBy($('rf-m').value);if(!k)return 0;let q=0;kmUnits(k).forEach((u,i)=>{const e=$('rf-u'+i);if(e&&e.value!=='')q+=Math.max(0,numVN(e.value)||0)*u[1]});return Math.round(q*1000)/1000}
+function rxCalc(){const k=kmBy($('rf-m').value),t=$('rf-t');if(!k||!t)return;const q=rxQty(),c=roiTon(k.ma);t.textContent='= '+fmtV(q)+' '+k.dvc+(q?' ('+qBreak(k,q)+')':'')+(S.rf.a==='dem'&&c!==null?' · sổ đang ghi '+qBreak(k,c)+(q-c?' → chênh '+(q-c>0?'+':'')+fmtV(Math.round((q-c)*1000)/1000):''):'')}
+function rxFormR(){const F=S.rf,ks=S.kmh.filter(k=>k.nhom===F.nh),k=kmBy(F.ma)||ks[0],g={};ks.forEach(x=>(g[TPG(x.ma)]=g[TPG(x.ma)]||[]).push(x));
+  const T={nhap:RXL[F.nh].nhap,xuat:RXL[F.nh].xuat,dem:'🔢 Kiểm lại tồn '+F.nh}[F.a];
+  sheet(`<h2>${esc(T)}</h2><div class="mut">${F.a==='dem'?'Nhập số ĐẾM THỰC TẾ; app ghi phần chênh so với sổ (chỉ Giám đốc).':'Chọn mã, nhập số thùng / hộp / bịch, bấm ＋ Thêm dòng. Thêm đủ các mã rồi Lưu.'}</div>
+  <div style="display:flex;gap:8px"><div style="flex:1"><label>Ngày</label><input id="rf-d" type="date" value="${esc(F.date)}"></div><div style="flex:1"><label>Chứng từ</label><input id="rf-so" value="${esc(F.so)}" placeholder="${F.a==='xuat'&&F.nh==='TP'?'vd đơn An Khang 07/12':'vd phiếu số…'}"></div></div>
+  <label>Mã</label><select id="rf-m">${TPGO.filter(x=>g[x]).map(x=>`<optgroup label="${esc(x)}">${g[x].map(m=>`<option value="${esc(m.ma)}" ${k&&m.ma===k.ma?'selected':''}>${esc(m.ma.replace(/^BTP:/,''))} · tồn ${roiTon(m.ma)===null?'?':esc(qBreak(m,roiTon(m.ma)))}</option>`).join('')}</optgroup>`).join('')}</select>
+  ${k?`<div style="display:flex;gap:8px">${kmUnits(k).map((u,i)=>`<div style="flex:1"><label>${esc(u[0])}${u[1]>1?' (×'+fmtN(u[1])+')':''}</label><input id="rf-u${i}" class="rf-u" inputmode="decimal"></div>`).join('')}</div>`:''}
+  <div class="card" style="margin-top:8px"><b id="rf-t">= 0</b></div><div class="btns"><button data-act="rx-add">＋ Thêm dòng</button></div>
+  ${F.lines.length?`<table style="margin-top:8px"><tr><th>Mã</th><th>${F.a==='dem'?'Đếm được':'Số lượng'}</th><th></th></tr>${F.lines.map((l,i)=>{const m=kmBy(l.ma);return `<tr><td>${esc(l.ma.replace(/^BTP:/,''))}</td><td>${esc(qBreak(m,l.qty))}<div class="mut">${fmtQ(l.qty)} ${esc(m.dvc)}</div></td><td><button class="chip" data-act="rx-rm" data-i="${i}">Bỏ</button></td></tr>`}).join('')}</table>`:''}
+  <label>Ghi chú</label><input id="rf-n" value="${esc(F.note)}">
+  <div class="btns"><button class="pri" data-act="rx-save">Lưu ${F.lines.length?'('+F.lines.length+' mã)':''}</button><button data-act="close">Đóng</button></div>`);rxCalc()}
+/* gọi máy chủ; lỗi "AM:" (xuất quá tồn) / "TRUNG:" (phiếu trùng) thì hỏi rồi gửi lại với force */
+async function actF(action,p){try{const r=await call(action,p);apply(r);return r}
+  catch(e){const m=String((e&&e.message)||e),mm=m.match(/^(AM|TRUNG):([\s\S]*)$/);
+    if(mm){if(action==='roiMove'&&!chu()){toast(mm[2]);return false}if(confirm(mm[2]+'\n\nVẫn ghi?'))return actF(action,Object.assign({},p,{force:1}));return false}
+    fail(e);return false}}
+
+/* ---- 🏭 xuất kho vào SX ---- */
+const XCOL={ngay:/^(ng[aà]y|date)/,ma:/^(m[aã]( h[aà]ng| nvl)?|ma|nvl|t[eê]n)$/,sl:/^(sl|s[oố] l[uư][oợ]ng|qty|kg)$/,dvt:/^([dđ]vt|[dđ]v|[dđ][oơ]n v[iị])$/,kien:/^(ki[eệ]n|m[aã] ki[eệ]n|tem)/,may:/^(m[aá]y|chuy[eề]n)/,note:/^(ghi ?ch[uú]|note)/};
+function xsDate(s){s=String(s||'').trim();let m=s.match(/^(\d{4})-(\d{2})-(\d{2})$/);if(m)return s;m=s.match(/^(\d{1,2})[\/.-](\d{1,2})(?:[\/.-](\d{2,4}))?$/);if(!m)return '';const y=m[3]?(m[3].length===2?'20'+m[3]:m[3]):S.today.slice(0,4);return y+'-'+pad(m[2])+'-'+pad(m[1])}
+const kNorm=s=>{const m=String(s).match(/(\d{6})-(\d{1,3})(?!\d)/);return m?m[1]+'-'+('00'+m[2]).slice(-3):''};
+function xsParse(txt){const out=[],bad=[];let H=null;
+  String(txt).replace(/^﻿/,'').split(/\r?\n/).forEach((line,n)=>{if(!line.trim()||/^\s*#/.test(line))return;const d=line.includes(';')?';':line.includes('\t')?'\t':',';const c=line.split(d).map(x=>x.trim());
+    if(!H&&c.some(x=>XCOL.ma.test(x.toLowerCase()))&&c.some(x=>XCOL.sl.test(x.toLowerCase()))){H={};c.forEach((x,i)=>{const t=x.toLowerCase();Object.keys(XCOL).forEach(k=>{if(H[k]===undefined&&XCOL[k].test(t))H[k]=i})});return}
+    const ix=H||{ngay:0,ma:1,sl:2,dvt:3,kien:4,may:5,note:6},g=k=>ix[k]!==undefined?(c[ix[k]]||''):'';
+    const ma=g('ma'),it=nvlFind(ma),r={ngay:xsDate(g('ngay')),ma:it?it.code:ma,sl:numVN(g('sl')),dvt:g('dvt'),kien:g('kien').split(/[\s,;|]+/).map(kNorm).filter(Boolean).join(' '),may:g('may'),note:g('note')};
+    if(!it){bad.push('dòng '+(n+1)+': không nhận ra mã "'+ma+'"');return}
+    if(!(r.sl>0)&&!r.kien){bad.push('dòng '+(n+1)+': thiếu số lượng');return}
+    out.push(r)});
+  return{out,bad}}
+const isCnt=d=>['kiện','kien','cuộn','cuon','bao','bành','banh','cây','cay'].includes(String(d||'').trim().toLowerCase());
+/* xem trước: làm y như máy chủ (kiện có mã → đúng kiện; có kiện trong kho → FIFO; không có kiện → tồn rời) */
+function xsPlan(lines){const used={},ru={};const by={};S.dc.filter(x=>x.status==='kho').forEach(x=>(by[x.item]=by[x.item]||[]).push(x));Object.values(by).forEach(a=>a.sort((p,q)=>(p.date+p.id<q.date+q.id?-1:1)));
+  return lines.map(l=>{const it=nvlBy(l.ma);if(!it)return{err:'không có mã NVL '+l.ma};const u=it.unit,ids=String(l.kien||'').split(/\s+/).filter(Boolean),cnt=isCnt(l.dvt);
+    if(l.dvt&&!cnt&&l.dvt.toLowerCase()!==u.toLowerCase())return{err:it.code+' tính bằng '+u+' (hoặc số kiện/cuộn), không nhận "'+l.dvt+'"'};
+    if(ids.length){const ks=[];for(const id of ids){const d=S.dc.find(x=>x.id===id);if(!d)return{err:'không có kiện '+id};if(d.status!=='kho')return{err:'kiện '+id+' không còn trong kho'};if(d.item!==it.code)return{err:'kiện '+id+' là '+d.item};if(used[id])return{err:'kiện '+id+' ghi 2 lần'};used[id]=1;ks.push(d)}
+      const part=ks.length===1&&!cnt&&l.sl>0&&l.sl<+ks[0].qty;return{txt:(part?'Xuất '+fmtQ(l.sl)+' '+u+' từ kiện ':'Xuất cả kiện ')+ks.map(d=>d.id+' ('+fmtQ(d.qty)+' '+u+')').join(', ')}}
+    const av=(by[it.code]||[]).filter(d=>!used[d.id]);
+    if(cnt){if(av.length<l.sl)return{err:'kho chỉ còn '+av.length+' kiện '+it.code};const ks=av.slice(0,l.sl);ks.forEach(d=>used[d.id]=1);return{txt:'FIFO '+ks.length+' kiện: '+ks.map(d=>d.id+' ('+fmtQ(d.qty)+')').join(', ')+' = '+fmtQ(ks.reduce((s,d)=>s+ +d.qty,0))+' '+u}}
+    if(av.length){const have=av.reduce((s,d)=>s+ +d.qty,0);if(have+1e-4<l.sl)return{err:'kho chỉ còn '+fmtQ(have)+' '+u+' ('+av.length+' kiện)'};let rest=l.sl;const t=[];for(const d of av){if(rest<=1e-4)break;const q=Math.min(rest,+d.qty);used[d.id]=1;t.push(d.id+(q<+d.qty-1e-4?' lấy '+fmtQ(q)+'/'+fmtQ(d.qty):' ('+fmtQ(d.qty)+')'));rest=Math.round((rest-q)*1000)/1000}return{txt:'FIFO theo '+u+': '+t.join(', ')}}
+    const c=(roiTon(it.code)||0)-(ru[it.code]||0);ru[it.code]=(ru[it.code]||0)+l.sl;const k=kmBy(it.code);
+    return{txt:'Trừ tồn rời: '+fmtQ(c)+' → '+fmtQ(Math.round((c-l.sl)*1000)/1000)+' '+u+(k&&+k.he2?'':''),warn:c-l.sl<-1e-4?'trừ quá tồn trong app':''}})}
+function rXs(){
+  if(!roiOk())return noRoi;
+  const a=(S.roi.px||[]).slice().sort((p,q)=>(q.date+q.ts>p.date+p.ts?1:-1));
+  return `<div class="card"><h2>🏭 Xuất kho vào sản xuất</h2><div class="mut">Gửi ảnh phiếu xuất kho (Zalo) cho Claude → Claude đọc ra file CSV → bấm <b>＋ Phiếu xuất SX</b> → 📂 Chọn file CSV → xem trước → Lưu. Kho tự trừ: kiện có ghi mã → đúng kiện đó; vải, thun… có kiện trong kho → lấy kiện nhập trước (FIFO); hộp, thùng, bao → trừ tồn rời.</div></div>`+
+  (canKho()?'<button class="big" data-act="rx-xs-new">＋ Phiếu xuất SX</button>':'')+
+  (a.length?`<div class="card">${a.map(p=>{let L=[];try{L=JSON.parse(p.lines||'[]')}catch(e){}const nk=L.reduce((s,r)=>s+r.k.length,0);
+    return `<div class="row" data-act="rx-xs-open" data-id="${esc(p.id)}"><div class="t"><div class="n">${esc(p.id)}${p.so?' · '+esc(p.so):''}</div><div class="s">${esc(dmy(p.date))} · ${L.length} dòng${nk?' · '+nk+' kiện':''} · ${esc(p.by)}</div></div><span class="st ${p.status==='huy'?'tra':'duyet'}">${p.status==='huy'?'✕ Đã huỷ':'✓ Đã trừ kho'}</span></div>`}).join('')}</div>`:'<div class="card mut">Chưa có phiếu xuất vào SX (90 ngày gần đây).</div>')}
+function xsSheet(id){const p=((S.roi&&S.roi.px)||[]).find(x=>x.id===id);if(!p){closeSheet();return}let L=[];try{L=JSON.parse(p.lines||'[]')}catch(e){}
+  sheet(`<h2>🏭 ${esc(p.id)}</h2><div class="mut">${esc(dLabel(p.date))} · ${esc(p.by)}${p.so?' · '+esc(p.so):''}${p.may?' · '+esc(p.may):''}</div>${p.note?`<div class="mut">${esc(p.note)}</div>`:''}
+  <table style="margin-top:8px"><tr><th>NVL</th><th>Xuất</th></tr>${L.map(r=>`<tr><td>${esc(itemName(r.ma))}<div class="mut">${esc(r.ma)}${r.may?' · '+esc(r.may):''}${r.note?' · '+esc(r.note):''}</div></td><td>${fmtQ(r.sl)} ${esc(r.dvt)}<div class="mut">${r.k.length?r.k.map(k=>esc(k[0])+(k[4]<k[1]-1e-4?' lấy '+fmtQ(k[4])+'/'+fmtQ(k[1]):' ('+fmtQ(k[4])+')')).join(', '):''}${r.r?'tồn rời −'+fmtQ(r.r):''}</div></td></tr>`).join('')}</table>
+  <div class="btns" style="flex-direction:column">${chu()&&p.status!=='huy'?`<button class="del" data-act="rx-xs-huy" data-id="${esc(p.id)}">Huỷ phiếu (trả kiện về kho)</button>`:''}<button data-act="close">Đóng</button></div>`)}
+function xsNew(){S.xf={date:S.today,so:'',may:'',note:'',lines:[],bad:[]};xsForm()}
+function xsRead(){const F=S.xf;if(!F||!$('xf-d'))return;F.date=$('xf-d').value;F.so=$('xf-so').value;F.may=$('xf-may').value;F.note=$('xf-n').value}
+function xsForm(){const F=S.xf,P=xsPlan(F.lines.map(l=>Object.assign({},l,{may:l.may||F.may}))),err=P.filter(x=>x.err).length,warn=P.filter(x=>x.warn).length;
+  const mayOpt=v=>`<option value="">— Không ghi —</option>${lines().map(l=>`<option value="${esc(l)}" ${l===v?'selected':''}>Chuyền ${esc(lnm(l))}</option>`).join('')}${S.may.map(m=>`<option value="${esc(m.code)}" ${m.code===v?'selected':''}>${esc(m.code)} · ${esc(m.name)}</option>`).join('')}`;
+  sheet(`<h2>🏭 Phiếu xuất kho vào SX</h2>
+  <div style="display:flex;gap:8px"><div style="flex:1"><label>Ngày xuất</label><input id="xf-d" type="date" value="${esc(F.date)}"></div><div style="flex:1"><label>Đưa vào chuyền / máy</label><select id="xf-may">${mayOpt(F.may)}</select></div></div>
+  <label>Chứng từ (ảnh / phiếu)</label><input id="xf-so" value="${esc(F.so)}" placeholder="vd Ảnh Zalo kho 07/12 08:15">
+  <div class="card" style="margin-top:10px"><h2>Dòng xuất</h2><div class="mut">Dán nội dung CSV Claude gửi, hoặc chọn file CSV. Cột: ngày; mã; SL; ĐVT; mã kiện; chuyền; ghi chú. ĐVT = kg / cái theo mã, hoặc "cuộn" / "kiện" để lấy theo số kiện.</div>
+  <textarea id="xf-txt" rows="4" placeholder="ngay;ma;sl;dvt;kien;may;ghichu&#10;07/12/2026;TMT17.5*25-1;3;cuộn;;M02;&#10;07/12/2026;H.AP4L XANH;500;cái;;;"></textarea>
+  <div class="btns"><label class="chip" style="display:inline-block;padding:10px 14px;cursor:pointer">📂 Chọn file CSV<input id="xf-file" type="file" accept=".csv,.txt,text/csv,text/plain" style="display:none"></label><button class="pri" data-act="rx-xs-read">Đọc danh sách</button></div>
+  <details><summary>＋ Thêm tay 1 dòng</summary><label>NVL</label>${nvlSel('xf-it','',false)}<div style="display:flex;gap:8px"><div style="flex:1"><label>Số lượng</label><input id="xf-sl" inputmode="decimal"></div><div style="flex:1"><label>Tính theo</label><select id="xf-dv"><option value="">đơn vị của mã (kg / cái)</option><option value="cuộn">số cuộn / kiện (FIFO)</option></select></div></div><label>Mã kiện (nếu biết, cách nhau dấu cách)</label><input id="xf-k" placeholder="301126-005 301126-006"><div class="btns"><button data-act="rx-xs-add">＋ Thêm dòng</button></div></details>
+  ${F.bad.length?`<div class="alert bad">Không đọc được: ${F.bad.map(esc).join('; ')}</div>`:''}
+  ${F.lines.length?`<table style="margin-top:8px"><tr><th>NVL</th><th>Xuất → trừ kho</th><th></th></tr>${F.lines.map((l,i)=>{const p=P[i];return `<tr><td>${esc(itemName(l.ma))}<div class="mut">${esc(l.ma)}${l.ngay&&l.ngay!==F.date?' · ngày '+esc(dmy(l.ngay)):''}${l.may?' · '+esc(l.may):''}</div></td><td>${l.sl>0?fmtQ(l.sl)+' '+esc(l.dvt||(nvlBy(l.ma)||{}).unit||''):''}<div class="${p.err?'no':p.warn?'no':'mut'}">${esc(p.err||p.txt)}${p.warn?' ⚠ '+esc(p.warn):''}</div></td><td><button class="chip" data-act="rx-xs-rm" data-i="${i}">Bỏ</button></td></tr>`}).join('')}</table>`:''}</div>
+  <label>Ghi chú</label><input id="xf-n" value="${esc(F.note)}">
+  ${err?`<div class="alert bad">${err} dòng lỗi: sửa hoặc bỏ dòng đó rồi mới lưu được.</div>`:''}${warn?`<div class="alert warn">${warn} dòng trừ quá tồn trong app (tồn chưa cập nhật?). Lưu vẫn được, app sẽ hỏi lại.</div>`:''}
+  <div class="btns"><button class="pri" data-act="rx-xs-save" ${!F.lines.length||err?'disabled':''}>Lưu và trừ kho (${F.lines.length} dòng)</button><button data-act="close">Đóng</button></div>`)}
+async function xsSave(){xsRead();const F=S.xf,g={};F.lines.forEach(l=>{const d=l.ngay||F.date;(g[d]=g[d]||[]).push(l)});const ds=Object.keys(g).sort(),ids=[];
+  if(ds.length>1&&!confirm('Danh sách có '+ds.length+' ngày khác nhau → lưu thành '+ds.length+' phiếu. Tiếp tục?'))return;
+  for(const d of ds){const r=await actF('pxSave',{date:d,so:F.so,may:F.may,note:F.note,lines:g[d].map(l=>({ma:l.ma,sl:l.sl,dvt:l.dvt,kien:l.kien,may:l.may,note:l.note}))});if(!r||!r.res)break;ids.push(r.res.id);F.lines=F.lines.filter(l=>(l.ngay||F.date)!==d)}
+  if(ids.length){if(!F.lines.length){S.xf=null;closeSheet();S.tab='kho';S.kv='xs';render()}else xsForm();toast('Đã lưu '+ids.join(', ')+' và trừ kho.')}}
+document.addEventListener('change',e=>{const i=e.target.id;
+  if(i==='xf-file'){const f=e.target.files&&e.target.files[0];if(f)f.text().then(t=>{$('xf-txt').value=t.replace(/^﻿/,'');xsAdd()}).catch(()=>toast('Không đọc được file.'));return}
+  if(i==='xf-may'&&S.xf){xsRead();xsForm()}
+  if(i==='rf-m'&&S.rf){rxRead();rxFormR()}});
+document.addEventListener('input',e=>{if(e.target.classList&&e.target.classList.contains('rf-u'))rxCalc()});
+function xsAdd(){xsRead();const r=xsParse($('xf-txt').value);S.xf.lines=S.xf.lines.concat(r.out);S.xf.bad=r.bad;xsForm();toast('Đọc '+r.out.length+' dòng'+(r.bad.length?' · '+r.bad.length+' dòng không đọc được':''))}
+document.addEventListener('click',async e=>{
+  const b=e.target.closest('[data-act^="rx-"]');if(!b)return;const a=b.dataset.act,D=b.dataset;
+  switch(a){
+    case 'rx-all':S.roiAll=b.checked;render();break;
+    case 'rx-open':rxOpen(D.m);break;
+    case 'rx-form':if(!canKho())break;rxForm(D.nh,D.a,D.m);break;
+    case 'rx-add':{rxRead();const q=rxQty(),ma=$('rf-m').value;if(!(q>0)&&S.rf.a!=='dem'){toast('Nhập số lượng.');break}
+      S.rf.lines=S.rf.lines.filter(l=>l.ma!==ma).concat([{ma,qty:q}]);rxFormR();break}
+    case 'rx-rm':rxRead();S.rf.lines.splice(+D.i,1);rxFormR();break;
+    case 'rx-save':{rxRead();const F=S.rf;let L=F.lines.slice();const q=rxQty();if(q>0||(F.a==='dem'&&[...document.querySelectorAll('.rf-u')].some(x=>x.value!=='')))L=L.filter(l=>l.ma!==F.ma).concat([{ma:F.ma,qty:q}]);
+      if(!L.length){toast('Chưa có dòng nào.');break}
+      const r=await actF('roiMove',{act:F.a,date:F.date,so:F.so,note:F.note,lines:L});if(r){closeSheet();S.rf=null;toast(F.a==='dem'?'Đã ghi kiểm lại '+L.length+' mã.':'Đã ghi '+L.length+' mã.')}break}
+    case 'rx-huy':if(twice(b,'rh'+D.id)){const r=await actF('roiHuy',{id:D.id,ym:D.ym});if(r){closeSheet();toast('Đã huỷ dòng (ghi dòng ngược lại).')}}break;
+    case 'rx-xs-new':xsNew();break;
+    case 'rx-xs-read':xsAdd();break;
+    case 'rx-xs-add':{xsRead();const it=$('xf-it').value,sl=numVN($('xf-sl').value),k=$('xf-k').value.split(/[\s,;]+/).map(kNorm).filter(Boolean).join(' ');if(!it){toast('Chọn NVL.');break}if(!(sl>0)&&!k){toast('Nhập số lượng hoặc mã kiện.');break}
+      S.xf.lines.push({ngay:'',ma:it,sl:sl>0?sl:0,dvt:$('xf-dv').value,kien:k,may:'',note:''});xsForm();break}
+    case 'rx-xs-rm':xsRead();S.xf.lines.splice(+D.i,1);xsForm();break;
+    case 'rx-xs-save':xsSave();break;
+    case 'rx-xs-open':xsSheet(D.id);break;
+    case 'rx-xs-huy':{if(!confirm('Huỷ phiếu '+D.id+'? Các kiện trả về đúng chỗ cũ (chỉ được khi chưa ai đụng tới các kiện đó).'))break;const n=prompt('Lý do huỷ:','');if(n===null)break;const r=await actF('pxHuy',{id:D.id,note:n});if(r){closeSheet();toast('Đã huỷ phiếu '+D.id+'.')}break}
+  }
+});
 
 /* ---------- thao tác ---------- */
 const arm={};function twice(btn,key){if(arm[key]&&Date.now()-arm[key]<4000){delete arm[key];return true}arm[key]=Date.now();btn.classList.add('arm');btn.textContent='Bấm lần nữa để xoá';setTimeout(()=>{if(btn.isConnected){btn.classList.remove('arm');btn.textContent='Xoá'}},4000);return false}

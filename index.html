@@ -1180,7 +1180,7 @@ function dhFormR(){const F=S.dh,ks=S.kmh.filter(k=>k.nhom==='TP'),k=kmBy(F.ma)||
   ${k?`<div style="display:flex;gap:8px">${kmUnits(k).map((u,i)=>`<div style="flex:1"><label>${esc(u[0])}${u[1]>1?' (×'+fmtN(u[1])+')':''}</label><input id="dh-u${i}" class="dh-u" inputmode="decimal"></div>`).join('')}</div>`:''}
   <div class="card" style="margin-top:8px"><b id="dh-t">= 0</b></div><div class="btns"><button data-act="dh-add">＋ Thêm dòng</button></div>
   ${F.lines.length?`<table style="margin-top:8px"><tr><th>Loại</th><th>Đã đóng</th><th></th></tr>${F.lines.map((l,i)=>{const m=kmBy(l.ma);return `<tr><td>${esc(l.ma)}</td><td>${esc(qBreak(m,l.qty))}<div class="mut">${fmtQ(l.qty)} ${esc(m.dvc)}</div></td><td><button class="chip" data-act="dh-rm" data-i="${i}">Bỏ</button></td></tr>`}).join('')}</table>`:''}
-  <label class="ck"><input id="dh-b" type="checkbox" ${F.btp?'checked':''}>Trừ luôn BTP tương ứng (số hộp × số bịch/hộp)</label>
+  <label class="ck"><input id="dh-b" type="checkbox" ${F.btp?'checked':''}>Trừ luôn BTP + hộp + thùng tương ứng</label>
   <div class="mut">BTP từ máy chưa được ghi nhập vào app nên tồn BTP có thể âm. Chỉ tick khi A cần.</div>
   <label>Ghi chú</label><input id="dh-n" value="${esc(F.note)}">
   <div class="btns"><button class="pri" data-act="dh-save">Lưu ${F.lines.length?'('+F.lines.length+' loại)':''}</button><button data-act="close">Đóng</button></div>`);dhCalc()}

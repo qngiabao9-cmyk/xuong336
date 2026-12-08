@@ -1,5 +1,5 @@
 // Khung PWA: giữ sẵn khung app để mở nhanh. Dữ liệu luôn lấy trực tiếp từ máy chủ. (đổi tên V khi đổi app)
-const V = 'x336-v49f';
+const V = 'x336-v49g';
 self.addEventListener('install', e => { self.skipWaiting(); });
 self.addEventListener('activate', e => {
   e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== V).map(k => caches.delete(k)))).then(() => self.clients.claim()));
@@ -14,4 +14,3 @@ self.addEventListener('fetch', e => {
     e.respondWith(fetch(q.url, { cache: 'no-cache' }).then(keep).catch(() => caches.match(q, { ignoreSearch: true })));
   }
 });
- 

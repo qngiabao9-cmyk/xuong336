@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Xưởng 336 – index.html v4.9f (bỏ ô máy nhận khi xuất NVL; 📦 Đóng hộp: nút riêng cho kho/tổ trưởng nhập TP đã đóng hộp trong ngày; ＋ Nhập TP thủ công chỉ Giám đốc) / v4.9e (ẩn nút theo vai trò: công nhân không thấy Kho/Kho TP/Kho BTP/Nhật ký) / v4.9d (nút 📷 Chụp ảnh riêng, bỏ chữ Claude ở màn gửi ảnh) / v4.9b (07/12/2026): 📂 nhập packing list Excel/CSV ngay trên app, tự nhớ mã. v4.9: 📥 Nhập NVL (chứng từ NCC → Claude đọc → duyệt → tem QR từng kiện). v4.8: 📷 gửi ảnh phiếu xuất / kiểm kê → Claude đọc 17:40 → duyệt trong app. v4.7b: 🛒 Kiểm đơn An Khang (đọc app donAK, chỉ đọc). v4.7: 🏷 Kho TP, 🧺 Kho BTP (tồn = kiểm kê + nhập/xuất sau đó), 🏭 Xuất kho vào SX (phiếu từ ảnh Zalo → CSV, trừ kiện FIFO / tồn rời); máy chủ ở tệp KhoTP.gs. v4.6: 💰 Lương (chỉ Giám đốc; tệp Luong.gs). v4.4: nối phiếu nhập với App Tổng. v4.1: mã chung theo app Tổng, BTP:<mã TP>, mã nhân viên, hao hụt chỉ Giám đốc. v4.0: Kho đợt 2. v3.x: OEE, nút Máy. v2.x: chấm công tại xưởng, bộ đếm ESP32. -->
+<!-- Xưởng 336 – index.html v4.9g (🔁 Đổi hàng · tăng tốc: kiểm kê tải riêng, chống bấm 2 lần) / v4.9f (máy dừng: bỏ cảnh báo và việc nhập tay, chỉ hiện mốc dừng–chạy lại + lý do của bộ đếm; bỏ ô máy nhận khi xuất NVL; 📦 Đóng hộp: nút riêng cho kho/tổ trưởng nhập TP đã đóng hộp trong ngày; ＋ Nhập TP thủ công chỉ Giám đốc) / v4.9e (ẩn nút theo vai trò: công nhân không thấy Kho/Kho TP/Kho BTP/Nhật ký) / v4.9d (nút 📷 Chụp ảnh riêng, bỏ chữ Claude ở màn gửi ảnh) / v4.9b (07/12/2026): 📂 nhập packing list Excel/CSV ngay trên app, tự nhớ mã. v4.9: 📥 Nhập NVL (chứng từ NCC → Claude đọc → duyệt → tem QR từng kiện). v4.8: 📷 gửi ảnh phiếu xuất / kiểm kê → Claude đọc 17:40 → duyệt trong app. v4.7b: 🛒 Kiểm đơn An Khang (đọc app donAK, chỉ đọc). v4.7: 🏷 Kho TP, 🧺 Kho BTP (tồn = kiểm kê + nhập/xuất sau đó), 🏭 Xuất kho vào SX (phiếu từ ảnh Zalo → CSV, trừ kiện FIFO / tồn rời); máy chủ ở tệp KhoTP.gs. v4.6: 💰 Lương (chỉ Giám đốc; tệp Luong.gs). v4.4: nối phiếu nhập với App Tổng. v4.1: mã chung theo app Tổng, BTP:<mã TP>, mã nhân viên, hao hụt chỉ Giám đốc. v4.0: Kho đợt 2. v3.x: OEE, nút Máy. v2.x: chấm công tại xưởng, bộ đếm ESP32. -->
 <html lang="vi">
 <head>
 <meta charset="utf-8">
@@ -98,7 +98,7 @@ const ROLE={chu:'Giám đốc',totruong:'Tổ trưởng',thukho:'Thủ kho',cong
 const ST={cho:'Chờ duyệt',duyet:'✓ Đã duyệt',tra:'Trả lại'};
 const ERR={AUTH:'Phiên đăng nhập đã hết, hãy đăng nhập lại.',LOCK:'Sai mã 5 lần, tài khoản tạm khoá 10 phút.',PIN:'Sai mã đăng nhập.',NEWPIN:'Bạn chưa có mã, hãy đặt mã lần đầu.',HASPIN:'Tài khoản này đã có mã. Nếu không phải bạn đặt, báo ngay anh Gia Bảo.',DENY:'Không được phép.',ROLE:'Vai trò của bạn không làm được việc này.',BUSY:'Máy chủ đang bận, thử lại sau vài giây.',GONE:'Dòng này không còn (có người vừa sửa/xoá). Đã tải lại.',NOUNDO:'Không hoàn tác được: đã quá 10 phút, hoặc sau đó đã có thay đổi khác.',XFER:'Liên kết đăng nhập đã hết hạn hoặc đã dùng.',BAD:'Yêu cầu không hợp lệ.'};
 let token='';try{token=localStorage.getItem('x336tok')||''}catch(e){}
-const S={me:null,users:[],may:[],sp:[],kh:[],sl:[],dm:[],cc:[],vt:[],nvl:[],dc:[],kls:[],pn:[],kd:[],kk:[],kmh:[],dmuc:[],nhom:{},nv:null,dt:[],kv:'ds',kq:'',vk:'',logs:[],lydo:[],tab:'home',d:'',today:'',ver:'',on:[],who:[],pick:''};
+const S={me:null,users:[],may:[],sp:[],kh:[],sl:[],dm:[],cc:[],vt:[],nvl:[],dc:[],kls:[],pn:[],kd:[],kk:[],dg:[],kmh:[],dmuc:[],nhom:{},nv:null,dt:[],kv:'ds',kq:'',vk:'',logs:[],lydo:[],tab:'home',d:'',today:'',ver:'',on:[],who:[],pick:''};
 
 /* ---------- tiện ích ---------- */
 const pad=n=>String(n).padStart(2,'0');
@@ -126,6 +126,10 @@ const mayOfLine=l=>S.may.filter(m=>m.line===l);
 const lineOfMay=c=>(S.may.find(m=>m.code===c)||{}).line||'';
 const plan=(d,l)=>S.kh.find(x=>x.date===d&&x.line===l)||null;
 const slAt=(d,l)=>S.sl.filter(x=>x.date===d&&(!l||x.line===l));
+const dgAt=(d,l)=>S.dg.filter(x=>x.date===d&&x.line===l).sort((a,b)=>(+a.ts)-(+b.ts));
+const spCur=(d,l)=>{const g=dgAt(d,l),p=plan(d,l),s=slAt(d,l);return g.length?g[g.length-1].sp:((p&&p.sp)||(s[0]&&s[0].sp)||'')};
+/* thùng theo từng mã (mỗi đoạn đổi hàng có quy cách riêng); null nếu mã nào chưa rõ quy cách */
+const thungSl=(s,def)=>{let t=0;for(const x of s){const c=perC(x.sp||def);if(!c)return null;t+=(+x.cai||0)/c}return Math.round(t*10)/10};
 const dmAt=(d,l)=>S.dm.filter(x=>x.date===d&&(!l||lineOfMay(x.may)===l));
 const sumCai=a=>a.reduce((s,x)=>s+(+x.cai||0),0);
 const sumPhut=a=>a.reduce((s,x)=>s+(+x.phut||0),0);
@@ -154,20 +158,22 @@ function callOnce(action,p){return new Promise((ok,no)=>{
   }
   google.script.run.withSuccessHandler(r=>{if(r&&r.ok)ok(r.data);else no(new Error((r&&r.err)||'Lỗi máy chủ'))}).withFailureHandler(e=>no(e)).api(token,action,p||{});
 })}
-let WQ=Promise.resolve();
+let WQ=Promise.resolve();const INF={};
 async function call(action,p){busy(1);try{
-  if(!READ_A[action]){const r=WQ.then(()=>callOnce(action,p));WQ=r.catch(()=>{});return await r}
+  if(!READ_A[action]){const k=action+'|'+JSON.stringify(p||{});if(INF[k]){toast('⏳ Đang lưu, đợi một chút…');return await INF[k]}
+    toast('⏳ Đang lưu…');const r=WQ.then(()=>callOnce(action,p));INF[k]=r;WQ=r.catch(()=>{});try{return await r}finally{delete INF[k]}}
   try{return await callOnce(action,p)}
   catch(e){const m=String((e&&e.message)||e);if(/kết nối|Failed|network|abort/i.test(m)){await new Promise(r=>setTimeout(r,1500));return await callOnce(action,p)}throw e}
 }finally{busy(-1)}}
 function fail(e){const m=String((e&&e.message)||e);console.error(e);if(m==='AUTH')logout();if(m==='GONE')act('load');toast(ERR[m]||('Không thực hiện được: '+m))}
 function apply(d){
   if(d.token){token=d.token;try{localStorage.setItem('x336tok',token)}catch(e){}}
-  ['me','users','may','sp','kh','sl','dm','cc','vt','nvl','dc','kls','pn','kd','kk','kmh','dmuc','nhom','nv','dt','logs','lydo','site','allUsers','roi','ac'].forEach(k=>{if(d[k]!==undefined)S[k]=d[k]});
+  ['me','users','may','sp','kh','sl','dm','cc','vt','nvl','dc','kls','pn','kd','kk','dg','kmh','dmuc','nhom','nv','dt','logs','lydo','site','allUsers','roi','ac'].forEach(k=>{if(d[k]!==undefined)S[k]=d[k]});
+  if(d.kk!==undefined)S.kkAt=Date.now();
   if(d.on)S.on=d.on;if(d.ver)S.ver=d.ver;
   if(d.today){if(!S.d||S.d===S.today)S.d=d.today;S.today=d.today}
   S.at=Date.now();
-  try{const q=Object.assign({},d);delete q.token;delete q.res;if(q.me)localStorage.setItem('x336snap',JSON.stringify(q))}catch(e){}
+  try{const q=Object.assign({},d);delete q.token;delete q.res;delete q.kk;if(q.me)localStorage.setItem('x336snap',JSON.stringify(q))}catch(e){}
   $('acc').hidden=!S.me;banner('');hideSplash();render();
 }
 async function act(action,p){
@@ -222,7 +228,7 @@ function render(){
 }
 function renderOn(){const e=$('onl');if(!S.me){e.textContent='';return}const n=(S.on||[]).filter(i=>i!==S.me.id).length;e.textContent=n?'👥 '+n:''}
 function lineCard(d,l,tap){
-  const p=plan(d,l),s=slAt(d,l),c=sumCai(s),sp=(p&&p.sp)||(s[0]&&s[0].sp)||'',t=thung(c,sp),tg=p?+p.target||0:0,ph=sumPhut(dmAt(d,l)),stop=dmAt(d,l).filter(x=>!x.den);
+  const p=plan(d,l),s=slAt(d,l),c=sumCai(s),sp=spCur(d,l),t=thungSl(s,sp),tg=p?+p.target||0:0,ph=sumPhut(dmAt(d,l)),stop=dmAt(d,l).filter(x=>!x.den);
   const pct=tg&&t!==null?Math.min(100,Math.round(t/tg*100)):0;
   return `<div class="card" ${tap?`data-act="${tap}" data-l="${esc(l)}"`:''}><div style="display:flex;justify-content:space-between;gap:8px"><b>Chuyền ${esc(lnm(l))}</b><span class="mut">${p&&p.sp?esc(spName(p.sp)):(c?esc(spName(sp)):'Chưa có kế hoạch')}</span></div>
   ${p&&p.sp||c?`<div style="font-size:22px;font-weight:700">${t!==null?t:fmtN(c)} ${t!==null?'thùng':'cái'}${tg?` <span class="mut">/ ${tg} thùng</span>`:''}</div>${tg?`<div class="bar"><i style="width:${pct}%;${pct<60&&d===S.today&&nowHM()>'14:00'?'background:var(--warn)':''}"></i></div>`:''}
@@ -231,13 +237,11 @@ function lineCard(d,l,tap){
 }
 function rHome(){
   const t=S.today,al=[],me=S.me,hm=nowHM();
-  stopping().forEach(x=>al.push(ql()?`<button class="alert bad" data-act="dm-edit" data-id="${esc(x.id)}">⛔ ${esc(x.may)} đang dừng từ ${esc(x.tu)}${x.lydo?' – '+esc(x.lydo):' – chưa có lý do'} · bấm để ghi lý do</button>`:`<div class="alert bad">⛔ ${esc(x.may)} đang dừng từ ${esc(x.tu)}${x.lydo?' – '+esc(x.lydo):''}</div>`));
   const myCc=S.cc.filter(x=>x.date===t&&x.uid===me.id);
   const dow=new Date().getDay();
   if(dow!==0&&(dayInfo(t)||{}).sp!=='NGHI'&&!myCc.some(x=>x.kind==='vao'))al.push('<button class="alert warn" data-act="go" data-t="cc">⏱ Bạn chưa bấm VÀO CA hôm nay</button>');
   if(ql()&&hm>='16:00')manualLines(t).filter(l=>!slAt(t,l).length).forEach(l=>al.push(`<button class="alert warn" data-act="sl-new">📝 Chuyền ${esc(lnm(l))} chưa có sản lượng (máy không có bộ đếm): nhập tay</button>`));
   if(canKho()&&acCho().length)al.push(`<button class="alert info" data-act="rx-ac-open" data-id="${esc(acCho()[0].id)}">📥 ${acCho().length} phiếu ảnh đã đọc – bấm để duyệt</button>`);
-  if(ql()&&pending())al.push(`<button class="alert info" data-act="go" data-t="may">📝 ${pending()} lần dừng máy cần bổ sung lý do / xác nhận</button>`);
   const di=dayInfo(t),nghi=di&&di.sp==='NGHI',ls=nghi?lines().filter(l=>slAt(t,l).length):(di?lines().filter(l=>plan(t,l)&&plan(t,l).sp||slAt(t,l).length):lines());
   return `<div class="card"><b>Chào ${esc(me.name)}</b> <span class="mut">${roleTxt(me.role)?'· '+esc(roleTxt(me.role))+' ':''}· ${esc(dLabel(t))}</span></div>
   ${di?`<div class="alert info">${esc(DAYK[di.sp]||'')}${di.note?' · '+esc(di.note):''}${di.sp==='DON'?'<br>Vẫn chấm công như bình thường.':''}</div>`:''}${al.join('')}
@@ -248,7 +252,7 @@ function rHome(){
     ${canKho()?'<button class="tile" data-act="kho-tab" data-v="dh"><b>📦</b>Đóng hộp</button>':''}
     ${canKho()?'<button class="tile" data-act="kho-tab" data-v="xs"><b>🏭</b>Xuất NVL cho SX</button>':''}
     <button class="tile" data-act="go" data-t="sl"><b>📦</b>Sản lượng</button>
-    <button class="tile" data-act="go" data-t="may"><b>⚙️</b>Máy${(ql()?pending():stopping().length)?`<i>${ql()?pending():stopping().length}</i>`:''}</button>
+    <button class="tile" data-act="go" data-t="may"><b>⚙️</b>Máy</button>
     <button class="tile" data-act="go" data-t="cc"><b>⏱</b>Chấm công</button>
     <button class="tile" data-act="go" data-t="kh"><b>📋</b>Kế hoạch</button>
     ${ql()?'<button class="tile" data-act="go" data-t="nk"><b>📜</b>Nhật ký</button>':''}
@@ -561,7 +565,9 @@ const kmBy=m=>S.kmh.find(x=>x.ma===m)||null;
 function kmBreak(k,q){if(!k||!(+k.he2>0)||q<+k.he2)return '';const a=Math.floor(q/+k.he2+1e-9),r=Math.round((q-a*+k.he2)*1000)/1000;return '= '+a+' '+k.dv2+(r?' + '+fmtV(r)+' '+k.dvc:'')}
 function locSelAll(id,val,none){const a=vtOn().slice().sort((p,q)=>vtPath(p.code).localeCompare(vtPath(q.code)));
   return `<select id="${id}">${none?`<option value="">${esc(none)}</option>`:''}${a.map(v=>`<option value="${esc(v.code)}" ${v.code===val?'selected':''}>${esc(vtPath(v.code))}</option>`).join('')}</select>`}
+function kkEnsure(){if(S.kkBusy||(S.kkAt&&Date.now()-S.kkAt<120000))return;S.kkBusy=1;call('kkLoad',{}).then(r=>{S.kk=r.kk||[];S.kkAt=Date.now();S.kkBusy=0;if(S.tab==='kho'&&S.kv==='kk')render()}).catch(()=>{S.kkBusy=0})}
 function rKk(){
+  kkEnsure();
   if(S.kdv&&kdBy(S.kdv))return rKd(kdBy(S.kdv));
   const a=S.kd.slice().sort((p,q)=>(q.date+q.ts>p.date+p.ts?1:-1)),open=a.find(x=>x.status==='mo');
   return (canKho()&&!open?'<button class="big" data-act="kd-new">＋ Mở đợt kiểm kê</button>':'')+
@@ -753,11 +759,11 @@ function stopMin(d,l){
 }
 function oee(d,l){
   const di=dayInfo(d);if(di)return null;
-  const p=plan(d,l),s=slAt(d,l),sp=(p&&p.sp)||(s[0]&&s[0].sp)||'',pm=planMin(d);
+  const p=plan(d,l),s=slAt(d,l),sp=spCur(d,l),pm=planMin(d);
   if(!pm||(!sp&&!s.length))return null;
   const tg=p&&+p.target>0?+p.target:18,pc=perC(sp);if(!pc)return null;
   let tot=0,good=0;s.forEach(x=>{const c=+x.cai||0,lo=+x.loi||0;if(x.src==='iot'){tot+=c;good+=Math.max(0,c-lo)}else{tot+=c+lo;good+=c}});
-  const st=Math.min(stopMin(d,l),pm),run=pm-st,A=run/pm,thung=tot/pc;
+  const st=Math.min(stopMin(d,l),pm),run=pm-st,A=run/pm,thung=s.reduce((a,x)=>{const c=+x.cai||0,lo=+x.loi||0,n=x.src==='iot'?c:c+lo;return a+n/(perC(x.sp||sp)||pc)},0);
   const P=run>0?Math.min(1,thung/(tg*run/CA.ke)):0,Q=tot>0?good/tot:1;
   return{A,P,Q,E:A*P*Q,pm,st,run,tg,thung,tot,good,loi:tot-good};
 }
@@ -768,7 +774,7 @@ function topLy(d,l){
 }
 function mayCard(d,l){
   const p=plan(d,l),s=slAt(d,l),stop=dmAt(d,l).filter(x=>!x.den&&d===S.today&&!(x.src==='iot'&&Date.now()-(+x.ts||0)>600000)),e=oee(d,l),tl=topLy(d,l).filter(x=>x[1]>0).slice(0,3),di=dayInfo(d);
-  const sp=(p&&p.sp)||(s[0]&&s[0].sp)||'',t=thung(sumCai(s),sp),tg=p?+p.target||0:0;
+  const sp=spCur(d,l),t=thungSl(s,sp),tg=p?+p.target||0:0;
   let st='<span class="mut">Chưa có số liệu</span>';
   if(di)st=`<span class="mut">${esc(DAYK[di.sp]||'')}</span>`;
   else if(stop.length)st=`<span class="no">🔴 Đang dừng từ ${esc(stop[0].tu)}</span>`;
@@ -790,7 +796,7 @@ function pendCard(){
 function rMay(){
   const d=S.d;
   return backBtn+dnav()+`<div class="card mut">Ca ${Math.floor(CA.t0/60)}:00–${Math.floor(CA.t1/60)}:${String(CA.t1%60).padStart(2,'0')}, nghỉ trưa ${CA.nghi} phút = ${CA.ke} phút kế hoạch. OEE = Chạy × Tốc độ × Chất lượng; mục tiêu mặc định 18 thùng/ca nếu chưa lập kế hoạch.${d===S.today?' Hôm nay đang tính tạm đến giờ hiện tại.':''}</div>`+
-  (ql()?pendCard()+'<button class="big ghost" data-act="dm-new" data-k="past">＋ Ghi lần dừng (máy không có bộ đếm)</button>':'')+
+  (ql()?'<button class="big ghost" data-act="dm-new" data-k="past">＋ Ghi lần dừng (máy không có bộ đếm)</button>':'')+
   lines().map(l=>mayCard(d,l)).join('');
 }
 function mayOpen(l){
@@ -802,7 +808,9 @@ function mayOpen(l){
   <tr><td>Chất lượng</td><td><b>${pct(e.Q)}</b></td><td class="mut">${e.loi?'lỗi '+fmtN(e.loi)+' / ':''}${fmtN(e.tot)} cái</td></tr></table></div>`:'<div class="card mut">Chưa tính được OEE (chưa có kế hoạch / sản phẩm / số liệu, hoặc ngày nghỉ).</div>'}
   ${ql()&&iot?`<button class="big ghost" data-act="loi-form" data-l="${esc(l)}">🧾 Hàng lỗi cuối ca${e&&e.loi?' ('+fmtN(e.loi)+' cái)':''}</button>`:''}
   ${ql()&&!iot&&hasIot(l)===false?'<div class="mut">Chuyền nhập tay: hàng lỗi nhập ở ô “Hàng lỗi” khi nhập sản lượng.</div>':''}
-  <h2 style="font-size:17px;margin-top:10px">Các lần dừng (${a.length})</h2>${a.length?a.map(x=>`<div class="row" ${canDm(x)?`data-act="dm-edit" data-id="${esc(x.id)}"`:''}><div class="t"><div class="n">${esc(x.may)} · ${esc(x.tu)}–${x.den?esc(x.den):'<span class="no">đang dừng</span>'}${x.phut?' · '+esc(x.phut)+' phút':''}</div><div class="s">${esc(x.lydo||'(chưa ghi lý do)')} · ${x.src==='iot'?'📡':'✍'} ${esc(x.user)}${x.note?' · '+esc(x.note):''}</div></div>${canDm(x)?'<span class="mut">✏️</span>':''}</div>`).join(''):'<div class="mut">Chưa có lần dừng nào.</div>'}
+  ${ql()&&d===S.today?`<button class="big ghost" data-act="dg-form" data-l="${esc(l)}">🔁 Đổi hàng${spCur(d,l)?' · đang chạy '+esc(spName(spCur(d,l))):''}</button>`:''}
+  ${dgAt(d,l).length?dgSeg(d,l):''}
+  <h2 style="font-size:17px;margin-top:10px">Các lần dừng (${a.length})</h2>${a.length?a.map(x=>`<div class="row" ${canDm(x)?`data-act="dm-edit" data-id="${esc(x.id)}"`:''}><div class="t"><div class="n">⛔ ${esc(x.tu)} dừng → ${x.den?'▶ '+esc(x.den)+' chạy lại':'<span class="no">đang dừng</span>'}${x.phut?' · '+esc(x.phut)+' phút':''}</div><div class="s">${esc(x.src==='iot'&&x.note&&(!x.lydo||x.lydo==='Không rõ')?x.note:(x.lydo||'(chưa ghi lý do)'))}${x.src==='iot'&&x.note&&x.lydo&&x.lydo!=='Không rõ'&&x.note!==x.lydo?' ('+esc(x.note)+')':''} · ${x.src==='iot'?'📡':'✍'} ${esc(x.user)}${x.note?' · '+esc(x.note):''}</div></div>${canDm(x)?'<span class="mut">✏️</span>':''}</div>`).join(''):'<div class="mut">Chưa có lần dừng nào.</div>'}
   <div class="btns"><button data-act="close">Đóng</button></div>`);
 }
 function loiForm(l){
@@ -1084,6 +1092,20 @@ async function actF(action,p){try{const r=await call(action,p);apply(r);return r
     if(mm){if(action==='roiMove'&&!chu()){toast(mm[2]);return false}if(confirm(mm[2]+'\n\nVẫn ghi?'))return actF(action,Object.assign({},p,{force:1}));return false}
     fail(e);return false}}
 
+/* ---- 🔁 v4.9g: ĐỔI HÀNG (1 chuyền chạy nhiều mã trong ngày; chỉ tổ trưởng / giám đốc) ---- */
+function dgSeg(d,l){const g={};slAt(d,l).forEach(x=>{const k=x.sp||spCur(d,l);g[k]=(g[k]||0)+(+x.cai||0)});
+  return `<div class="card"><h2 style="font-size:17px">Theo từng mã hôm nay</h2>${Object.keys(g).map(k=>{const t=thung(g[k],k);return `<div class="row"><div class="t"><div class="n">${esc(spName(k))}</div></div><div style="text-align:right"><b>${t!==null?t+' thùng':fmtN(g[k])+' cái'}</b><div class="mut">${fmtN(g[k])} cái</div></div></div>`}).join('')}
+  <div class="mut" style="margin-top:6px">Mốc đổi: ${dgAt(d,l).map(x=>esc(x.tu)+' → '+esc(spName(x.sp))+' ('+esc(x.by)+')').join(' · ')}</div></div>`}
+function dgForm(l){const cur=spCur(S.today,l),ks=S.sp.filter(x=>x.active!=='0');
+  sheet(`<h2>🔁 Đổi hàng · chuyền ${esc(lnm(l))}</h2><div class="mut">Bấm lúc máy bắt đầu chạy mã mới. App ghi giờ và số bộ đếm lúc này; từ đây sản lượng tính cho mã mới. Đang chạy: <b>${esc(cur?spName(cur):'(chưa chọn)')}</b>.</div>
+  <label>Mã hàng mới</label><select id="dg-sp">${ks.filter(x=>x.code!==cur).map(x=>`<option value="${esc(x.code)}">${esc(x.name||x.code)}</option>`).join('')}</select>
+  <div class="mut">Bấm một lần thôi. Bấm nhầm thì báo Giám đốc.</div>
+  <div class="btns"><button class="pri" data-act="dg-save" data-l="${esc(l)}">Đổi sang mã này</button><button data-act="close">Đóng</button></div>`)}
+document.addEventListener('click',async e=>{
+  const b=e.target.closest('[data-act^="dg-"]');if(!b)return;const a=b.dataset.act,D=b.dataset;
+  if(a==='dg-form'){if(ql())dgForm(D.l)}
+  if(a==='dg-save'){const sp=$('dg-sp').value;if(!sp){toast('Chọn mã hàng.');return}const r=await actF('doiHang',{line:D.l,sp});if(r){closeSheet();toast('Đã ghi đổi hàng lúc '+nowHM()+'.')}}
+});
 /* ---- 📦 v4.9f: ĐÓNG HỘP (kho / tổ trưởng nhập TP đã đóng hộp trong ngày → tăng Kho TP) ---- */
 const dhOk=()=>typeof roiOk==='function'&&roiOk();
 function dhList(){const m={};S.kls.filter(l=>!l.dc&&l.act==='rnhap'&&/^Đóng hộp/.test(l.note||'')).forEach(l=>{(m[l.date]=m[l.date]||[]).push(l)});return Object.keys(m).sort().reverse().slice(0,14).map(d=>[d,m[d]])}
@@ -1513,7 +1535,7 @@ async function init(){
 setInterval(async()=>{if(document.hidden||!S.me||busyN>0)return;
   try{const r=await callOnce('ver',{});if(r.on){S.on=r.on;renderOn()}if(r.ver&&S.ver&&r.ver!==S.ver&&!sheetOpen()&&!SC.on)act('load')}catch(e){}
   if(S.today&&localToday()!==S.today&&!sheetOpen())act('load');
-},12000);
+},20000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&S.me&&Date.now()-(S.at||0)>60000&&!sheetOpen())act('load')});
 if(!GAS&&'serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 init();

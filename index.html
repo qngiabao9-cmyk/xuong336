@@ -1099,12 +1099,17 @@ function dgSeg(d,l){const g={};slAt(d,l).forEach(x=>{const k=x.sp||spCur(d,l);g[
 function dgForm(l){const cur=spCur(S.today,l),ks=S.sp.filter(x=>x.active!=='0');
   sheet(`<h2>🔁 Đổi hàng · chuyền ${esc(lnm(l))}</h2><div class="mut">Bấm lúc máy bắt đầu chạy mã mới. App ghi giờ và số bộ đếm lúc này; từ đây sản lượng tính cho mã mới. Đang chạy: <b>${esc(cur?spName(cur):'(chưa chọn)')}</b>.</div>
   <label>Mã hàng mới</label><select id="dg-sp">${ks.filter(x=>x.code!==cur).map(x=>`<option value="${esc(x.code)}">${esc(x.name||x.code)}</option>`).join('')}</select>
-  <div class="mut">Bấm một lần thôi. Bấm nhầm thì báo Giám đốc.</div>
+  <div class="mut">Bấm “Đổi sang mã này” sẽ hiện câu hỏi xác nhận trước khi ghi.</div>
   <div class="btns"><button class="pri" data-act="dg-save" data-l="${esc(l)}">Đổi sang mã này</button><button data-act="close">Đóng</button></div>`)}
 document.addEventListener('click',async e=>{
   const b=e.target.closest('[data-act^="dg-"]');if(!b)return;const a=b.dataset.act,D=b.dataset;
   if(a==='dg-form'){if(ql())dgForm(D.l)}
-  if(a==='dg-save'){const sp=$('dg-sp').value;if(!sp){toast('Chọn mã hàng.');return}const r=await actF('doiHang',{line:D.l,sp});if(r){closeSheet();toast('Đã ghi đổi hàng lúc '+nowHM()+'.')}}
+  if(a==='dg-save'){const sp=$('dg-sp').value;if(!sp){toast('Chọn mã hàng.');return}
+    sheet(`<h2>Xác nhận đổi hàng?</h2><div class="card"><div class="mut">Chuyền ${esc(lnm(D.l))} · lúc ${esc(nowHM())}</div><div style="font-size:18px;font-weight:700;margin-top:4px">${esc(spName(spCur(S.today,D.l))||'(chưa chọn)')} → ${esc(spName(sp))}</div></div>
+    <div class="mut">Chỉ bấm “Đúng, đổi” khi máy thật sự đã chạy mã mới.</div>
+    <div class="btns"><button class="pri" data-act="dg-ok" data-l="${esc(D.l)}" data-sp="${esc(sp)}">✅ Đúng, đổi</button><button data-act="dg-no" data-l="${esc(D.l)}">✖ Bấm nhầm</button></div>`)}
+  if(a==='dg-no'){closeSheet();mayOpen(D.l)}
+  if(a==='dg-ok'){const r=await actF('doiHang',{line:D.l,sp:D.sp});if(r){closeSheet();toast('Đã ghi đổi hàng lúc '+nowHM()+'.')}}
 });
 /* ---- 📦 v4.9f: ĐÓNG HỘP (kho / tổ trưởng nhập TP đã đóng hộp trong ngày → tăng Kho TP) ---- */
 const dhOk=()=>typeof roiOk==='function'&&roiOk();

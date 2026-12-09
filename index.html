@@ -257,8 +257,9 @@ function rHome(){
     ${canKho()?'<button class="tile" data-act="kho-tab" data-v="dh"><b>📦</b>Đóng hộp</button>':''}
     ${canKho()?'<button class="tile" data-act="kho-tab" data-v="gh"><b>🚚</b>Giao hàng</button>':''}
     ${canKho()?'<button class="tile" data-act="kho-tab" data-v="xs"><b>🏭</b>Xuất NVL cho SX</button>':''}
+    ${canKho()?'<button class="tile" data-act="go" data-t="sl"><b>📦</b>Sản lượng</button><button class="tile" data-act="go" data-t="may"><b>⚙️</b>Máy</button>':''}
     <button class="tile" data-act="go" data-t="kh"><b>📋</b>Kế hoạch</button>
-    <button class="tile" data-act="go" data-t="more"><b>🔒</b>Chức năng khác</button>
+    ${chu()?'<button class="tile" data-act="go" data-t="more"><b>🔒</b>Chức năng khác</button>':''}
   </div>
   <h2 style="font-size:18px;margin:4px 2px 8px">Hôm nay</h2>
   ${ls.length?ls.map(l=>lineCard(t,l,'')).join(''):(di?'':`<div class="card mut">Chưa có chuyền nào đang chạy. Chuyền không chạy xem trong 📋 Kế hoạch.</div>`)}`;
@@ -1206,11 +1207,10 @@ document.addEventListener('click',async e=>{
 /* ---- v4.9j: trang sau “Chức năng khác” — mở bằng mã (PIN của chính người dùng) ---- */
 const moreOk=()=>!!S.moreAt&&Date.now()-S.moreAt<600000;
 function rMore(){
+  if(!chu())return backBtn+'<div class="card mut">Trang này chỉ dành cho giám đốc.</div>';
   if(!moreOk())return backBtn+`<div class="card"><h2>🔒 Chức năng khác</h2><div class="mut">Nhập mã (PIN) của bạn để mở.</div><input id="more-pin" type="password" inputmode="numeric" autocomplete="off" placeholder="Mã PIN" style="font-size:22px;text-align:center;margin-top:8px"><div class="btns"><button class="pri" data-act="more-pin">Mở</button></div></div>`;
   return backBtn+`<h2 style="font-size:18px;margin:4px 2px 8px">Chức năng khác</h2><div class="tiles">
-    <button class="tile" data-m="1" data-act="go" data-t="sl"><b>📦</b>Sản lượng</button>
-    <button class="tile" data-m="1" data-act="go" data-t="may"><b>⚙️</b>Máy</button>
-    ${ql()?'<button class="tile" data-m="1" data-act="go" data-t="nk"><b>📜</b>Nhật ký</button>':''}
+    ${chu()?'<button class="tile" data-m="1" data-act="go" data-t="nk"><b>📜</b>Nhật ký</button>':''}
     ${chu()?'<button class="tile" data-m="1" data-act="go" data-t="lg"><b>💰</b>Lương</button><button class="tile" data-m="1" data-act="go" data-t="nd"><b>👥</b>Người dùng</button><button class="tile" data-m="1" data-act="go" data-t="cd"><b>⚙️</b>Cài đặt</button>':''}
   </div><div class="btns"><button data-act="more-lock">🔒 Khoá lại</button></div>`}
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-act="more-pin"],[data-act="more-lock"]');if(!b)return;

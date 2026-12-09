@@ -215,7 +215,7 @@ async function doLogin(){
 }
 
 /* ---------- hiển thị ---------- */
-function dnav(){return `<div class="dnav"><button data-act="dprev">‹</button><b>${esc(dLabel(S.d))}</b><button data-act="dnext">›</button></div>`}
+function dnav(){return `<div class="dnav"><button data-act="dprev" aria-label="Ngày trước">‹ Ngày trước</button><b>${esc(dLabel(S.d))}</b><button data-act="dnext" aria-label="Ngày sau">Ngày sau ›</button></div>`}
 const backBtn='<button class="back" data-act="go" data-t="home">‹ Trang chủ</button>';
 const stChip=x=>x.src==='iot'&&x.status==='duyet'?'<span class="st iot">📡 Bộ đếm</span>':`<span class="st ${x.status}">${ST[x.status]||esc(x.status)}</span>`;
 function render(){
@@ -701,7 +701,7 @@ function rKh(){
   const di=dayInfo(S.d);
   return backBtn+dnav()+`<div class="card" ${ql()?'data-act="day-edit"':''}><div style="display:flex;justify-content:space-between"><b>Tình trạng ngày</b>${ql()?'<span class="mut">Sửa ✏️</span>':''}</div><div style="font-size:17px;font-weight:600">${di?esc(DAYK[di.sp]||''):'✅ Làm việc bình thường'}</div>${di&&di.note?`<div class="mut">${esc(di.note)}</div>`:''}${di?'<div class="mut">Chấm công vẫn hoạt động bình thường.</div>':''}</div>`+(ql()?`<button class="big ghost" data-act="kh-copy">📄 Chép kế hoạch ngày trước sang ${esc(dLabel(S.d))}</button>`:'')+
   lines().map(l=>{const p=plan(S.d,l);return `<div class="card" ${ql()?`data-act="kh-edit" data-l="${esc(l)}"`:''}><div style="display:flex;justify-content:space-between"><b>Chuyền ${esc(lnm(l))}</b>${ql()?'<span class="mut">Sửa ✏️</span>':''}</div>
-  ${p&&p.sp?`<div style="font-size:18px;font-weight:600">${esc(spName(p.sp))} · ${esc(p.target)} thùng</div><div class="mut">${esc(p.sp)} · ${p.workers?'👷 '+p.workers.split(',').filter(Boolean).map(uName).map(esc).join(', '):'Chưa phân người'}${p.note?' · '+esc(p.note):''}</div>`:khThucTe(S.d,l)}</div>`}).join('');
+  ${p&&p.sp?`<div style="font-size:18px;font-weight:600">${esc(spName(p.sp))} · ${esc(p.target)} thùng</div><div class="mut">${esc(p.sp)} · ${p.workers?'👷 '+p.workers.split(',').filter(Boolean).map(uName).map(esc).join(', '):'Chưa phân người'}${p.note?' · '+esc(p.note):''}</div>`:khThucTe(S.d,l)}${ql()&&S.d===S.today&&((p&&p.sp)||slAt(S.d,l).length)?`<button class="chip" data-act="dg-form" data-l="${esc(l)}" style="margin-top:8px">🔁 Đổi hàng${spCur(S.d,l)?' · đang chạy '+esc(spName(spCur(S.d,l))):''}</button>`:''}</div>`}).join('');
 }
 function dayForm(){const di=dayInfo(S.d);
   sheet(`<h2>Tình trạng ngày</h2><div class="mut">${esc(dLabel(S.d))}</div>

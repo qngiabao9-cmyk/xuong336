@@ -148,7 +148,7 @@ function hideSplash(){const s=$('splash');if(s)s.remove()}
 /* ---------- gọi máy chủ ---------- */
 let busyN=0;function busy(d){busyN=Math.max(0,busyN+d);$('reload').textContent=busyN?'⏳':'↻'}
 const READ_A={ver:1,who:1,load:1,ping:1,hh:1,lgLoad:1,akLoad:1,anhGet:1};
-function callOnce(action,p){return new Promise((ok,no)=>{
+function callOnce(action,p){if(!READ_A[action])p=Object.assign({_lite:1},p||{});return new Promise((ok,no)=>{
   if(!GAS){
     if(!/^https:\/\/script\.google\.com\/.+\/exec$/.test(API)){no(new Error('Chưa khai báo địa chỉ máy chủ trong tệp config.js.'));return}
     const ac=window.AbortController?new AbortController():null,tm=ac?setTimeout(()=>ac.abort(),35000):0;
@@ -166,7 +166,10 @@ async function call(action,p){busy(1);try{
   catch(e){const m=String((e&&e.message)||e);if(/kết nối|Failed|network|abort/i.test(m)){await new Promise(r=>setTimeout(r,1500));return await callOnce(action,p)}throw e}
 }finally{busy(-1)}}
 function fail(e){const m=String((e&&e.message)||e);console.error(e);if(m==='AUTH')logout();if(m==='GONE')act('load');toast(ERR[m]||('Không thực hiện được: '+m))}
+let LITE_P=null;
+function refreshBg(){LITE_P=(async()=>{try{const r=await call('load');apply(r)}catch(e){}})();return LITE_P}
 function apply(d){
+  if(d&&d.lite){if(d.token){token=d.token}if(d.ver)S.ver=d.ver;if(d.kk!==undefined){S.kk=d.kk;S.kkAt=Date.now()}toast('✓ Đã lưu · đang cập nhật số liệu…');refreshBg();return}
   if(d.token){token=d.token;try{localStorage.setItem('x336tok',token)}catch(e){}}
   ['me','users','may','sp','kh','sl','dm','cc','vt','nvl','dc','kls','pn','kd','kk','dg','kmh','dmuc','nhom','nv','dt','logs','lydo','site','allUsers','roi','ac'].forEach(k=>{if(d[k]!==undefined)S[k]=d[k]});
   if(d.kk!==undefined)S.kkAt=Date.now();
@@ -184,7 +187,7 @@ async function act(action,p){
 }
 let undoT;
 function undoBar(text){const g=S.logs.find(x=>x.uid===S.me.id&&x.canUndo);if(!g)return;S.undoG=g;$('undo-t').textContent=text;$('undo').classList.add('on');clearTimeout(undoT);undoT=setTimeout(()=>$('undo').classList.remove('on'),10000)}
-async function actU(action,p,text){if(await act(action,p)){closeSheet();undoBar(text);return true}return false}
+async function actU(action,p,text){const r=await act(action,p);if(r){closeSheet();if(r.lite&&LITE_P)LITE_P.then(()=>undoBar(text));else undoBar(text);return true}return false}
 
 /* ---------- đăng nhập ---------- */
 function logout(){token='';$('undo').classList.remove('on');S.undoG=null;S.tab='home';S.pick='';try{localStorage.removeItem('x336tok');localStorage.removeItem('x336snap')}catch(e){}S.me=null;closeSheet();$('acc').hidden=true;loadWho()}

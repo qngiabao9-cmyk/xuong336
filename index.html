@@ -244,8 +244,7 @@ function rHome(){
   const dow=new Date().getDay();
   if(dow!==0&&(dayInfo(t)||{}).sp!=='NGHI'&&!myCc.some(x=>x.kind==='vao'))al.push('<button class="alert warn" data-act="go" data-t="cc">⏱ Bạn chưa bấm VÀO CA hôm nay</button>');
   if(ql()&&hm>='16:00')manualLines(t).filter(l=>!slAt(t,l).length).forEach(l=>al.push(`<button class="alert warn" data-act="sl-new">📝 Chuyền ${esc(lnm(l))} chưa có sản lượng (máy không có bộ đếm): nhập tay</button>`));
-  if(ql()&&!btpDe().length&&btpNs().length)al.push(`<button class="alert warn" data-act="btp-open">⚠ Máy có số đếm nhưng chưa chọn mã hàng (${btpNs().length} chuyền-ngày) nên chưa nhập BTP được – bấm xem</button>`);
-  if(ql()&&btpDe().length){const g=btpDe(),ds=[...new Set(g.map(x=>x.date))];al.push(`<button class="alert info" data-act="btp-open">📥 Nhập kho BTP ngày ${ds.map(dmy).join(', ')}: ${g.length} mã từ số liệu máy – bấm để xác nhận</button>`)}
+  if(ql()&&(btpDe().length||btpNs().length)){const g=btpDe(),h=btpNs(),ds=[...new Set(g.map(x=>x.date).concat(h.map(x=>x.date)))].sort();al.push(`<button class="alert info" data-act="btp-open">📥 Nhập kho BTP từ số liệu máy ${ds.map(dmy).join(', ')}: ${g.length+h.length} dòng chờ (mỗi chuyền, mỗi mã một dòng) – bấm để nhập</button>`)}
   if(canKho()&&acCho().length)al.push(`<button class="alert info" data-act="rx-ac-open" data-id="${esc(acCho()[0].id)}">📥 ${acCho().length} phiếu ảnh đã đọc – bấm để duyệt</button>`);
   const di=dayInfo(t),nghi=di&&di.sp==='NGHI',ls=lines().filter(l=>slAt(t,l).length); /* v4.9j: trang chính chỉ hiện chuyền đang chạy; chuyền không chạy xem trong Kế hoạch */
   return `<div class="card"><b>Chào ${esc(me.name)}</b> <span class="mut">${roleTxt(me.role)?'· '+esc(roleTxt(me.role))+' ':''}· ${esc(dLabel(t))}</span></div>
@@ -1266,34 +1265,40 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-act^
 const BTPM={'AK4L-TRANG':'BTP:AP4L-TRANG','AK4L-XAM':'BTP:AP4L-XAM'};
 const dAdd=(d,n)=>{const x=new Date(d+'T12:00:00');x.setDate(x.getDate()+n);return x.toISOString().slice(0,10)};
 function btpDe(){if(!ql()||!roiOk()||!S.kls)return[];
-  const can=new Set(S.kls.filter(l=>/^Huỷ /.test(l.note||'')).map(l=>l.note.slice(5))),out=[];
-  for(let i=3;i>=0;i--){const d=dAdd(S.today,-i),m={};let nosp=0;
-    S.sl.filter(x=>x.date===d&&x.status!=='huy'&&x.status!=='tra').forEach(x=>{const c=+x.cai||0;if(!(c>0))return;if(!x.sp){nosp+=c;return}
-      const ma=BTPM[x.sp]||('BTP:'+x.sp),k=kmBy(ma);if(!k||k.nhom!=='BTP')return;const sp=spOf(x.sp),cd=sp?+sp.caidv:0,he=+k.he2,cpb=cd>0&&he>0?cd/he:10;
-      (m[ma]=m[ma]||{ma,bich:0}).bich+=c/cpb});
-    Object.keys(m).forEach(ma=>{const b=roiBase(ma);if(b&&d<=b[2])return;const bich=Math.round(m[ma].bich),
-      done=S.kls.filter(l=>!l.dc&&l.act==='rnhap'&&l.item===ma&&(l.note||'').indexOf('BTP máy '+d)===0&&!can.has(l.id)).reduce((t,l)=>t+(+l.qty||0),0),rem=bich-done;
-      if(rem>=5)out.push({date:d,ma,bich,done,rem,nosp})})}
+  /* v5.2: mỗi DÒNG = 1 ngày + 1 chuyền + 1 mã hàng (chuyền chạy 3 mã trong ngày thì ra 3 dòng), mỗi dòng nhập riêng */
+  const can=new Set(S.kls.filter(l=>/^Huỷ /.test(l.note||'')).map(l=>l.note.slice(5))),out=[],rn=S.kls.filter(l=>!l.dc&&l.act==='rnhap'&&!can.has(l.id));
+  for(let i=3;i>=0;i--){const d=dAdd(S.today,-i),m={};
+    S.sl.filter(x=>x.date===d&&x.status!=='huy'&&x.status!=='tra').forEach(x=>{const c=+x.cai||0;if(!(c>0)||!x.sp)return;
+      const ma=BTPM[x.sp]||('BTP:'+x.sp),k=kmBy(ma);if(!k||k.nhom!=='BTP')return;const sp=spOf(x.sp),cd=sp?+sp.caidv:0,he=+k.he2,cpb=cd>0&&he>0?cd/he:10,key=x.line+'|'+ma;
+      (m[key]=m[key]||{date:d,line:x.line,ma,bich:0}).bich+=c/cpb});
+    const leg={};rn.forEach(l=>{if(String(l.note||'').indexOf('BTP máy '+d+' ·')===0)leg[l.item]=(leg[l.item]||0)+(+l.qty||0)});
+    Object.keys(m).sort().forEach(key=>{const r=m[key],b=roiBase(r.ma);if(b&&d<=b[2])return;const bich=Math.round(r.bich);
+      let done=rn.filter(l=>l.item===r.ma&&String(l.note||'').indexOf('BTP máy '+d+' '+r.line+' ·')===0).reduce((t,l)=>t+(+l.qty||0),0);
+      if(leg[r.ma]>0){const t=Math.min(leg[r.ma],Math.max(0,bich-done));done+=t;leg[r.ma]-=t}
+      const rem=bich-done;if(rem>=5)out.push({date:d,line:r.line,ma:r.ma,bich,done,rem})})}
   return out}
 function btpHist(){if(!S.kls)return '';const can=new Set(S.kls.filter(l=>/^Huỷ /.test(l.note||'')).map(l=>l.note.slice(5)));
   const a=S.kls.filter(l=>!l.dc&&l.act==='rnhap'&&String(l.note||'').indexOf('BTP máy ')===0).sort((p,q)=>(+q.ts||0)-(+p.ts||0)).slice(0,40);
   return `<div class="card"><h2>📜 Lịch sử nhập BTP từ máy</h2>${a.length?a.map(l=>{const k=kmBy(l.item)||{};return `<div class="row" style="${can.has(l.id)?'opacity:.5;text-decoration:line-through':''}"><div class="t"><div class="n">${esc(l.item)} · ${fmtN(+l.qty)} ${esc(k.dvc||'')}</div><div class="s">máy ngày ${esc(dmy(String(l.note).slice(8,18)))} · ${esc(l.user||'')} xác nhận ${esc(new Date(+l.ts).toLocaleString('vi-VN'))}</div></div></div>`}).join(''):'<div class="mut">Chưa có lần nhập BTP nào từ số liệu máy. Khi tổ trưởng bấm xác nhận ở trang chủ, lần nhập hiện ở đây.</div>'}</div>`}
 function btpNs(){const o={};for(let i=3;i>=0;i--){const d=dAdd(S.today,-i);(S.sl||[]).filter(x=>x.date===d&&x.status!=='huy'&&x.status!=='tra'&&!x.sp&&(+x.cai||0)>0).forEach(x=>{o[d+'|'+x.line]={date:d,line:x.line,cai:(o[d+'|'+x.line]?o[d+'|'+x.line].cai:0)+(+x.cai||0)}})}return Object.values(o)}
-function btpForm(){const L=btpDe(),NS=btpNs();if(!L.length){if(!NS.length){toast('Chưa có số liệu máy cần nhập BTP.');return}
-  sheet(`<h2>📥 Chọn mã hàng cho số đếm máy</h2><div class="mut">Chọn mã hàng đã chạy rồi bấm Lưu: app tự quy ra bịch BTP để xác nhận nhập kho.</div>${NS.map((x,i)=>{const p=plan(x.date,x.line);return `<div class="card"><b>${esc(dmy(x.date))} · Chuyền ${esc(lnm(x.line))}</b> <span class="mut">${fmtN(x.cai)} cái</span><select id="btp-sp${i}" data-d="${esc(x.date)}" data-l="${esc(x.line)}" style="margin-top:6px"><option value="">— chọn mã hàng —</option>${spOpts(p&&p.sp||'')}</select></div>`}).join('')}<div class="btns"><button class="pri" data-act="btp-sp">✅ Lưu mã hàng</button><button data-act="close">Đóng</button></div>`);return}const days={};L.forEach(x=>(days[x.date]=days[x.date]||[]).push(x));let n=0;
-  sheet(`<h2>📥 Nhập kho BTP từ số liệu máy chạy</h2><div class="mut">Số liệu máy đã đếm, quy đổi ra bịch BTP (10 cái/bịch). Tổ trưởng kiểm lại số, sửa nếu cần rồi bấm xác nhận. Giám đốc và C.Phượng xem lại trong Nhật ký.</div>`+Object.keys(days).map(d=>`<div class="card"><b>Ngày ${esc(dmy(d))}</b>${days[d].map(x=>{const k=kmBy(x.ma),i=n++;return `<div style="display:flex;gap:8px;align-items:center;margin-top:6px"><div style="flex:1"><div class="n">${esc(x.ma)}</div><div class="mut">máy đếm ${fmtN(x.bich)} ${esc(k.dvc)}${x.done?' · đã nhập '+fmtN(x.done):''}</div></div><input id="btp-q${i}" data-ma="${esc(x.ma)}" data-d="${d}" inputmode="decimal" value="${x.rem}" style="width:96px"><span class="mut">${esc(k.dvc)}</span></div>`}).join('')}${days[d][0].nosp?`<div class="mut" style="margin-top:6px">⚠ Còn ${fmtN(Math.round(days[d][0].nosp))} cái của chuyền chưa chọn mã hàng, chưa tính.</div>`:''}<div class="btns"><button class="pri" data-act="btp-ok" data-d="${d}">✅ Xác nhận nhập kho BTP ${esc(dmy(d))}</button></div></div>`).join('')+`<div class="btns"><button data-act="close">Đóng</button></div>`)}
+function btpForm(){const L=btpDe(),NS=btpNs();if(!L.length&&!NS.length){toast('Chưa có số liệu máy cần nhập BTP.');return}
+  let n=0;const dn=x=>dmy(x.date)+' · Chuyền '+lnm(x.line);
+  sheet(`<h2>📥 Nhập kho BTP từ số liệu máy</h2><div class="mut">Mỗi dòng là 1 chuyền, 1 mã hàng, 1 ngày và có nút nhập riêng (10 cái = 1 bịch). Kiểm số, sửa nếu cần rồi bấm nhập từng dòng. Giám đốc và C.Phượng xem lại trong Nhật ký.</div>`
+  +(NS.length?`<div class="card"><b>Chưa chọn mã hàng</b><div class="mut">Chọn mã hàng đã chạy rồi bấm Lưu, dòng sẽ chuyển xuống mục nhập bên dưới. Chuyền chạy nhiều mã thì chọn mã chạy nhiều nhất, phần còn lại đổi hàng ở Kế hoạch.</div>${NS.map((x,i)=>{const p=plan(x.date,x.line);return `<div style="margin-top:8px"><b>${esc(dn(x))}</b> <span class="mut">${fmtN(x.cai)} cái</span><select id="btp-sp${i}" data-d="${esc(x.date)}" data-l="${esc(x.line)}" style="margin-top:4px"><option value="">— chọn mã hàng —</option>${spOpts(p&&p.sp||'')}</select></div>`}).join('')}<div class="btns"><button class="pri" data-act="btp-sp">✅ Lưu mã hàng</button></div></div>`:'')
+  +(L.length?`<div class="card">${L.map(x=>{const k=kmBy(x.ma),i=n++;return `<div style="margin-top:${i?10:0}px;${i?'padding-top:8px;border-top:1px dashed #ccd;':''}"><div class="n">${esc(dn(x))} · ${esc(x.ma.replace('BTP:',''))}</div><div class="mut">máy đếm ${fmtN(x.bich)} ${esc(k.dvc)}${x.done?' · đã nhập '+fmtN(x.done):''}</div><div style="display:flex;gap:8px;align-items:center;margin-top:4px"><input id="btp-q${i}" data-ma="${esc(x.ma)}" data-d="${esc(x.date)}" data-l="${esc(x.line)}" inputmode="decimal" value="${x.rem}" style="width:96px"><span class="mut">${esc(k.dvc)}</span><button class="pri" data-act="btp-ok" data-i="${i}" style="margin-left:auto">✅ Nhập</button></div></div>`}).join('')}</div>`:'')
+  +`<div class="btns"><button data-act="close">Đóng</button></div>`)}
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-act="btp-open"],[data-act="btp-ok"],[data-act="btp-kh"],[data-act="btp-sp"]');if(!b)return;
   if(b.dataset.act==='btp-sp'){const items=[];document.querySelectorAll('select[id^="btp-sp"]').forEach(x=>{if(x.value)items.push({date:x.dataset.d,line:x.dataset.l,sp:x.value})});if(!items.length){toast('Chọn mã hàng cho ít nhất 1 dòng.');return}b.disabled=true;b.textContent='⏳ Đang lưu…';const r=await actF('slSp',{items});if(!r){b.disabled=false;b.textContent='✅ Lưu mã hàng';return}if(LITE_P)await LITE_P;toast('Đã lưu mã hàng.');closeSheet();btpForm();return}
   if(b.dataset.act==='btp-kh'){closeSheet();S.tab='kh';S.d=S.today;render();window.scrollTo(0,0);return}
   if(b.dataset.act==='btp-open'){if(LITE_P){toast('⏳ Đang cập nhật số liệu…');await LITE_P}btpForm();return}
-  if(!ql())return;const d=b.dataset.d,lines=[];document.querySelectorAll('input[id^="btp-q"]').forEach(i=>{if(i.dataset.d===d){const q=numVN(i.value)||0;if(q>0)lines.push({ma:i.dataset.ma,qty:q})}});
-  if(!lines.length){toast('Chưa có số lượng.');return}
+  if(!ql())return;const inp=$('btp-q'+b.dataset.i),d=inp.dataset.d,ln=inp.dataset.l,ma=inp.dataset.ma,q=numVN(inp.value)||0;
+  if(!(q>0)){toast('Nhập số bịch lớn hơn 0.');return}
   b.disabled=true;b.textContent='⏳ Đang lưu…';
-  const r=await actF('roiMove',{act:'nhap',date:d,so:'BTP máy '+d,note:'tổ trưởng xác nhận',lines});
-  if(!r){b.disabled=false;b.textContent='✅ Xác nhận nhập kho BTP '+dmy(d);return}
+  const r=await actF('roiMove',{act:'nhap',date:d,so:'BTP máy '+d+' '+ln,note:'tổ trưởng xác nhận',lines:[{ma,qty:q}]});
+  if(!r){b.disabled=false;b.textContent='✅ Nhập';return}
   /* ghi ngay vào sổ trên máy này để dòng vừa nhập biến mất liền, không đợi tải lại (tránh bấm lần 2) */
-  lines.forEach(l=>S.kls.push({id:'tmp'+Math.random().toString(36).slice(2),date:d,ts:String(Date.now()),user:(S.me||{}).name||'',act:'rnhap',dc:'',item:l.ma,qty:String(l.qty),note:'BTP máy '+d+' · tổ trưởng xác nhận'}));
-  toast('✅ Đã nhập kho BTP '+dmy(d)+': '+lines.map(l=>l.ma.replace('BTP:','')+' '+fmtN(l.qty)+' bịch').join(', '));
+  S.kls.push({id:'tmp'+Math.random().toString(36).slice(2),date:d,ts:String(Date.now()),user:(S.me||{}).name||'',act:'rnhap',dc:'',item:ma,qty:String(q),note:'BTP máy '+d+' '+ln+' · tổ trưởng xác nhận'});
+  toast('✅ Đã nhập kho BTP '+dmy(d)+' · Chuyền '+lnm(ln)+': '+ma.replace('BTP:','')+' '+fmtN(q)+' bịch');
   closeSheet();if(btpDe().length||btpNs().length)btpForm();else render()});
 /* ---- 🏭 xuất kho vào SX ---- */
 const XCOL={ngay:/^(ng[aà]y|date)/,ma:/^(m[aã]( h[aà]ng| nvl)?|ma|nvl|t[eê]n)$/,sl:/^(sl|s[oố] l[uư][oợ]ng|qty|kg)$/,dvt:/^([dđ]vt|[dđ]v|[dđ][oơ]n v[iị])$/,kien:/^(ki[eệ]n|m[aã] ki[eệ]n|tem)/,may:/^(m[aá]y|chuy[eề]n)/,note:/^(ghi ?ch[uú]|note)/};

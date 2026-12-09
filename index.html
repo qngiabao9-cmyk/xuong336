@@ -337,7 +337,7 @@ function rKho(){
   const v={cay:rCay,pn:rPn,kk:rKk,hh:rHh,in:rIn,dh:rDh,gh:rGh,tp:()=>rRoi('TP'),btp:()=>rRoi('BTP'),xs:rXs,ak:rAk,nh:rNh}[S.kv];
   if(v&&(S.kv!=='hh'||chu()))return backBtn+t+v();
   const miss=S.dc.filter(x=>x.miss).length;
-  return backBtn+t+(canKho()?'<div class="btns" style="margin:0 0 10px"><button class="pri" data-act="pf-open" data-m="moi">🧾 Nhập nhiều kiện</button><button data-act="k-nhap">＋ 1 kiện</button><button data-act="xh-open">📍 Xếp hàng</button></div>':'')+
+  return backBtn+t+(canKho()?'<div class="btns" style="margin:0 0 10px"><button class="pri" data-act="pf-open" data-m="moi">🧾 Nhập nhiều kiện</button><button data-act="k-nhap">＋ 1 kiện</button><button data-act="xh-open">📍 Xếp hàng</button>'+(chu()?'<button data-act="nv-list">🗂 Mã NVL</button>':'')+'</div>':'')+
     (miss?`<div class="alert bad">⚠ ${miss} kiện đang bị báo không thấy</div>`:'')+
     `<div style="display:flex;gap:8px;margin:0 0 10px"><input id="k-q" type="search" placeholder="🔍 Tìm: mã kiện, mã hàng, mã KTO, vị trí, NCC…" value="${esc(S.kq)}" style="flex:1"><button class="chip" data-act="k-scan" style="font-size:20px" aria-label="Quét QR">📷</button></div>${kNhChips()}<div id="k-list">${kList()}</div>`;
 }
@@ -474,6 +474,7 @@ function pfForm(){
   sheet(`<h2>${san?'📥 Nhập kiện có mã sẵn':'🧾 Phiếu nhập'}${ref?' · giao bù':''}</h2>
   ${ref?`<div class="alert info">Giao bù cho phiếu ${esc(ref.id)} · ${esc(ref.ncc)} · phiếu cũ nhận ${esc(ref.nhanKien)} kiện / ${fmtQ(ref.nhanKg)}${ref.ctKien?' (chứng từ '+esc(ref.ctKien)+' kiện / '+fmtQ(ref.ctKg)+')':''}. Phiếu cũ giữ nguyên.</div>`:''}
   <div class="mut">${san?'Dán danh sách tem đã in (CSV: STT;Mã kiện;Mã NVL;Loại;kg;NCC;Ngày nhập). Mã kiện giữ nguyên, không cần in tem lại. Mã NVL dùng mã app Tổng (mã cũ vẫn nhận).':'Mỗi kiện 1 dòng: chọn loại NVL, dán cột cân (kg) từ packing list Excel, bấm Thêm. Làm lần lượt cho từng mã hàng. App tự cấp mã kiện ddmmyy-ttt.'}</div>
+  ${san?'':'<div class="btns"><button data-act="rx-an-new" data-l="nhap">📷 Có ảnh bảng cân / phiếu giao: gửi ảnh để đọc (không cần gõ)</button></div>'}
   <label>Ngày nhập</label><input id="pf-date" type="date">
   <label>Nhà cung cấp</label><input id="pf-ncc" list="pf-nl">${nccList('pf-nl')}
   <label>Số PO / hoá đơn / packing list</label><input id="pf-so">
@@ -1217,6 +1218,27 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-act=
   if(b.dataset.act==='more-lock'){S.moreAt=0;render();return}
   const pin=($('more-pin')||{}).value||'';if(!pin){toast('Nhập mã PIN.');return}
   try{await call('login',{user:S.me.id,pin});S.moreAt=Date.now();render()}catch(err){const m=String((err&&err.message)||err);toast(m==='PIN'?'Sai mã PIN.':m==='LOCK'?'Nhập sai nhiều lần, thử lại sau 10 phút.':'Không kiểm tra được mã: '+m)}});
+/* ---- 🗂 v4.9k: thêm / sửa / ẩn mã NVL (chỉ giám đốc) ---- */
+const NVU=['kg','cái','cuộn','bịch','hộp','thùng'];
+function nvList(){if(!chu())return;const L=S.nvl.slice().sort((a,b)=>a.code<b.code?-1:1);
+  sheet(`<h2>🗂 Mã NVL</h2><div class="mut">Thêm mã mới, sửa tên hoặc nhóm, hoặc ẩn mã không dùng nữa (ẩn không xoá dữ liệu cũ). Mã không đổi sau khi tạo. Mã đã ẩn muốn dùng lại thì sửa cột active trong Sheet.</div>
+  <div class="btns"><button class="pri" data-act="nv-new">＋ Thêm mã mới</button><button data-act="close">Đóng</button></div><input id="nv-q" type="search" placeholder="🔍 Tìm mã / tên" style="margin:8px 0">
+  <div id="nv-l">${L.map(n=>`<div class="row nvr" data-q="${esc((n.code+' '+n.name).toLowerCase())}" data-act="nv-edit" data-c="${esc(n.code)}"><div class="t"><div class="n">${esc(n.code)}</div><div class="s">${esc(n.name)} · ${esc(n.unit)}${n.mkt?' · KTO '+esc(n.mkt):''}</div></div></div>`).join('')}</div>`)}
+function nvForm(c){if(!chu())return;const n=c?nvlBy(c):null,g=n?nhkOf(n.code):'vn';
+  sheet(`<h2>${n?'✏️ Sửa mã '+esc(n.code):'＋ Thêm mã NVL mới'}</h2>
+  <label>Mã NVL</label><input id="nv-c" value="${esc(n?n.code:'')}" ${n?'readonly':''} placeholder="vd TLot1520-1" autocomplete="off">
+  <label>Tên đầy đủ</label><input id="nv-n" value="${esc(n?n.name:'')}" placeholder="vd Trắng lót 15*20 Thuận Đức (ECO)">
+  <div style="display:flex;gap:8px"><div style="flex:1"><label>Đơn vị</label><select id="nv-u">${NVU.map(u=>`<option ${n&&n.unit===u?'selected':''}>${u}</option>`).join('')}</select></div>
+  <div style="flex:1"><label>Nhóm kho</label><select id="nv-g">${NHK.map(x=>`<option value="${x[0]}" ${x[0]===g?'selected':''}>${esc(x[1])}</option>`).join('')}</select></div></div>
+  <div style="display:flex;gap:8px"><div style="flex:1"><label>Mã KTO (nếu có)</label><input id="nv-m" value="${esc(n?n.mkt||'':'')}" placeholder="vd VKDE01"></div><div style="flex:1"><label>Nhóm kế toán</label><input id="nv-k" value="${esc(n?n.nhom||'':'')}" placeholder="vd VKDET"></div></div>
+  <label>Mã phụ / tên khác (cách nhau dấu phẩy)</label><input id="nv-a" value="${esc(n?n.alias||'':'')}">
+  <div class="btns"><button class="pri" data-act="nv-save">Lưu</button>${n?`<button class="del" data-act="nv-hide" data-c="${esc(n.code)}">Ẩn mã này</button>`:''}<button data-act="nv-list">‹ Danh sách</button></div>`)}
+document.addEventListener('input',e=>{if(e.target.id!=='nv-q')return;const q=e.target.value.toLowerCase().trim();document.querySelectorAll('#nv-l .nvr').forEach(r=>{r.style.display=!q||r.dataset.q.indexOf(q)>=0?'':'none'})});
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-act^="nv-"]');if(!b||!chu())return;const a=b.dataset.act;
+  if(a==='nv-list'){nvList();return}if(a==='nv-new'){nvForm('');return}if(a==='nv-edit'){nvForm(b.dataset.c);return}
+  const body=c=>({code:c,name:$('nv-n')?$('nv-n').value:'',unit:$('nv-u')?$('nv-u').value:'kg',nhomKho:$('nv-g')?$('nv-g').value:'khac',mkt:$('nv-m')?$('nv-m').value:'',nhom:$('nv-k')?$('nv-k').value:'',alias:$('nv-a')?$('nv-a').value:''});
+  if(a==='nv-save'){const c=$('nv-c').value.trim();if(!c){toast('Nhập mã NVL.');return}const r=await actF('nvlSave',Object.assign(body(c),{active:1}));if(r){toast('Đã lưu mã '+c+'.');nvList()}return}
+  if(a==='nv-hide'){const c=b.dataset.c;if(!twice(b,'nvh'+c))return;const n=nvlBy(c)||{};const r=await actF('nvlSave',{code:c,name:n.name||c,unit:n.unit||'kg',nhomKho:nhkOf(c),mkt:n.mkt||'',nhom:n.nhom||'',alias:n.alias||'',active:0});if(r){toast('Đã ẩn mã '+c+'.');nvList()}}});
 /* ---- 📥 v4.9i: số liệu máy chạy → đề xuất nhập kho BTP; tổ trưởng / giám đốc xác nhận (ghi vào Nhật ký) ---- */
 const BTPM={'AK4L-TRANG':'BTP:AP4L-TRANG','AK4L-XAM':'BTP:AP4L-XAM'};
 const dAdd=(d,n)=>{const x=new Date(d+'T12:00:00');x.setDate(x.getDate()+n);return x.toISOString().slice(0,10)};

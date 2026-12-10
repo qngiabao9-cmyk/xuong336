@@ -1,5 +1,8 @@
-// Khung PWA: giữ sẵn khung app để mở nhanh. Dữ liệu luôn lấy trực tiếp từ máy chủ. (đổi tên V khi đổi app)
-const V = 'x336-v55';
+// Khung PWA: giữ sẵn khung app để mở nhanh. Dữ liệu luôn lấy trực tiếp từ máy chủ.
+// sw2 (10/12): mạng chậm quá 1,5 giây thì mở ngay bản khung đã lưu trong máy, bản mới tải nền cho lần mở sau.
+// Giữ nguyên tên V để không xoá khung đã lưu sẵn trên điện thoại.
+const V = 'x336-v49h';
+const WAIT = 1500;
 self.addEventListener('install', e => { self.skipWaiting(); });
 self.addEventListener('activate', e => {
   e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== V).map(k => caches.delete(k)))).then(() => self.clients.claim()));
@@ -11,6 +14,14 @@ self.addEventListener('fetch', e => {
   if (u.hostname === 'cdnjs.cloudflare.com') {
     e.respondWith(caches.match(q).then(h => h || fetch(q).then(keep)));
   } else if (u.origin === location.origin) {
-    e.respondWith(fetch(q.url, { cache: 'no-cache' }).then(keep).catch(() => caches.match(q, { ignoreSearch: true })));
+    const net = fetch(q.url, { cache: 'no-cache' }).then(keep);
+    e.waitUntil(net.catch(() => {}));
+    e.respondWith(new Promise(res => {
+      let done = false;
+      const give = r => { if (!done && r) { done = true; res(r); } };
+      const t = setTimeout(() => caches.match(q, { ignoreSearch: true }).then(give), WAIT);
+      net.then(r => { clearTimeout(t); give(r); })
+         .catch(() => caches.match(q, { ignoreSearch: true }).then(h => give(h || Response.error())));
+    }));
   }
 });

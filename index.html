@@ -158,16 +158,29 @@ function callOnce(action,p){if(!READ_A[action])p=Object.assign({_lite:1},p||{});
   }
   google.script.run.withSuccessHandler(r=>{if(r&&r.ok)ok(r.data);else no(new Error((r&&r.err)||'Lỗi máy chủ'))}).withFailureHandler(e=>no(e)).api(token,action,p||{});
 })}
+/* ---------- ⏱ đo tốc độ (v57): chỉ ghi số trên máy, không đổi dữ liệu ---------- */
+let PF_T=0;
+const PF={k:'x336perf',get(){try{return JSON.parse(localStorage.getItem(this.k)||'[]')}catch(e){return[]}},
+ add(t,ms,x){try{const a=this.get();a.push({t,ms:Math.round(ms),at:Date.now(),x:x||'',v:APPV});while(a.length>300)a.shift();localStorage.setItem(this.k,JSON.stringify(a))}catch(e){}},
+ clear(){try{localStorage.removeItem(this.k)}catch(e){}}};
+const PFN={open_cache:'Mở app → thấy số cũ trên máy',open_fresh:'Mở app → có số mới từ máy chủ',load:'Tải dữ liệu (máy chủ trả lời)',save:'Bấm lưu → máy chủ xác nhận',save_show:'Bấm lưu → màn hình có số mới'};
+function perfRows(){const a=PF.get(),g={};a.forEach(r=>{const k=(r.v||'?')+'|'+r.t;(g[k]=g[k]||[]).push(r.ms)});
+  const o=[];Object.keys(g).forEach(k=>{const [v,t]=k.split('|'),x=g[k].slice(-10),y=x.slice().sort((p,q)=>p-q);o.push({v,t,n:x.length,mid:y[Math.floor(y.length/2)],lo:y[0],hi:y[y.length-1]})});
+  const ord=Object.keys(PFN);o.sort((p,q)=>p.v<q.v?1:p.v>q.v?-1:ord.indexOf(p.t)-ord.indexOf(q.t));return o}
+const sec=ms=>(ms/1000).toFixed(1)+'s';
+function perfHtml(){const o=perfRows();if(!o.length)return '<div class="mut">Chưa có số đo. Mở app, lưu vài lần rồi vào lại mục này.</div>';
+  return '<div style="overflow-x:auto"><table style="width:100%;font-size:13px;border-collapse:collapse"><tr style="text-align:left"><th>Phép đo</th><th>Số lần</th><th>Giữa</th><th>Nhanh</th><th>Chậm</th></tr>'+o.map(r=>`<tr style="border-top:1px solid #ddd"><td>${esc(r.v)} · ${esc(PFN[r.t]||r.t)}</td><td>${r.n}</td><td><b>${sec(r.mid)}</b></td><td>${sec(r.lo)}</td><td>${sec(r.hi)}</td></tr>`).join('')+'</table></div>'}
+function perfText(){return perfRows().map(r=>`${r.v} | ${PFN[r.t]||r.t} | ${r.n} lần | giữa ${sec(r.mid)} | nhanh ${sec(r.lo)} | chậm ${sec(r.hi)}`).join('\n')||'(chưa có số đo)'}
 let WQ=Promise.resolve();const INF={};
-async function call(action,p){busy(1);try{
+async function call(action,p){busy(1);const t0=performance.now();try{
   if(!READ_A[action]){const k=action+'|'+JSON.stringify(p||{});if(INF[k]){toast('⏳ Đang lưu, đợi một chút…');return await INF[k]}
-    toast('⏳ Đang lưu…');const pr=Object.assign({_rid:Date.now().toString(36)+Math.random().toString(36).slice(2,8)},p||{}),r=WQ.then(()=>callOnce(action,pr));INF[k]=r;WQ=r.catch(()=>{});try{return await r}finally{delete INF[k]}}
-  try{return await callOnce(action,p)}
+    toast('⏳ Đang lưu…');const pr=Object.assign({_rid:Date.now().toString(36)+Math.random().toString(36).slice(2,8)},p||{}),r=WQ.then(()=>callOnce(action,pr));INF[k]=r;WQ=r.catch(()=>{});try{const v=await r;PF.add('save',performance.now()-t0,action);PF_T=t0;return v}finally{delete INF[k]}}
+  try{const v=await callOnce(action,p);if(action==='load')PF.add('load',performance.now()-t0);return v}
   catch(e){const m=String((e&&e.message)||e);if(/kết nối|Failed|network|abort/i.test(m)){await new Promise(r=>setTimeout(r,1500));return await callOnce(action,p)}throw e}
 }finally{busy(-1)}}
 function fail(e){const m=String((e&&e.message)||e);console.error(e);if(m==='AUTH')logout();if(m==='GONE')act('load');toast(ERR[m]||('Không thực hiện được: '+m))}
 let LITE_P=null;
-function refreshBg(){LITE_P=(async()=>{try{const r=await call('load');apply(r)}catch(e){}})();return LITE_P}
+function refreshBg(){LITE_P=(async()=>{try{const r=await call('load');apply(r);if(PF_T){PF.add('save_show',performance.now()-PF_T,'');PF_T=0}}catch(e){}})();return LITE_P}
 function apply(d){
   if(d&&d.lite){if(d.token){token=d.token}if(d.ver)S.ver=d.ver;if(d.kk!==undefined){S.kk=d.kk;S.kkAt=Date.now()}toast('✓ Đã lưu · đang cập nhật số liệu…');refreshBg();return}
   if(d.token){token=d.token;try{localStorage.setItem('x336tok',token)}catch(e){}}
@@ -911,12 +924,13 @@ function rCd(){const s=S.site;return backBtn+`<div class="card"><h2>📍 Vị tr
   <div class="btns"><button class="pri" data-act="site-set">📍 Lấy vị trí hiện tại</button></div></div>
   <div class="card"><h2>📡 Bộ đếm ESP32</h2><div class="mut">Máy có bộ đếm gửi số thẳng vào app bằng khoá thiết bị. Tạo khoá: trong Apps Script chạy hàm <b>taoKhoaThietBi</b>, chép khoá trong Nhật ký thực thi vào firmware. Không dán khoá vào chat.</div></div>
   <div class="card"><h2>🗂 Danh mục</h2><div class="mut">Mã hàng theo app Tổng (cột code), mã kế toán KTO ở cột mkt, mã cũ ở cột alias. Sửa trực tiếp trong Google Sheet: NVL, SanPham (perCarton = số cái/thùng), MaKiem, DinhMuc, NhanVien, DoiTac, May; sửa xong bấm ↻ trong app. Trang CuaRa là cửa ra cho App Tổng (Claude đọc lúc 17h40), không sửa tay trừ cột trangThai.</div></div>`}
-const APPV='v56b';
+const APPV='v57b';
 let SWV='…';
 function verTxt(){return `index.html ${APPV} · KhoTP.gs ${S.khov?S.khov:'chưa nối (chưa dán KhoTP mới?)'} · sw.js ${SWV}`}
 function verLoad(){try{fetch('sw.js',{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const V = '([^']+)'/);SWV=m?m[1]:'?'}).catch(()=>{})}catch(e){}}
 function acctSheet(){sheet(`<h2>👤 ${esc(S.me.name)}</h2><div class="mut">${esc(roleTxt(S.me.role))}</div><div class="mut" style="margin-top:8px">📦 Phiên bản: ${verTxt()}</div>
-  <div class="btns" style="flex-direction:column"><button data-act="pin-form">🔑 Đổi mã đăng nhập</button><button data-act="xfer">🧭 Liên kết đăng nhập cho Safari (iPhone)</button><button class="del" data-act="logout">Thoát tài khoản trên máy này</button><button data-act="close">Đóng</button></div>`)}
+  <div class="mut" style="margin-top:10px">⏱ Đo tốc độ (10 lần gần nhất mỗi loại)</div>${perfHtml()}
+  <div class="btns" style="flex-direction:column"><button data-act="perf-copy">📋 Chép số đo</button><button data-act="perf-clear">🗑 Xoá số đo</button><button data-act="pin-form">🔑 Đổi mã đăng nhập</button><button data-act="xfer">🧭 Liên kết đăng nhập cho Safari (iPhone)</button><button class="del" data-act="logout">Thoát tài khoản trên máy này</button><button data-act="close">Đóng</button></div>`)}
 verLoad();
 
 /* ---------- 💰 LƯƠNG (v4.6, chỉ Giám đốc; dữ liệu nằm ở Luong.gs, không lưu trên máy) ---------- */
@@ -1074,7 +1088,7 @@ function qBreak(k,q){if(!k)return fmtQ(q);const neg=q<0;let r=Math.abs(+q||0);co
 const thungOf=(k,q)=>{const u=kmUnits(k)[0];return u[1]>1?q/u[1]:0};
 const TPG=c=>{c=String(c).replace(/^BTP:/,'');return /^(AP4L|AK4L)/.test(c)?'An Phúc / An Khang 4 lớp':/^GB4L/.test(c)?'Gia Bảo Phương 4 lớp':/^(KF94|KFZ|KFK)/.test(c)?'KF94':/^APKID/.test(c)?'AP Kids':'Hàng in nhãn khách / khác'};
 const TPGO=['An Phúc / An Khang 4 lớp','Gia Bảo Phương 4 lớp','KF94','AP Kids','Hàng in nhãn khách / khác'];
-const RXL={TP:{t:'🏷 Kho thành phẩm',nhap:'＋ Nhập TP (đóng thùng xong)',xuat:'− Xuất TP (giao hàng)'},BTP:{t:'🧺 Kho BTP (WIP)',nhap:'＋ Nhập BTP (từ máy)',xuat:'− Xuất BTP (đem đóng hộp)'}};
+const RXL={TP:{t:'🏷 Kho thành phẩm',nhap:'＋ Nhập TP (đóng thùng xong)',xuat:'− Xuất TP (giao hàng)'},BTP:{t:'🧺 Kho BTP (WIP)',nhap:'＋ Nhập BTP (gõ tay)',xuat:'− Xuất BTP (đem đóng hộp)'}};
 const RXA={rnhap:'Nhập',rxuat:'Xuất',dchinh:'Kiểm lại / điều chỉnh',xuat:'Xuất vào SX',tra:'Trả về'};
 const noRoi='<div class="card mut">Máy chủ chưa có phần Kho TP / BTP / Xuất SX: thêm tệp <b>KhoTP.gs</b> vào Apps Script (tài khoản <b>qngiabao9</b>) rồi tạo Phiên bản mới.</div>';
 function rRoi(nh){
@@ -1087,7 +1101,7 @@ function rRoi(nh){
   return `<div class="card"><h2>${L.t}</h2><div style="font-size:24px;font-weight:800">≈ ${fmtQ(Math.round(th*10)/10)} thùng</div>
   <div class="mut">Tồn = ${dots.length?esc(dots.join(', ')):'kiểm kê đã chốt'} + nhập / xuất ghi trong app sau ngày kiểm.${nh==='BTP'?' BTP: bịch 10 cái · 5 bịch/hộp · 70 hộp (350 bịch)/thùng.':' TP: hộp · 50 hộp/thùng (KF94 30).'}</div></div>`+
   (neg.length?`<div class="alert bad">⚠ ${neg.length} mã đang âm: đã xuất nhiều hơn tồn trong app. Giám đốc 🔢 kiểm lại tồn.</div>`:'')+
-  (canKho()?`<div class="btns" style="margin:0 0 10px">${nh==='TP'&&!chu()?'':`<button class="pri" data-act="rx-form" data-nh="${nh}" data-a="nhap">${L.nhap}</button>`}${nh==='TP'?'<button class="pri" data-act="kho-tab" data-v="dh">📦 Đóng hộp</button>':''}<button class="pri" data-act="rx-form" data-nh="${nh}" data-a="xuat">${L.xuat}</button>${chu()?`<button data-act="rx-form" data-nh="${nh}" data-a="dem">🔢 Kiểm lại tồn</button>`:''}</div>`:'')+acBanner('kiem')+(canKho()?'<button class="big ghost" data-act="rx-an-new" data-l="kiem">📷 Gửi ảnh phiếu kiểm kê</button>':'')+(nh==='TP'&&canKho()?'<button class="big ghost" data-act="kho-tab" data-v="ak">🛒 Kiểm đơn An Khang: đủ hàng giao chưa?</button>':'')+
+  (canKho()?`<div class="btns" style="margin:0 0 10px">${nh==='BTP'&&ql()?'<button class="pri" data-act="btp-early">📥 Nhập BTP từ số liệu máy</button>':''}${nh==='TP'&&!chu()?'':`<button class="pri" data-act="rx-form" data-nh="${nh}" data-a="nhap">${L.nhap}</button>`}${nh==='TP'?'<button class="pri" data-act="kho-tab" data-v="dh">📦 Đóng hộp</button>':''}<button class="pri" data-act="rx-form" data-nh="${nh}" data-a="xuat">${L.xuat}</button>${chu()?`<button data-act="rx-form" data-nh="${nh}" data-a="dem">🔢 Kiểm lại tồn</button>`:''}</div>`:'')+acBanner('kiem')+(canKho()?'<button class="big ghost" data-act="rx-an-new" data-l="kiem">📷 Gửi ảnh phiếu kiểm kê</button>':'')+(nh==='TP'&&canKho()?'<button class="big ghost" data-act="kho-tab" data-v="ak">🛒 Kiểm đơn An Khang: đủ hàng giao chưa?</button>':'')+
   `<label class="ck"><input type="checkbox" data-act="rx-all" ${all?'checked':''}>Hiện cả mã đang = 0</label>`+(nh==='BTP'?acList('kiem')+btpHist():'')+
   (rows.length?TPGO.filter(x=>g[x]).map(x=>{const a=g[x],t=a.reduce((s,r)=>s+Math.max(0,thungOf(r.k,r.q||0)),0);
     return `<div class="nhh"><b>${esc(x)}</b> <span class="mut">· ≈ ${fmtQ(Math.round(t*10)/10)} thùng</span></div><div class="card">${a.map(r=>`<div class="row" data-act="rx-open" data-m="${esc(r.k.ma)}"><div class="t"><div class="n">${esc(r.k.ma.replace(/^BTP:/,''))}${r.k.mkt?' <span class="mut" style="font-weight:400">· KTO '+esc(r.k.mkt)+'</span>':''}</div><div class="s">${esc(r.k.ten)}</div></div><div style="text-align:right"><div class="${(r.q||0)<0?'no':''}" style="font-weight:700">${r.q===null?'<span class="mut">chưa có số</span>':esc(qBreak(r.k,r.q))}</div>${r.q?`<div class="mut" style="font-size:13px">${fmtQ(r.q)} ${esc(r.k.dvc)}</div>`:''}</div></div>`).join('')}</div>`}).join(''):'<div class="card mut">Chưa có mã nào có tồn.</div>');
@@ -1283,7 +1297,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-act^
 const BTPM={'AK4L-TRANG':'BTP:AP4L-TRANG','AK4L-XAM':'BTP:AP4L-XAM'};
 const dAdd=(d,n)=>{const x=new Date(d+'T12:00:00');x.setDate(x.getDate()+n);return x.toISOString().slice(0,10)};
 /* v55g: số máy của HÔM NAY chỉ cho nhập sau 17:00 (chốt ca); các ngày trước thì nhập bất cứ lúc nào */
-const btpS0=()=>new Date().getHours()>=17?0:1;
+const btpS0=()=>(S.btpEarly||new Date().getHours()>=17)?0:1;
 function btpDe(){if(!ql()||!roiOk()||!S.kls)return[];
   /* v5.2: mỗi DÒNG = 1 ngày + 1 chuyền + 1 mã hàng (chuyền chạy 3 mã trong ngày thì ra 3 dòng), mỗi dòng nhập riêng */
   const can=new Set(S.kls.filter(l=>/^Huỷ /.test(l.note||'')).map(l=>l.note.slice(5))),out=[],rn=S.kls.filter(l=>!l.dc&&l.act==='rnhap'&&!can.has(l.id));
@@ -1620,6 +1634,8 @@ document.addEventListener('click',async e=>{
     case 'close':closeSheet();break;
     case 'acct':acctSheet();break;
     case 'logout':logout();break;
+    case 'perf-copy':try{navigator.clipboard.writeText(perfText()).then(()=>toast('Đã chép số đo.'),()=>toast(perfText()))}catch(e){toast(perfText())}break;
+    case 'perf-clear':PF.clear();acctSheet();toast('Đã xoá số đo.');break;
     case 'kh-edit':khForm(D.l);break;
     case 'day-edit':dayForm();break;
     case 'day-save':{const k=$('y-k').value,di=dayInfo(S.d);
@@ -1657,6 +1673,7 @@ document.addEventListener('click',async e=>{
     case 'xw-all':{S.xwsel=S.xwsel||{};const ks=S.dc.filter(x=>x.item===D.id&&x.status==='xuong'),all=ks.every(x=>S.xwsel[x.id]);ks.forEach(x=>S.xwsel[x.id]=!all);xwForm();break}
     case 'xw-het':{const ids=Object.keys(S.xwsel||{}).filter(i=>S.xwsel[i]);if(!ids.length){toast('Chưa tick kiện nào.');break}
       if(!confirm('Ghi dùng hết '+ids.length+' kiện? Không hoàn lại được bằng nút này.'))break;let ok=0;for(const id of ids){if(await act('khHet',{id}))ok++;else break}S.xwsel={};closeSheet();toast('Đã ghi dùng hết '+ok+' kiện.');break}
+    case 'btp-early':S.btpEarly=1;btpForm();break;
     case 'k-tog':S.kex=S.kex||{};S.kex[D.id]=!S.kex[D.id];render();break;
     case 'kho-tab':closeSheet();S.fromMore=D.m?1:0;S.tab='kho';S.kv=(D.v==='hh'&&!chu())?'ds':D.v;if(D.v==='cay')S.vk='';if(D.v==='kk')S.kdv='';render();window.scrollTo(0,0);break;
     case 'k-scan':scanKho();break;
@@ -1767,8 +1784,8 @@ async function init(){
   let xc='';try{xc=new URLSearchParams(location.search).get('x')||''}catch(e){}
   if(xc){try{history.replaceState(null,'',location.pathname)}catch(e){}try{apply(await call('redeem',{code:xc}));toast('Đã đăng nhập cho Safari.');return}catch(e){toast(ERR[String((e&&e.message)||e)]||'Không đăng nhập được bằng liên kết này, hãy nhập mã.')}}
   if(!token){loadWho();return}
-  let cached=false;try{const c=JSON.parse(localStorage.getItem('x336snap')||'null');if(c&&c.me&&token.startsWith(c.me.id+':')){apply(c);cached=true}}catch(e){}
-  try{apply(await call('load'))}
+  let cached=false;try{const c=JSON.parse(localStorage.getItem('x336snap')||'null');if(c&&c.me&&token.startsWith(c.me.id+':')){apply(c);cached=true;PF.add('open_cache',performance.now())}}catch(e){}
+  try{apply(await call('load'));PF.add('open_fresh',performance.now())}
   catch(e){hideSplash();if(String(e&&e.message)==='AUTH')logout();else if(cached)banner('Đang xem dữ liệu đã lưu trên máy; chưa cập nhật được. Bấm ↻ để thử lại.');else{banner('Chưa tải được dữ liệu. Bấm ↻ để thử lại.');S.me=null;loadWho()}}
 }
 setInterval(async()=>{if(document.hidden||!S.me||busyN>0)return;

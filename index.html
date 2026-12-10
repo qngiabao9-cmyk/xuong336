@@ -928,7 +928,7 @@ function rCd(){const s=S.site;return backBtn+`<div class="card"><h2>📍 Vị tr
   <div class="btns"><button class="pri" data-act="site-set">📍 Lấy vị trí hiện tại</button></div></div>
   <div class="card"><h2>📡 Bộ đếm ESP32</h2><div class="mut">Máy có bộ đếm gửi số thẳng vào app bằng khoá thiết bị. Tạo khoá: trong Apps Script chạy hàm <b>taoKhoaThietBi</b>, chép khoá trong Nhật ký thực thi vào firmware. Không dán khoá vào chat.</div></div>
   <div class="card"><h2>🗂 Danh mục</h2><div class="mut">Mã hàng theo app Tổng (cột code), mã kế toán KTO ở cột mkt, mã cũ ở cột alias. Sửa trực tiếp trong Google Sheet: NVL, SanPham (perCarton = số cái/thùng), MaKiem, DinhMuc, NhanVien, DoiTac, May; sửa xong bấm ↻ trong app. Trang CuaRa là cửa ra cho App Tổng (Claude đọc lúc 17h40), không sửa tay trừ cột trangThai.</div></div>`}
-const APPV='v57d';
+const APPV='v57f';
 let SWV='…';
 function verTxt(){return `index.html ${APPV} · KhoTP.gs ${S.khov?S.khov:'chưa nối (chưa dán KhoTP mới?)'} · sw.js ${SWV}`}
 function verLoad(){try{fetch('sw.js',{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const V = '([^']+)'/);SWV=m?m[1]:'?'}).catch(()=>{})}catch(e){}}
@@ -1316,8 +1316,9 @@ function btpDe(){if(!ql()||!roiOk()||!S.kls)return[];
       const rem=bich-done;if(rem>=5)out.push({date:d,line:r.line,ma:r.ma,bich,done,rem})})}
   return out}
 function btpHist(){if(!S.kls)return '';const can=new Set(S.kls.filter(l=>/^Huỷ /.test(l.note||'')).map(l=>l.note.slice(5)));
-  const a=S.kls.filter(l=>!l.dc&&l.act==='rnhap'&&String(l.note||'').indexOf('BTP máy ')===0).sort((p,q)=>(+q.ts||0)-(+p.ts||0)).slice(0,40);
-  return `<div class="card"><h2>📜 Lịch sử nhập BTP từ máy</h2>${a.length?a.map(l=>{const k=kmBy(l.item)||{};return `<div class="row" style="${can.has(l.id)?'opacity:.5;text-decoration:line-through':''}"><div class="t"><div class="n">${esc(l.item)} · ${fmtN(+l.qty)} ${esc(k.dvc||'')}</div><div class="s">máy ngày ${esc(dmy(String(l.note).slice(8,18)))} · ${esc(l.user||'')} xác nhận ${esc(new Date(+l.ts).toLocaleString('vi-VN'))}</div></div></div>`}).join(''):'<div class="mut">Chưa có lần nhập BTP nào từ số liệu máy. Khi tổ trưởng bấm xác nhận ở trang chủ, lần nhập hiện ở đây.</div>'}</div>`}
+  const a=S.kls.filter(l=>!l.dc&&l.act==='rnhap'&&String(l.note||'').indexOf('BTP máy ')===0).sort((p,q)=>(+q.ts||0)-(+p.ts||0)).slice(0,60),g={};a.forEach(l=>(g[l.item]=g[l.item]||[]).push(l));S.bhx=S.bhx||{};
+  const row=l=>`<div class="row" style="${can.has(l.id)?'opacity:.5;text-decoration:line-through':''}"><div class="t"><div class="n">${fmtN(+l.qty)} ${esc((kmBy(l.item)||{}).dvc||'')}</div><div class="s">máy ngày ${esc(dmy(String(l.note).slice(8,18)))} · ${esc(l.user||'')} xác nhận ${esc(new Date(+l.ts).toLocaleString('vi-VN'))}</div></div></div>`;
+  return `<div class="card"><h2>📜 Lịch sử nhập BTP từ máy</h2>${a.length?Object.keys(g).map(it=>{const L=g[it],tot=L.filter(l=>!can.has(l.id)).reduce((t,l)=>t+(+l.qty||0),0),o=!!S.bhx[it];return `<div class="nhh" data-act="btp-tog" data-id="${esc(it)}" style="cursor:pointer;margin-top:8px"><b>${o?'▾':'▸'} ${esc(it)}</b> <span class="mut">· ${L.length} lần nhập · cộng ${fmtN(tot)} ${esc((kmBy(it)||{}).dvc||'')}</span></div>${o?L.map(row).join(''):''}`}).join(''):'<div class="mut">Chưa có lần nhập BTP nào từ số liệu máy. Khi tổ trưởng bấm xác nhận ở trang chủ, lần nhập hiện ở đây.</div>'}</div>`}
 function btpNs(){const o={};for(let i=3;i>=btpS0();i--){const d=dAdd(S.today,-i);(S.sl||[]).filter(x=>x.date===d&&x.status!=='huy'&&x.status!=='tra'&&!x.sp&&(+x.cai||0)>0).forEach(x=>{o[d+'|'+x.line]={date:d,line:x.line,cai:(o[d+'|'+x.line]?o[d+'|'+x.line].cai:0)+(+x.cai||0)}})}return Object.values(o)}
 function btpForm(adj){const L0=btpDe(),NS=btpNs();if(!L0.length&&!NS.length){toast('Chưa có số liệu máy cần nhập BTP.');return}
   const dn=x=>dmy(x.date)+' · Chuyền '+lnm(x.line),L=adj?L0.filter(x=>x.date===adj):L0,nsH=(NS.length&&!adj)?`<div class="card"><b>Chưa chọn mã hàng</b><div class="mut">Chọn mã hàng đã chạy rồi bấm Lưu, dòng sẽ chuyển xuống mục nhập bên dưới.</div>${NS.map((x,i)=>{const p=plan(x.date,x.line);return `<div style="margin-top:8px"><b>${esc(dn(x))}</b> <span class="mut">${fmtN(x.cai)} cái</span><select id="btp-sp${i}" data-d="${esc(x.date)}" data-l="${esc(x.line)}" style="margin-top:4px"><option value="">— chọn mã hàng —</option>${spOpts(p&&p.sp||'')}</select></div>`}).join('')}<div class="btns"><button class="pri" data-act="btp-sp">✅ Lưu mã hàng</button></div></div>`:'';
@@ -1547,8 +1548,9 @@ async function akGet(force){S.akBusy=1;render();try{const r=await call('akLoad',
 function akQuiet(){if(S.akTried||S.ak||!canKho()||!roiOk())return;S.akTried=1;call('akLoad',{}).then(r=>{S.ak=r.ak;if(S.tab==='kho')render()}).catch(()=>{})}
 const akSkG=()=>{try{return JSON.parse(localStorage.getItem('x336akskip')||'[]')}catch(e){return[]}};
 const akKey=o=>o.kho+'|'+o.po+'|'+o.dot;
-const chotLogged=o=>{const key='Giao AK · PO '+o.po+' · đợt '+o.dot,can=new Set(S.kls.filter(l=>/^Huỷ /.test(l.note||'')).map(l=>l.note.slice(5)));return S.kls.some(l=>!l.dc&&l.act==='rxuat'&&(l.note||'').indexOf(key)===0&&!can.has(l.id)&&+l.qty>0)};
-const akDone=()=>S.ak?(S.ak.chot||[]).filter(o=>!chotLogged(o)&&akSkG().indexOf(akKey(o))<0):[];
+const chotLogged=o=>{const key='Giao AK · PO '+o.po+' · đợt '+o.dot,can=new Set(S.kls.filter(l=>/^Huỷ /.test(l.note||'')).map(l=>l.note.slice(5)));return S.kls.some(l=>!l.dc&&l.act==='rxuat'&&(l.note||'').indexOf(key)>=0&&!can.has(l.id)&&+l.qty>0)};
+const chotOld=o=>{const L=o.lines||[];return L.length&&L.every(l=>{const b=roiBase(l.tp);return b&&o.date<=b[2]})};
+const akDone=()=>S.ak?(S.ak.chot||[]).filter(o=>!chotLogged(o)&&!chotOld(o)&&akSkG().indexOf(akKey(o))<0):[];
 function akBan(){akQuiet();const a=akDone();return a.length&&canKho()?`<button class="alert warn" data-act="kho-tab" data-v="ak">🚚 donAK đã Chốt giao ${a.length} đợt chưa trừ kho TP (${a.map(o=>esc(o.kho+' đợt '+o.dot)).join(', ')}). Bấm để xem và xác nhận</button>`:''}
 function akPlan(){const A=S.ak,av={},bv={},per={},bper={},out=[],sum={};
   const kq=m=>kmBy(m)||{};
@@ -1678,6 +1680,7 @@ document.addEventListener('click',async e=>{
     case 'xw-het':{const ids=Object.keys(S.xwsel||{}).filter(i=>S.xwsel[i]);if(!ids.length){toast('Chưa tick kiện nào.');break}
       if(!confirm('Ghi dùng hết '+ids.length+' kiện? Không hoàn lại được bằng nút này.'))break;let ok=0;for(const id of ids){if(await act('khHet',{id}))ok++;else break}S.xwsel={};closeSheet();toast('Đã ghi dùng hết '+ok+' kiện.');break}
     case 'btp-early':S.btpEarly=1;btpForm();break;
+    case 'btp-tog':S.bhx=S.bhx||{};S.bhx[D.id]=!S.bhx[D.id];render();break;
     case 'k-tog':S.kex=S.kex||{};S.kex[D.id]=!S.kex[D.id];render();break;
     case 'kho-tab':closeSheet();S.fromMore=D.m?1:0;S.tab='kho';S.kv=(D.v==='hh'&&!chu())?'ds':D.v;if(D.v==='cay')S.vk='';if(D.v==='kk')S.kdv='';render();window.scrollTo(0,0);break;
     case 'k-scan':scanKho();break;

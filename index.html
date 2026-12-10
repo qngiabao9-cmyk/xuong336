@@ -550,11 +550,12 @@ async function pfSave(){if(!S.pf)return;pfRead();const P=S.pf,h=P.h;if(!P.lines.
   const ctn=grpLines(P.lines).filter(g=>(P.ctl||{})[g.item]>0).map(g=>g.item+' NCC ghi '+P.ctl[g.item]+' nhận '+g.q).join('; '),dd=pfDiff();h.cho=h.cho||dd.thieu;
   const r=await act('pnSave',{pn:{date:h.date,ncc:h.ncc,so:h.so,ctKien:h.ctKien,ctKg:h.ctKg,loc:h.loc,note:[h.note,ctn].filter(String).join(' · ').slice(0,290),cho:h.cho,du:h.du,ref:P.ref,lines:P.lines.map(l=>({id:l.id||'',item:l.item,qty:l.qty}))}});
   if(!r||!r.res)return;const san=P.mode==='san',p=S.pn.find(x=>x.id===r.res.id);S.pf=null;
+  S.pfx={pn:r.res.id,ids:(r.res.ids||[]).slice(),qty:P.lines.map(l=>l.qty)};
   if(P.ac)call('anhXong',{id:P.ac,kq:r.res.id}).then(apply).catch(()=>toast('Đã lưu phiếu, nhưng chưa đánh dấu được chứng từ đã duyệt.'));
   if(!san&&p)qAdd(pnLines(p).map(l=>temK(l[0],l[1],l[2],p.ncc,p.date)));
   sheet(`<h2>✅ Đã lưu ${esc(r.res.id)}</h2><div class="card"><div class="kid">${esc(idRange(r.res.ids))}</div><div class="mut">${r.res.ids.length} kiện · ${esc(vtPath(h.loc))}${r.res.status==='cho'?' · ⏳ chờ NCC giao bù':''}</div></div>
   ${san?'<div class="mut">Kiện có tem sẵn nên không đưa vào hàng chờ in.</div>':`<div class="mut">Đã đưa ${r.res.ids.length} tem vào 🖨 hàng chờ in.</div>`}
-  <div class="btns" style="flex-direction:column">${san?'':'<button class="pri" data-act="pn-pdf" data-id="'+esc(r.res.id)+'">🖨 In PDF '+r.res.ids.length+' tem ngay</button><button data-act="kho-tab" data-v="in">Mở hàng chờ in</button><button data-act="pf-open" data-m="moi" data-ref="'+esc(P.ref||r.res.id)+'">＋ Nhận thêm đợt (xe sau)</button><button data-act="pn-open" data-id="'+esc(r.res.id)+'">📊 Xem tổng các đợt</button>'}<button data-act="pn-copy" data-id="${esc(r.res.id)}">📋 Chép phiếu cho App Tổng</button><button data-act="xh-open">📍 Xếp hàng vào chỗ</button><button data-act="close">Xong</button></div>`)}
+  <div class="btns" style="flex-direction:column">${(r.res.ids||[]).length?'<button data-act="pf-xsx">🏭 Xuất SX luôn '+r.res.ids.length+' kiện này</button>':''}${san?'':'<button class="pri" data-act="pn-pdf" data-id="'+esc(r.res.id)+'">🖨 In PDF '+r.res.ids.length+' tem ngay</button><button data-act="kho-tab" data-v="in">Mở hàng chờ in</button><button data-act="pf-open" data-m="moi" data-ref="'+esc(P.ref||r.res.id)+'">＋ Nhận thêm đợt (xe sau)</button><button data-act="pn-open" data-id="'+esc(r.res.id)+'">📊 Xem tổng các đợt</button>'}<button data-act="pn-copy" data-id="${esc(r.res.id)}">📋 Chép phiếu cho App Tổng</button><button data-act="xh-open">📍 Xếp hàng vào chỗ</button><button data-act="close">Xong</button></div>`)}
 function pnTsv(p){const L=pnLines(p).map(l=>({id:l[0],item:l[1],qty:l[2]})),g=grpLines(L),u=c=>(nvlBy(c)||{}).unit||'';
   const rows=['PHIẾU NHẬP\t'+p.id,'Ngày\t'+dmy(p.date)+'/'+p.date.slice(0,4),'Nhà cung cấp\t'+p.ncc,'Số PO/HĐ\t'+(p.so||''),p.ref?'Giao bù cho\t'+p.ref:'','',
     'Mã kế toán (KTO)\tMã app\tTên NVL\tĐVT\tSố kiện\tSố lượng'].filter((x,i)=>x||i===5);
@@ -927,7 +928,7 @@ function rCd(){const s=S.site;return backBtn+`<div class="card"><h2>📍 Vị tr
   <div class="btns"><button class="pri" data-act="site-set">📍 Lấy vị trí hiện tại</button></div></div>
   <div class="card"><h2>📡 Bộ đếm ESP32</h2><div class="mut">Máy có bộ đếm gửi số thẳng vào app bằng khoá thiết bị. Tạo khoá: trong Apps Script chạy hàm <b>taoKhoaThietBi</b>, chép khoá trong Nhật ký thực thi vào firmware. Không dán khoá vào chat.</div></div>
   <div class="card"><h2>🗂 Danh mục</h2><div class="mut">Mã hàng theo app Tổng (cột code), mã kế toán KTO ở cột mkt, mã cũ ở cột alias. Sửa trực tiếp trong Google Sheet: NVL, SanPham (perCarton = số cái/thùng), MaKiem, DinhMuc, NhanVien, DoiTac, May; sửa xong bấm ↻ trong app. Trang CuaRa là cửa ra cho App Tổng (Claude đọc lúc 17h40), không sửa tay trừ cột trangThai.</div></div>`}
-const APPV='v57c';
+const APPV='v57d';
 let SWV='…';
 function verTxt(){return `index.html ${APPV} · KhoTP.gs ${S.khov?S.khov:'chưa nối (chưa dán KhoTP mới?)'} · sw.js ${SWV}`}
 function verLoad(){try{fetch('sw.js',{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const V = '([^']+)'/);SWV=m?m[1]:'?'}).catch(()=>{})}catch(e){}}
@@ -1687,6 +1688,9 @@ document.addEventListener('click',async e=>{
     case 'pf-ed':{pfRead();const it=D.i,ls=S.pf.lines.filter(l=>(l.item||'')===it);S.pf.lines=S.pf.lines.filter(l=>(l.item||'')!==it);S.pf.h.item=it;pfForm();$('pf-item').value=it;$('pf-txt').value=ls.map(l=>String(l.qty).replace('.',',')).join('\n');toast('Đã đưa '+ls.length+' dòng cân lên ô nhập: sửa số / đổi loại NVL rồi bấm Thêm lại.');break}
     case 'pf-rm':pfRead();S.pf.lines=S.pf.lines.filter(l=>(l.item||'')!==D.i);pfForm();break;
     case 'pf-save':pfSave();break;
+    case 'pf-xsx':{const X=S.pfx;if(!X||!X.ids.length)break;if(!confirm('Xuất '+X.ids.length+' kiện của phiếu '+X.pn+' sang SX (ra xưởng) ngay?'))break;
+      let n=0;for(let i=0;i<X.ids.length;i++){try{await call('khXuat',{id:X.ids[i],qty:X.qty[i],may:''});n++}catch(e){fail(e);break}}
+      if(n===X.ids.length){S.pfx=null;closeSheet()}refreshBg();toast(n===X.ids.length?'✓ Đã xuất '+n+' kiện sang SX.':'Mới xuất được '+n+'/'+X.ids.length+' kiện. Bấm lại để xuất tiếp.');if(n){X.ids=X.ids.slice(n);X.qty=X.qty.slice(n)}break}
     case 'pn-open':pnSheet(D.id);break;
     case 'pn-copy':{const p=S.pn.find(x=>x.id===D.id);if(!p)break;
       if(p.tong&&!confirm('Phiếu này đã có bên App Tổng ('+p.tong+'). Chép lại dễ bị nhập trùng. Vẫn chép?'))break;

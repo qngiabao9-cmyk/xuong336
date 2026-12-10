@@ -473,7 +473,7 @@ function scanKho(){scanOpen('Quét tem kiện / vị trí',c=>{
 
 /* ---- phiếu nhập hàng loạt ---- */
 function pnLines(p){try{return JSON.parse(p.lines||'[]')}catch(e){return[]}}
-function grpLines(L){const g={};L.forEach(l=>{const r=g[l.item]||(g[l.item]={item:l.item,n:0,q:0,ids:[]});r.n++;r.q+=+l.qty||0;r.ids.push(l.id)});return Object.values(g)}
+function grpLines(L){const g={};L.forEach(l=>{l.item=l.item||'';const r=g[l.item]||(g[l.item]={item:l.item,n:0,q:0,ids:[]});r.n++;r.q+=+l.qty||0;r.ids.push(l.id)});return Object.values(g)}
 function idRange(ids){const a=ids.filter(Boolean).slice().sort();return a.length?(a.length>1?a[0]+' → '+a[a.length-1]:a[0]):''}
 function rPn(){
   const a=S.pn.slice().sort((p,q)=>(q.date+q.ts>p.date+p.ts?1:-1));
@@ -505,7 +505,7 @@ function pfForm(){
   ${san?'<textarea id="pf-txt" rows="6" placeholder="Dán nội dung CSV / Excel vào đây"></textarea><div class="btns"><label class="chip" style="display:inline-block;padding:10px 14px;cursor:pointer">📂 Chọn file CSV<input id="pf-file" type="file" accept=".csv,.txt,text/csv,text/plain" style="display:none"></label><button class="pri" data-act="pf-add">Đọc danh sách</button></div>'
    :`<label>Loại NVL</label>${nvlSel('pf-item',h.item,true)}${chu()?'<div style="margin-top:4px"><button type="button" class="chip" data-act="nv-cur" data-src="pf-item">✏️ Sửa tên / mã NVL này</button></div>':''}
    <label>Cột cân – mỗi dòng 1 kiện</label><textarea id="pf-txt" rows="5" placeholder="36.5&#10;37.9&#10;37.2"></textarea><div class="btns"><button class="pri" data-act="pf-add">＋ Thêm vào phiếu</button></div>`}
-  ${g.length?`<table style="margin-top:10px"><tr><th>NVL</th><th>Kiện</th><th>Số lượng</th><th>NCC ghi</th><th></th></tr>${g.map(r=>`<tr><td>${esc(itemName(r.item))}<div class="mut">${esc(r.item)}${mktOf(r.item)?' · KTO '+esc(mktOf(r.item)):''}${r.ids[0]?' · '+esc(idRange(r.ids)):''}</div></td><td>${r.n}</td><td>${fmtQ(r.q)}</td><td><input data-ctl="${esc(r.item)}" inputmode="decimal" style="width:72px" value="${(P.ctl||{})[r.item]||''}" placeholder="số trên phiếu"></td><td style="white-space:nowrap">${san?'':`<button class="chip" data-act="pf-ed" data-i="${esc(r.item)}">✏️ Sửa</button> `}<button class="chip" data-act="pf-rm" data-i="${esc(r.item)}">Xoá</button></td></tr>`).join('')}</table>`:''}
+  ${g.length?`<table style="margin-top:10px"><tr><th>NVL</th><th>Kiện</th><th>Số lượng</th><th>NCC ghi</th><th></th></tr>${g.map(r=>`<tr><td>${!nvlBy(r.item)?'<b class="no">⚠ Chưa có mã NVL</b>':esc(itemName(r.item))}<div class="mut">${esc(r.item)}${mktOf(r.item)?' · KTO '+esc(mktOf(r.item)):''}${r.ids[0]?' · '+esc(idRange(r.ids)):''}</div></td><td>${r.n}</td><td>${fmtQ(r.q)}</td><td><input data-ctl="${esc(r.item)}" inputmode="decimal" style="width:72px" value="${(P.ctl||{})[r.item]||''}" placeholder="số trên phiếu"></td><td style="white-space:nowrap">${san?'':`<button class="chip" data-act="pf-ed" data-i="${esc(r.item)}">✏️ Sửa</button> `}<button class="chip" data-act="pf-rm" data-i="${esc(r.item)}">Xoá</button></td></tr>`).join('')}</table>`:''}
   <div style="margin-top:8px"><b>Nhận: ${D.n} kiện · ${fmtQ(D.kg)}</b>${D.txt?` <span class="no">· so chứng từ: ${esc(D.txt)}</span>`:''}</div></div>
   <label class="ck"><input type="checkbox" id="pf-cho">Thiếu hàng – chờ NCC giao bù${D.thieu?' (app tự ghi vì nhận ít hơn chứng từ)':''}</label>
   ${ref?'<label class="ck"><input type="checkbox" id="pf-du">Lần giao bù này đã đủ (phiếu cũ hết chờ)</label>':''}
@@ -542,6 +542,9 @@ function pfAdd(){pfRead();const P=S.pf,t=$('pf-txt').value;
   P.lines=P.lines.concat(r.out.map(q=>({item:it,qty:q})));S.lastItem=it;pfForm();
   toast('Thêm '+r.out.length+' kiện '+itemName(it)+(r.skip.length?' · bỏ dòng tổng '+r.skip.map(fmtV).join(', '):''))}
 async function pfSave(){if(!S.pf)return;pfRead();const P=S.pf,h=P.h;if(!P.lines.length){toast('Phiếu chưa có dòng kiện.');return}
+  {const bad=P.lines.filter(l=>!nvlBy(l.item));if(bad.length){const it=P.h.item;
+    if(it&&nvlBy(it)&&confirm(bad.length+' kiện chưa có mã NVL. Gán mã '+it+' · '+itemName(it)+' cho các kiện này?')){bad.forEach(l=>{l.item=it});S.lastItem=it;pfForm()}
+    else{toast('Còn '+bad.length+' kiện chưa có mã NVL: chọn Loại NVL ở trên rồi bấm Lưu lại, hoặc bấm ✏️ Sửa ở dòng ⚠.');return}}}
   if(!h.ncc&&!confirm('Chưa ghi nhà cung cấp. Vẫn lưu?'))return;
   S.lastLoc=h.loc;
   const ctn=grpLines(P.lines).filter(g=>(P.ctl||{})[g.item]>0).map(g=>g.item+' NCC ghi '+P.ctl[g.item]+' nhận '+g.q).join('; '),dd=pfDiff();h.cho=h.cho||dd.thieu;
@@ -924,7 +927,7 @@ function rCd(){const s=S.site;return backBtn+`<div class="card"><h2>📍 Vị tr
   <div class="btns"><button class="pri" data-act="site-set">📍 Lấy vị trí hiện tại</button></div></div>
   <div class="card"><h2>📡 Bộ đếm ESP32</h2><div class="mut">Máy có bộ đếm gửi số thẳng vào app bằng khoá thiết bị. Tạo khoá: trong Apps Script chạy hàm <b>taoKhoaThietBi</b>, chép khoá trong Nhật ký thực thi vào firmware. Không dán khoá vào chat.</div></div>
   <div class="card"><h2>🗂 Danh mục</h2><div class="mut">Mã hàng theo app Tổng (cột code), mã kế toán KTO ở cột mkt, mã cũ ở cột alias. Sửa trực tiếp trong Google Sheet: NVL, SanPham (perCarton = số cái/thùng), MaKiem, DinhMuc, NhanVien, DoiTac, May; sửa xong bấm ↻ trong app. Trang CuaRa là cửa ra cho App Tổng (Claude đọc lúc 17h40), không sửa tay trừ cột trangThai.</div></div>`}
-const APPV='v57b';
+const APPV='v57c';
 let SWV='…';
 function verTxt(){return `index.html ${APPV} · KhoTP.gs ${S.khov?S.khov:'chưa nối (chưa dán KhoTP mới?)'} · sw.js ${SWV}`}
 function verLoad(){try{fetch('sw.js',{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const V = '([^']+)'/);SWV=m?m[1]:'?'}).catch(()=>{})}catch(e){}}
@@ -1478,10 +1481,10 @@ function rNh(){
   acBanner('nhap')+(canKho()?'<button class="big" data-act="rx-pl-new">📂 Nhập từ packing list (Excel / CSV)</button><button class="big ghost" data-act="rx-an-new" data-l="nhap">📷 Chỉ có ảnh / PDF: gửi để đọc</button><button class="big ghost" data-act="pf-open" data-m="moi">🧾 Nhập tay (dán cột cân)</button>'+(chu()?'<button class="big ghost" data-act="nv-list">🗂 Sửa / thêm / ẩn mã NVL</button>':'')+(chu()?'<button class="big ghost" data-act="pf-open" data-m="san">📥 NCC đã dán tem sẵn (CSV)</button>':''):'')+
   (Q.length?`<button class="alert warn" data-act="kho-tab" data-v="in">🖨 Còn ${Q.length} tem chờ in – bấm để in</button>`:'')+acList('nhap',()=>(a.length?`<div class="card"><h2>Phiếu nhập gần đây</h2>${a.map(p=>`<div class="row" data-act="pn-open" data-id="${esc(p.id)}"><div class="t"><div class="n">${esc(p.id)} · ${esc(p.ncc||'')}</div><div class="s">${dmy(p.date)} · ${esc(p.nhanKien)} kiện · ${fmtQ(p.nhanKg)}${p.so?' · '+esc(p.so):''}</div></div><span class="st ${p.status==='cho'?'cho':p.status==='huy'?'tra':'duyet'}">${PNST[p.status]||esc(p.status)}</span></div>`).join('')}</div>`:''))}
 /* mở phiếu nhập từ bản nháp Claude */
-function acNhap(x){const d=acJ(x),L=(d.lines||[]).map(l=>({id:kNorm(l.id||''),item:(nvlFind(l.item||l.ma)||{}).code||l.item||l.ma,qty:+String(l.qty).replace(',','.')||0,note:l.note||''})).filter(l=>l.qty>0);
+function acNhap(x){const d=acJ(x),L=(d.lines||[]).map(l=>({id:kNorm(l.id||''),item:(nvlFind(l.item||l.ma)||{}).code||'',raw:String(l.item||l.ma||''),qty:+String(l.qty).replace(',','.')||0,note:l.note||''})).filter(l=>l.qty>0);
   const san=L.length&&L.every(l=>l.id);if(san&&!chu()){toast('Kiện NCC có mã sẵn: nhờ Giám đốc duyệt.');return}
   const it0=(L[0]||{}).item||'',loc=(nhkInfo(nhkOf(it0))||[])[2]||S.lastLoc||'T';
-  S.pf={mode:san?'san':'moi',ref:'',ac:x.id,lines:L.map(l=>san?l:{item:l.item,qty:l.qty,note:l.note}),h:{date:d.date||x.date,ncc:d.ncc||'',so:d.so||x.so||'',ctKien:d.ctKien||'',ctKg:d.ctKg||'',loc:vtBy(loc)?loc:'T',note:'Đọc chứng từ '+x.id,cho:false,du:false,item:it0}};
+  S.pf={mode:san?'san':'moi',ref:'',ac:x.id,lines:L.map(l=>san?l:{item:l.item,qty:l.qty,note:[l.raw&&!l.item?'đọc ảnh: '+l.raw:'',l.note].filter(Boolean).join(' · ')}),h:{date:d.date||x.date,ncc:d.ncc||'',so:d.so||x.so||'',ctKien:d.ctKien||'',ctKg:d.ctKg||'',loc:vtBy(loc)?loc:'T',note:'Đọc chứng từ '+x.id,cho:false,du:false,item:it0}};
   S.tab='kho';S.kv='nh';render();pfForm()}
 /* ---- 📂 v4.9b: nhập từ packing list ngay trên app (không cần Claude) ---- */
 LIB.xlsx=['https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js','https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js','https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js'];
@@ -1681,8 +1684,8 @@ document.addEventListener('click',async e=>{
     case 'scan-man':{const v=$('sc-in').value.trim();if(v){$('sc-in').value='';SC.last='';scanHit(v)}break}
     case 'pf-open':pfOpen(D.m,D.ref);break;
     case 'pf-add':pfAdd();break;
-    case 'pf-ed':{pfRead();const it=D.i,ls=S.pf.lines.filter(l=>l.item===it);S.pf.lines=S.pf.lines.filter(l=>l.item!==it);S.pf.h.item=it;pfForm();$('pf-item').value=it;$('pf-txt').value=ls.map(l=>String(l.qty).replace('.',',')).join('\n');toast('Đã đưa '+ls.length+' dòng cân lên ô nhập: sửa số / đổi loại NVL rồi bấm Thêm lại.');break}
-    case 'pf-rm':pfRead();S.pf.lines=S.pf.lines.filter(l=>l.item!==D.i);pfForm();break;
+    case 'pf-ed':{pfRead();const it=D.i,ls=S.pf.lines.filter(l=>(l.item||'')===it);S.pf.lines=S.pf.lines.filter(l=>(l.item||'')!==it);S.pf.h.item=it;pfForm();$('pf-item').value=it;$('pf-txt').value=ls.map(l=>String(l.qty).replace('.',',')).join('\n');toast('Đã đưa '+ls.length+' dòng cân lên ô nhập: sửa số / đổi loại NVL rồi bấm Thêm lại.');break}
+    case 'pf-rm':pfRead();S.pf.lines=S.pf.lines.filter(l=>(l.item||'')!==D.i);pfForm();break;
     case 'pf-save':pfSave();break;
     case 'pn-open':pnSheet(D.id);break;
     case 'pn-copy':{const p=S.pn.find(x=>x.id===D.id);if(!p)break;

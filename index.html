@@ -484,7 +484,7 @@ function pfForm(){
   ${san?'<textarea id="pf-txt" rows="6" placeholder="Dán nội dung CSV / Excel vào đây"></textarea><div class="btns"><label class="chip" style="display:inline-block;padding:10px 14px;cursor:pointer">📂 Chọn file CSV<input id="pf-file" type="file" accept=".csv,.txt,text/csv,text/plain" style="display:none"></label><button class="pri" data-act="pf-add">Đọc danh sách</button></div>'
    :`<label>Loại NVL</label>${nvlSel('pf-item',h.item,true)}
    <label>Cột cân – mỗi dòng 1 kiện</label><textarea id="pf-txt" rows="5" placeholder="36.5&#10;37.9&#10;37.2"></textarea><div class="btns"><button class="pri" data-act="pf-add">＋ Thêm vào phiếu</button></div>`}
-  ${g.length?`<table style="margin-top:10px"><tr><th>NVL</th><th>Kiện</th><th>Số lượng</th><th></th></tr>${g.map(r=>`<tr><td>${esc(itemName(r.item))}<div class="mut">${esc(r.item)}${mktOf(r.item)?' · KTO '+esc(mktOf(r.item)):''}${r.ids[0]?' · '+esc(idRange(r.ids)):''}</div></td><td>${r.n}</td><td>${fmtQ(r.q)}</td><td><button class="chip" data-act="pf-rm" data-i="${esc(r.item)}">Xoá</button></td></tr>`).join('')}</table>`:''}
+  ${g.length?`<table style="margin-top:10px"><tr><th>NVL</th><th>Kiện</th><th>Số lượng</th><th></th></tr>${g.map(r=>`<tr><td>${esc(itemName(r.item))}<div class="mut">${esc(r.item)}${mktOf(r.item)?' · KTO '+esc(mktOf(r.item)):''}${r.ids[0]?' · '+esc(idRange(r.ids)):''}</div></td><td>${r.n}</td><td>${fmtQ(r.q)}</td><td style="white-space:nowrap">${san?'':`<button class="chip" data-act="pf-ed" data-i="${esc(r.item)}">✏️ Sửa</button> `}<button class="chip" data-act="pf-rm" data-i="${esc(r.item)}">Xoá</button></td></tr>`).join('')}</table>`:''}
   <div style="margin-top:8px"><b>Nhận: ${D.n} kiện · ${fmtQ(D.kg)}</b>${D.txt?` <span class="no">· so chứng từ: ${esc(D.txt)}</span>`:''}</div></div>
   <label class="ck"><input type="checkbox" id="pf-cho">Thiếu hàng – chờ NCC giao bù${D.thieu?' (app tự ghi vì nhận ít hơn chứng từ)':''}</label>
   ${ref?'<label class="ck"><input type="checkbox" id="pf-du">Lần giao bù này đã đủ (phiếu cũ hết chờ)</label>':''}
@@ -1349,6 +1349,17 @@ function xsSheet(id){const p=((S.roi&&S.roi.px)||[]).find(x=>x.id===id);if(!p){c
   <div class="btns" style="flex-direction:column">${chu()&&p.status!=='huy'?`<button class="del" data-act="rx-xs-huy" data-id="${esc(p.id)}">Huỷ phiếu (trả kiện về kho)</button>`:''}<button data-act="close">Đóng</button></div>`)}
 function xsNew(){S.xf={date:S.today,so:'',may:'',note:'',lines:[],bad:[]};xsForm()}
 function xsRead(){const F=S.xf;if(!F||!$('xf-d'))return;F.date=$('xf-d').value;F.so=$('xf-so').value;F.may='';F.note=$('xf-n').value}
+function xsEd(i,l){const F=S.xf,used={};F.lines.forEach((x,j)=>{if(j!==i)String(x.kien||'').split(/\s+/).filter(Boolean).forEach(k=>used[k]=1)});
+  const cur=String(l.kien||'').split(/\s+/).filter(Boolean),ks=S.dc.filter(d=>d.status==='kho'&&d.item===l.ma).sort((a,b)=>(a.id<b.id?-1:1));
+  const mayO=`<option value="">— Theo phiếu —</option>${lines().map(x=>`<option value="${esc(x)}" ${x===l.may?'selected':''}>Chuyền ${esc(lnm(x))}</option>`).join('')}${S.may.map(m=>`<option value="${esc(m.code)}" ${m.code===l.may?'selected':''}>${esc(m.code)} · ${esc(m.name)}</option>`).join('')}`;
+  return `<tr><td colspan="3" style="background:#f6f9ff"><label>Mã NVL đúng</label>${nvlSel('xe-ma',l.ma,false)}
+  <div style="display:flex;gap:8px"><div style="flex:1"><label>Số lượng</label><input id="xe-sl" inputmode="decimal" value="${l.sl>0?esc(String(l.sl).replace('.',',')):''}"></div><div style="flex:1"><label>Tính theo</label><select id="xe-dv"><option value="" ${!l.dvt?'selected':''}>đơn vị của mã</option><option value="cuộn" ${isCnt(l.dvt)?'selected':''}>số cuộn / kiện</option></select></div></div>
+  <label>Kiện cụ thể (bấm để chọn / bỏ chọn)</label><input id="xe-k" value="${esc(cur.join(' '))}" placeholder="để trống = app tự lấy theo FIFO">
+  <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px">${ks.length?ks.map(d=>`<button type="button" class="chip" data-act="rx-xs-pick" data-k="${esc(d.id)}" style="${cur.includes(d.id)?'background:#d7f0dd;border-color:#2a8a4a':''}${used[d.id]?';opacity:.45':''}">${esc(d.id)} · ${fmtQ(d.qty)}${esc(d.unit||'')}${used[d.id]?' (đã dùng dòng khác)':''}</button>`).join(''):'<span class="mut">Kho không còn kiện nào của mã này.</span>'}</div>
+  <label>Chuyền / máy</label><select id="xe-may">${mayO}</select><label>Ghi chú</label><input id="xe-n" value="${esc(l.note||'')}">
+  <div class="btns"><button class="pri" data-act="rx-xs-edok" data-i="${i}">✔ Lưu dòng này</button><button data-act="rx-xs-edx">Huỷ sửa</button></div></td></tr>`}
+function xsEdRead(){const F=S.xf;if(F.ed==null||!$('xe-ma'))return;const l=F.lines[F.ed];if(!l)return;l.ma=$('xe-ma').value||l.ma;const sl=numVN($('xe-sl').value);l.sl=sl>0?sl:0;l.dvt=$('xe-dv').value;l.kien=$('xe-k').value.split(/[\s,;]+/).map(kNorm).filter(Boolean).join(' ');l.may=$('xe-may').value;l.note=$('xe-n').value}
+document.addEventListener('change',e=>{if(e.target.id==='xe-ma'&&S.xf){xsRead();const l=S.xf.lines[S.xf.ed];if(l){const o=l.ma;xsEdRead();if(l.ma!==o)l.kien='';xsForm()}}});
 function xsForm(){const F=S.xf,P=xsPlan(F.lines.map(l=>Object.assign({},l,{may:l.may||F.may}))),err=P.filter(x=>x.err).length,warn=P.filter(x=>x.warn).length;
   const mayOpt=v=>`<option value="">— Không ghi —</option>${lines().map(l=>`<option value="${esc(l)}" ${l===v?'selected':''}>Chuyền ${esc(lnm(l))}</option>`).join('')}${S.may.map(m=>`<option value="${esc(m.code)}" ${m.code===v?'selected':''}>${esc(m.code)} · ${esc(m.name)}</option>`).join('')}`;
   sheet(`<h2>🏭 Phiếu xuất NVL cho SX</h2>
@@ -1359,7 +1370,7 @@ function xsForm(){const F=S.xf,P=xsPlan(F.lines.map(l=>Object.assign({},l,{may:l
   <div class="btns"><label class="chip" style="display:inline-block;padding:10px 14px;cursor:pointer">📂 Chọn file CSV<input id="xf-file" type="file" accept=".csv,.txt,text/csv,text/plain" style="display:none"></label><button class="pri" data-act="rx-xs-read">Đọc danh sách</button></div>
   <details><summary>＋ Thêm tay 1 dòng</summary><label>NVL</label>${nvlSel('xf-it','',false)}<div style="display:flex;gap:8px"><div style="flex:1"><label>Số lượng</label><input id="xf-sl" inputmode="decimal"></div><div style="flex:1"><label>Tính theo</label><select id="xf-dv"><option value="">đơn vị của mã (kg / cái)</option><option value="cuộn">số cuộn / kiện (FIFO)</option></select></div></div><label>Mã kiện (nếu biết, cách nhau dấu cách)</label><input id="xf-k" placeholder="301126-005 301126-006"><div class="btns"><button data-act="rx-xs-add">＋ Thêm dòng</button></div></details>
   ${F.bad.length?`<div class="alert bad">Không đọc được: ${F.bad.map(esc).join('; ')}</div>`:''}
-  ${F.lines.length?`<table style="margin-top:8px"><tr><th>NVL</th><th>Xuất → trừ kho</th><th></th></tr>${F.lines.map((l,i)=>{const p=P[i];return `<tr><td>${esc(itemName(l.ma))}<div class="mut">${esc(l.ma)}${l.ngay&&l.ngay!==F.date?' · ngày '+esc(dmy(l.ngay)):''}${l.may?' · '+esc(l.may):''}</div></td><td>${l.sl>0?fmtQ(l.sl)+' '+esc(l.dvt||(nvlBy(l.ma)||{}).unit||''):''}<div class="${p.err?'no':p.warn?'no':'mut'}">${esc(p.err||p.txt)}${p.warn?' ⚠ '+esc(p.warn):''}</div></td><td><button class="chip" data-act="rx-xs-rm" data-i="${i}">Bỏ</button></td></tr>`}).join('')}</table>`:''}</div>
+  ${F.lines.length?`<table style="margin-top:8px"><tr><th>NVL</th><th>Xuất → trừ kho</th><th></th></tr>${F.lines.map((l,i)=>{const p=P[i];return `<tr><td>${esc(itemName(l.ma))}<div class="mut">${esc(l.ma)}${l.ngay&&l.ngay!==F.date?' · ngày '+esc(dmy(l.ngay)):''}${l.may?' · '+esc(l.may):''}</div></td><td>${l.sl>0?fmtQ(l.sl)+' '+esc(l.dvt||(nvlBy(l.ma)||{}).unit||''):''}<div class="${p.err?'no':p.warn?'no':'mut'}">${esc(p.err||p.txt)}${p.warn?' ⚠ '+esc(p.warn):''}</div></td><td style="white-space:nowrap"><button class="chip" data-act="rx-xs-ed" data-i="${i}">✏️ Sửa</button> <button class="chip" data-act="rx-xs-rm" data-i="${i}">Bỏ</button></td></tr>${F.ed===i?xsEd(i,l):''}`}).join('')}</table>`:''}</div>
   <label>Ghi chú</label><input id="xf-n" value="${esc(F.note)}">
   ${err?`<div class="alert bad">${err} dòng lỗi: sửa hoặc bỏ dòng đó rồi mới lưu được.</div>`:''}${warn?`<div class="alert warn">${warn} dòng trừ quá tồn trong app (tồn chưa cập nhật?). Lưu vẫn được, app sẽ hỏi lại.</div>`:''}
   <div class="btns"><button class="pri" data-act="rx-xs-save" ${!F.lines.length||err?'disabled':''}>Lưu và trừ kho (${F.lines.length} dòng)</button><button data-act="close">Đóng</button></div>`)}
@@ -1389,7 +1400,7 @@ async function anSend(){const A=S.an;A.date=$('an-d').value;A.so=$('an-so').valu
 async function acImgs(x){const box=$('ac-img');if(!box)return;box.innerHTML='<div class="mut">Đang tải ảnh…</div>';const fs=String(x.files).split(',').filter(Boolean);let h='';
   for(const f of fs){try{const r=await call('anhGet',{f});h+=r.img?`<img src="${r.img}" style="width:100%;border-radius:10px;margin:4px 0">`:`<div class="card">📄 <a href="${esc(r.url)}" target="_blank" rel="noopener">${esc(r.name)}</a></div>`}catch(e){h+='<div class="no">Không tải được 1 ảnh.</div>'}}box.innerHTML=h}
 function acOpen(id){const x=AC().find(y=>y.id===id);if(!x){closeSheet();return}const d=acJ(x),L=d.lines||[];S.acv=id;
-  const rows=x.loai==='kiem'?L.map((l,i)=>{const k=kmBy(l.ma),c=roiTon(l.ma);return `<tr><td>${esc(l.ma)}<div class="mut">${esc(l.raw||'')}</div></td><td>${k?esc(qBreak(k,+l.qty)):'<span class="no">mã lạ</span>'}<div class="mut">sổ: ${c===null?'?':esc(qBreak(k||{dvc:''},c))}</div></td><td>${x.status==='doc'&&chu()?`<button class="chip" data-act="rx-ac-rm" data-i="${i}">Bỏ</button>`:''}</td></tr>`}).join('')
+  const rows=x.loai==='kiem'?L.map((l,i)=>{const k=kmBy(l.ma),c=roiTon(l.ma);return `<tr><td>${esc(l.ma)}<div class="mut">${esc(l.raw||'')}</div></td><td>${k?esc(qBreak(k,+l.qty)):'<span class="no">mã lạ</span>'}<div class="mut">sổ: ${c===null?'?':esc(qBreak(k||{dvc:''},c))}</div></td><td>${x.status==='doc'&&chu()?`<button class="chip" data-act="rx-ac-ed" data-i="${i}">✏️ Sửa</button> <button class="chip" data-act="rx-ac-rm" data-i="${i}">Bỏ</button>`:''}</td></tr>`}).join('')
     :x.loai==='nhap'?grpLines(L.map(l=>({id:l.id||'',item:(nvlFind(l.item||l.ma)||{}).code||l.item||l.ma,qty:+l.qty||0}))).map(r=>`<tr><td>${esc(itemName(r.item))}<div class="mut">${esc(r.item)}</div></td><td>${r.n} kiện · ${fmtQ(r.q)} kg</td></tr>`).join('')+(d.ncc||d.so?`<tr><td colspan="2" class="mut">${esc(d.ncc||'')} ${esc(d.so||'')}${d.ctKien?' · chứng từ '+esc(d.ctKien)+' kiện':''}${d.ctKg?' / '+esc(d.ctKg)+' kg':''}</td></tr>`:'')
     :L.map(l=>`<tr><td>${esc(itemName(l.ma))}<div class="mut">${esc(l.ma)}${l.may?' · '+esc(l.may):''}${l.note?' · '+esc(l.note):''}</div></td><td>${l.sl?fmtQ(l.sl)+' '+esc(l.dvt||''):''}${l.kien?'<div class="mut">'+esc(l.kien)+'</div>':''}</td></tr>`).join('');
   sheet(`<h2>📷 ${x.loai==='kiem'?'Phiếu kiểm kê':x.loai==='nhap'?'Chứng từ nhập NVL':'Phiếu xuất NVL'} · ${esc(dmy(x.date))}</h2><div class="mut">${esc(x.by)} gửi ${esc(when(x.ts))}${x.so?' · '+esc(x.so):''} · ${ACST[x.status]||esc(x.status)}${x.ketqua?' · '+esc(x.ketqua):''}</div>
@@ -1407,6 +1418,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-act^
     case 'rx-an-send':anSend();break;
     case 'rx-ac-open':acOpen(D.id);break;
     case 'rx-ac-img':{const x=AC().find(y=>y.id===S.acv);if(x)acImgs(x);break}
+    case 'rx-ac-ed':{const x=AC().find(y=>y.id===S.acv);const d=acJ(x),l=d.lines[+D.i];if(!l)break;const m=prompt('Mã đúng:',l.ma);if(m===null)break;const q=prompt('Số lượng đúng:',String(l.qty).replace('.',','));if(q===null)break;const n=numVN(q);if(!(n>=0)){toast('Số lượng không hợp lệ.');break}l.ma=m.trim()||l.ma;l.qty=n;x.draft=JSON.stringify(d);acOpen(x.id);toast('Đã sửa dòng (chưa ghi kho, bấm Duyệt để ghi).');break}
     case 'rx-ac-rm':{const x=AC().find(y=>y.id===S.acv);const d=acJ(x);d.lines.splice(+D.i,1);x.draft=JSON.stringify(d);acOpen(x.id);break}
     case 'rx-ac-bo':{const n=prompt('Lý do bỏ (vd ảnh trùng, chụp nhầm):','');if(n===null)break;const r=await actF('anhBo',{id:S.acv,note:n});if(r){closeSheet();toast('Đã bỏ phiếu ảnh.')}break}
     case 'rx-ac-ok':{const x=AC().find(y=>y.id===S.acv);if(!x)break;const d=acJ(x),L=d.lines||[];
@@ -1539,7 +1551,11 @@ document.addEventListener('click',async e=>{
     case 'rx-xs-read':xsAdd();break;
     case 'rx-xs-add':{xsRead();const it=$('xf-it').value,sl=numVN($('xf-sl').value),k=$('xf-k').value.split(/[\s,;]+/).map(kNorm).filter(Boolean).join(' ');if(!it){toast('Chọn NVL.');break}if(!(sl>0)&&!k){toast('Nhập số lượng hoặc mã kiện.');break}
       S.xf.lines.push({ngay:'',ma:it,sl:sl>0?sl:0,dvt:$('xf-dv').value,kien:k,may:'',note:''});xsForm();break}
-    case 'rx-xs-rm':xsRead();S.xf.lines.splice(+D.i,1);xsForm();break;
+    case 'rx-xs-rm':xsRead();S.xf.ed=null;S.xf.lines.splice(+D.i,1);xsForm();break;
+    case 'rx-xs-ed':xsRead();xsEdRead();S.xf.ed=S.xf.ed===+D.i?null:+D.i;xsForm();break;
+    case 'rx-xs-edx':xsRead();S.xf.ed=null;xsForm();break;
+    case 'rx-xs-edok':xsRead();xsEdRead();S.xf.ed=null;xsForm();toast('Đã sửa dòng.');break;
+    case 'rx-xs-pick':{xsRead();const k=D.k,a=$('xe-k').value.split(/[\s,;]+/).map(kNorm).filter(Boolean),j=a.indexOf(k);if(j>=0)a.splice(j,1);else a.push(k);$('xe-k').value=a.join(' ');xsEdRead();xsForm();break}
     case 'rx-xs-save':xsSave();break;
     case 'rx-xs-open':xsSheet(D.id);break;
     case 'rx-xs-huy':{if(!confirm('Huỷ phiếu '+D.id+'? Các kiện trả về đúng chỗ cũ (chỉ được khi chưa ai đụng tới các kiện đó).'))break;const n=prompt('Lý do huỷ:','');if(n===null)break;const r=await actF('pxHuy',{id:D.id,note:n});if(r){closeSheet();toast('Đã huỷ phiếu '+D.id+'.')}break}
@@ -1601,6 +1617,7 @@ document.addEventListener('click',async e=>{
     case 'scan-man':{const v=$('sc-in').value.trim();if(v){$('sc-in').value='';SC.last='';scanHit(v)}break}
     case 'pf-open':pfOpen(D.m,D.ref);break;
     case 'pf-add':pfAdd();break;
+    case 'pf-ed':{pfRead();const it=D.i,ls=S.pf.lines.filter(l=>l.item===it);S.pf.lines=S.pf.lines.filter(l=>l.item!==it);S.pf.h.item=it;pfForm();$('pf-item').value=it;$('pf-txt').value=ls.map(l=>String(l.qty).replace('.',',')).join('\n');toast('Đã đưa '+ls.length+' dòng cân lên ô nhập: sửa số / đổi loại NVL rồi bấm Thêm lại.');break}
     case 'pf-rm':pfRead();S.pf.lines=S.pf.lines.filter(l=>l.item!==D.i);pfForm();break;
     case 'pf-save':pfSave();break;
     case 'pn-open':pnSheet(D.id);break;

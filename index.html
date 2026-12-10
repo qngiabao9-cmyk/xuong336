@@ -148,7 +148,7 @@ function hideSplash(){const s=$('splash');if(s)s.remove()}
 /* ---------- gọi máy chủ ---------- */
 let busyN=0;function busy(d){busyN=Math.max(0,busyN+d);$('reload').textContent=busyN?'⏳':'↻'}
 const READ_A={ver:1,who:1,load:1,ping:1,hh:1,lgLoad:1,akLoad:1,anhGet:1};
-function callOnce(action,p){if(!READ_A[action])p=Object.assign({_lite:1},p||{});return new Promise((ok,no)=>{
+function callOnce(action,p){if(!READ_A[action])p=Object.assign({_lite:1,_part:1},p||{});return new Promise((ok,no)=>{
   if(!GAS){
     if(!/^https:\/\/script\.google\.com\/.+\/exec$/.test(API)){no(new Error('Chưa khai báo địa chỉ máy chủ trong tệp config.js.'));return}
     const ac=window.AbortController?new AbortController():null,tm=ac?setTimeout(()=>ac.abort(),35000):0;
@@ -181,10 +181,21 @@ async function call(action,p){busy(1);const t0=performance.now();try{
 function fail(e){const m=String((e&&e.message)||e);console.error(e);if(m==='AUTH')logout();if(m==='GONE')act('load');toast(ERR[m]||('Không thực hiện được: '+m))}
 let LITE_P=null;
 function refreshBg(){LITE_P=(async()=>{try{const r=await call('load');apply(r);if(PF_T){PF.add('save_show',performance.now()-PF_T,'');PF_T=0}}catch(e){}})();return LITE_P}
+const AK=['me','users','may','sp','kh','sl','dm','cc','vt','nvl','nvlx','dc','kls','pn','kd','kk','dg','kmh','dmuc','nhom','nv','dt','logs','lydo','site','allUsers','roi','ac','khov'];
+/* v59: lưu xong máy chủ gửi kèm đúng phần vừa đổi → ghép vào, vẽ lại ngay, khỏi đợi tải lại toàn bộ */
+function applyPart(d){
+  const same=!!S.ver&&d.vPrev===S.ver;
+  AK.forEach(k=>{if(k!=='kk'&&d[k]!==undefined)S[k]=d[k]});
+  if(same&&d.ver)S.ver=d.ver;
+  try{const c=JSON.parse(localStorage.getItem('x336snap')||'null');if(c&&c.me){AK.forEach(k=>{if(k!=='kk'&&d[k]!==undefined)c[k]=d[k]});if(same&&d.ver)c.ver=d.ver;localStorage.setItem('x336snap',JSON.stringify(c))}}catch(e){}
+  render();if(PF_T){PF.add('save_show',performance.now()-PF_T,'');PF_T=0}
+  toast('✓ Đã lưu');
+  if(!same)refreshBg(); /* có người khác vừa lưu xen giữa → tải nền phần còn lại, màn hình đã có số mới rồi */
+}
 function apply(d){
-  if(d&&d.lite){if(d.token){token=d.token}if(d.ver)S.ver=d.ver;if(d.kk!==undefined){S.kk=d.kk;S.kkAt=Date.now()}toast('✓ Đã lưu · đang cập nhật số liệu…');refreshBg();return}
+  if(d&&d.lite){if(d.token){token=d.token}if(d.kk!==undefined){S.kk=d.kk;S.kkAt=Date.now()}if(d.part){applyPart(d);return}if(d.ver)S.ver=d.ver;toast('✓ Đã lưu · đang cập nhật số liệu…');refreshBg();return}
   if(d.token){token=d.token;try{localStorage.setItem('x336tok',token)}catch(e){}}
-  ['me','users','may','sp','kh','sl','dm','cc','vt','nvl','nvlx','dc','kls','pn','kd','kk','dg','kmh','dmuc','nhom','nv','dt','logs','lydo','site','allUsers','roi','ac','khov'].forEach(k=>{if(d[k]!==undefined)S[k]=d[k]});
+  AK.forEach(k=>{if(d[k]!==undefined)S[k]=d[k]});
   if(d.kk!==undefined)S.kkAt=Date.now();
   if(d.on)S.on=d.on;if(d.ver)S.ver=d.ver;
   if(d.today){if(!S.d||S.d===S.today)S.d=d.today;S.today=d.today}
@@ -200,7 +211,7 @@ async function act(action,p){
 }
 let undoT;
 function undoBar(text){const g=S.logs.find(x=>x.uid===S.me.id&&x.canUndo);if(!g)return;S.undoG=g;$('undo-t').textContent=text;$('undo').classList.add('on');clearTimeout(undoT);undoT=setTimeout(()=>$('undo').classList.remove('on'),10000)}
-async function actU(action,p,text){const r=await act(action,p);if(r){closeSheet();if(r.lite&&LITE_P)LITE_P.then(()=>undoBar(text));else undoBar(text);return true}return false}
+async function actU(action,p,text){const r=await act(action,p);if(r){closeSheet();if(r.lite&&!r.part&&LITE_P)LITE_P.then(()=>undoBar(text));else undoBar(text);return true}return false}
 
 /* ---------- đăng nhập ---------- */
 function logout(){token='';$('undo').classList.remove('on');S.undoG=null;S.tab='home';S.pick='';try{localStorage.removeItem('x336tok');localStorage.removeItem('x336snap')}catch(e){}S.me=null;closeSheet();$('acc').hidden=true;loadWho()}
@@ -928,7 +939,7 @@ function rCd(){const s=S.site;return backBtn+`<div class="card"><h2>📍 Vị tr
   <div class="btns"><button class="pri" data-act="site-set">📍 Lấy vị trí hiện tại</button></div></div>
   <div class="card"><h2>📡 Bộ đếm ESP32</h2><div class="mut">Máy có bộ đếm gửi số thẳng vào app bằng khoá thiết bị. Tạo khoá: trong Apps Script chạy hàm <b>taoKhoaThietBi</b>, chép khoá trong Nhật ký thực thi vào firmware. Không dán khoá vào chat.</div></div>
   <div class="card"><h2>🗂 Danh mục</h2><div class="mut">Mã hàng theo app Tổng (cột code), mã kế toán KTO ở cột mkt, mã cũ ở cột alias. Sửa trực tiếp trong Google Sheet: NVL, SanPham (perCarton = số cái/thùng), MaKiem, DinhMuc, NhanVien, DoiTac, May; sửa xong bấm ↻ trong app. Trang CuaRa là cửa ra cho App Tổng (Claude đọc lúc 17h40), không sửa tay trừ cột trangThai.</div></div>`}
-const APPV='v57g';
+const APPV='v59';
 let SWV='…';
 function verTxt(){return `index.html ${APPV} · KhoTP.gs ${S.khov?S.khov:'chưa nối (chưa dán KhoTP mới?)'} · sw.js ${SWV}`}
 function verLoad(){try{fetch('sw.js',{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const V = '([^']+)'/);SWV=m?m[1]:'?'}).catch(()=>{})}catch(e){}}
@@ -1801,7 +1812,7 @@ async function init(){
 setInterval(async()=>{if(document.hidden||!S.me||busyN>0)return;
   try{const r=await callOnce('ver',{});if(r.on){S.on=r.on;renderOn()}if(r.ver&&S.ver&&r.ver!==S.ver&&!sheetOpen()&&!SC.on)act('load')}catch(e){}
   if(S.today&&localToday()!==S.today&&!sheetOpen())act('load');
-},20000);
+},45000); /* v59: hỏi "có gì mới" mỗi 45 giây (trước 20 giây) cho đỡ gọi máy chủ */
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&S.me&&Date.now()-(S.at||0)>60000&&!sheetOpen())act('load')});
 if(!GAS&&'serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 init();

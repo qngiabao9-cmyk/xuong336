@@ -1504,7 +1504,9 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act="rx-pl
 /* ---- 🛒 kiểm đơn An Khang (đọc app donAK, chỉ đọc) ---- */
 async function akGet(force){S.akBusy=1;render();try{const r=await call('akLoad',{force:force?1:0});S.ak=r.ak;S.akErr=''}catch(e){S.akErr=String((e&&e.message)||e)}S.akBusy=0;render()}
 function akQuiet(){if(S.akTried||S.ak||!canKho()||!roiOk())return;S.akTried=1;call('akLoad',{}).then(r=>{S.ak=r.ak;if(S.tab==='kho')render()}).catch(()=>{})}
-const akDone=()=>S.ak?(S.ak.orders||[]).filter(o=>o.giao&&!akLogged(o)):[];
+const akSkG=()=>{try{return JSON.parse(localStorage.getItem('x336akskip')||'[]')}catch(e){return[]}};
+const akKey=o=>o.kho+'|'+o.po;
+const akDone=()=>S.ak?(S.ak.orders||[]).filter(o=>o.giao&&!akLogged(o)&&akSkG().indexOf(akKey(o))<0):[];
 function akBan(){akQuiet();const a=akDone();return a.length&&canKho()?`<button class="alert warn" data-act="kho-tab" data-v="ak">🚚 donAK ghi đã giao ${a.length} đơn (${a.map(o=>esc(o.kho+' '+o.po)).join(', ')}) nhưng chưa trừ kho TP. Bấm để xem và xác nhận</button>`:''}
 function akPlan(){const A=S.ak,av={},bv={},per={},bper={},out=[],sum={};
   const kq=m=>kmBy(m)||{};
@@ -1525,7 +1527,7 @@ function rAk(){
   if(S.akErr)return head+`<div class="alert bad">${esc(S.akErr==='DENY'?'Máy chủ chưa có phần Kiểm đơn AK: dán KhoTP.gs bản 4.7b vào Apps Script (qngiabao9) rồi tạo Phiên bản mới.':S.akErr)}</div>`;
   if(!S.ak)return head;
   const P=akPlan(),neg=P.sum.some(s=>roiTon(s.tp)===null);
-  const gd=akDone().map(o=>`<div class="card"><div style="display:flex;justify-content:space-between;gap:8px"><b>${esc(o.kho)}</b><span class="st tra">⚠ Đã giao, chưa trừ kho</span></div><div class="mut">PO ${esc(o.po)} · donAK ghi "Đã giao"</div><table style="margin-top:6px">${o.lines.map(l=>`<tr><td>${esc(l.ma)}<div class="mut">${esc(l.tp)}</div></td><td>${fmtN(l.thung)} thùng</td></tr>`).join('')||'<tr><td class="mut">Không đọc được dòng hàng, dùng "Giao khách khác" để nhập tay.</td></tr>'}</table>${canKho()?`<div class="btns"><button class="pri" data-act="gh-ak" data-po="${esc(o.po)}">🚚 Xác nhận trừ kho TP (số liệu điền sẵn, sửa được)</button></div>`:''}</div>`).join('');
+  const gd=akDone().map(o=>`<div class="card"><div style="display:flex;justify-content:space-between;gap:8px"><b>${esc(o.kho)}</b><span class="st tra">⚠ Đã giao, chưa trừ kho</span></div><div class="mut">PO ${esc(o.po)} · donAK ghi "Đã giao"</div><table style="margin-top:6px">${o.lines.map(l=>`<tr><td>${esc(l.ma)}<div class="mut">${esc(l.tp)}</div></td><td>${fmtN(l.thung)} thùng</td></tr>`).join('')||'<tr><td class="mut">Không đọc được dòng hàng, dùng "Giao khách khác" để nhập tay.</td></tr>'}</table>${canKho()?`<div class="btns"><button class="pri" data-act="gh-ak" data-po="${esc(o.po)}">🚚 Xác nhận trừ kho TP (số liệu điền sẵn, sửa được)</button><button data-act="rx-ak-skip" data-k="${esc(akKey(o))}">Đã trừ rồi / không cần trừ: ẩn đơn này</button></div>`:''}</div>`).join('');
   return head+gd+(S.ak.loi.length?`<div class="alert warn">${S.ak.loi.map(esc).join('<br>')}</div>`:'')+
   (!P.orders.length?'<div class="card mut">Không có đơn An Khang nào đang chờ giao.</div>':
   `<div class="card"><h2>Tổng cần giao (${P.orders.length} đơn)</h2><table><tr><th>Mã</th><th>Cần</th><th>Tồn TP</th><th>Kết luận</th></tr>${P.sum.map(s=>{const t=roiTon(s.tp);
@@ -1555,6 +1557,7 @@ document.addEventListener('click',async e=>{
       const r=await actF('roiMove',{act:F.a,date:F.date,so:F.so,note:F.note,lines:L});if(r){closeSheet();S.rf=null;toast(F.a==='dem'?'Đã ghi kiểm lại '+L.length+' mã.':'Đã ghi '+L.length+' mã.')}break}
     case 'rx-huy':if(twice(b,'rh'+D.id)){const r=await actF('roiHuy',{id:D.id,ym:D.ym});if(r){closeSheet();toast('Đã huỷ dòng (ghi dòng ngược lại).')}}break;
     case 'rx-ak-load':akGet(true);break;
+    case 'rx-ak-skip':{const a=akSkG();a.push(D.k);try{localStorage.setItem('x336akskip',JSON.stringify(a.slice(-200)))}catch(e){}render();toast('Đã ẩn đơn này.');break}
     case 'rx-xs-new':xsNew();break;
     case 'rx-xs-read':xsAdd();break;
     case 'rx-xs-add':{xsRead();const it=$('xf-it').value,sl=numVN($('xf-sl').value),k=$('xf-k').value.split(/[\s,;]+/).map(kNorm).filter(Boolean).join(' ');if(!it){toast('Chọn NVL.');break}if(!(sl>0)&&!k){toast('Nhập số lượng hoặc mã kiện.');break}

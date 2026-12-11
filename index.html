@@ -939,7 +939,7 @@ function rCd(){const s=S.site;return backBtn+`<div class="card"><h2>📍 Vị tr
   <div class="btns"><button class="pri" data-act="site-set">📍 Lấy vị trí hiện tại</button></div></div>
   <div class="card"><h2>📡 Bộ đếm ESP32</h2><div class="mut">Máy có bộ đếm gửi số thẳng vào app bằng khoá thiết bị. Tạo khoá: trong Apps Script chạy hàm <b>taoKhoaThietBi</b>, chép khoá trong Nhật ký thực thi vào firmware. Không dán khoá vào chat.</div></div>
   <div class="card"><h2>🗂 Danh mục</h2><div class="mut">Mã hàng theo app Tổng (cột code), mã kế toán KTO ở cột mkt, mã cũ ở cột alias. Sửa trực tiếp trong Google Sheet: NVL, SanPham (perCarton = số cái/thùng), MaKiem, DinhMuc, NhanVien, DoiTac, May; sửa xong bấm ↻ trong app. Trang CuaRa là cửa ra cho App Tổng (Claude đọc lúc 17h40), không sửa tay trừ cột trangThai.</div></div>`}
-const APPV='v59b';
+const APPV='v59c';
 let SWV='…';
 function verTxt(){return `index.html ${APPV} · KhoTP.gs ${S.khov?S.khov:'chưa nối (chưa dán KhoTP mới?)'} · sw.js ${SWV}`}
 function verLoad(){try{fetch('sw.js',{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const V = '([^']+)'/);SWV=m?m[1]:'?'}).catch(()=>{})}catch(e){}}
@@ -1240,8 +1240,7 @@ function dhFormR(){const F=S.dh,ks=S.kmh.filter(k=>k.nhom==='TP'),k=kmBy(F.ma)||
   ${k?`<div style="display:flex;gap:8px">${kmUnits(k).map((u,i)=>`<div style="flex:1"><label>${esc(u[0])}${u[1]>1?' (×'+fmtN(u[1])+')':''}</label><input id="dh-u${i}" class="dh-u" inputmode="decimal"></div>`).join('')}</div>`:''}
   <div class="card" style="margin-top:8px"><b id="dh-t">= 0</b></div><div class="btns"><button data-act="dh-add">＋ Thêm dòng</button></div>
   ${F.lines.length?`<table style="margin-top:8px"><tr><th>Loại</th><th>Đã đóng</th><th></th></tr>${F.lines.map((l,i)=>{const m=kmBy(l.ma);return `<tr><td>${esc(l.ma)}</td><td>${esc(qBreak(m,l.qty))}<div class="mut">${fmtQ(l.qty)} ${esc(m.dvc)}</div></td><td><button class="chip" data-act="dh-rm" data-i="${i}">Bỏ</button></td></tr>`}).join('')}</table>`:''}
-  <label class="ck"><input id="dh-b" type="checkbox" ${F.btp?'checked':''}>Trừ luôn BTP + hộp + thùng tương ứng</label>
-  <div class="mut">BTP từ máy chưa được ghi nhập vào app nên tồn BTP có thể âm. Chỉ tick khi A cần.</div>
+  <div class="mut">Lưu là app tự trừ BTP + hộp + thùng tương ứng (hộp/thùng có tem thì trừ vào kiện cũ trước). Bao in không trừ ở đây: trừ khi xuất vào xưởng, chốt lại cuối tháng.</div>
   <label>Ghi chú</label><input id="dh-n" value="${esc(F.note)}">
   <div class="btns"><button class="pri" data-act="dh-save">Lưu ${F.lines.length?'('+F.lines.length+' loại)':''}</button><button data-act="close">Đóng</button></div>`);dhCalc()}
 document.addEventListener('input',e=>{if(e.target.classList&&e.target.classList.contains('dh-u'))dhCalc()});
@@ -1254,7 +1253,7 @@ document.addEventListener('click',async e=>{
     case 'dh-rm':dhRead();S.dh.lines.splice(+D.i,1);dhFormR();break;
     case 'dh-save':{dhRead();const F=S.dh;let L=F.lines.slice();const q=dhQty();if(q>0)L=L.filter(l=>l.ma!==F.ma).concat([{ma:F.ma,qty:q}]);
       if(!L.length){toast('Chưa có dòng nào.');break}
-      const r=await actF('dongHop',{date:F.date,note:F.note,btp:F.btp?1:0,lines:L});if(r){closeSheet();S.dh=null;toast('Đã ghi đóng hộp '+L.length+' loại. Kho TP đã tăng.')}break}
+      const r=await actF('dongHop',{date:F.date,note:F.note,btp:1,lines:L});if(r){closeSheet();S.dh=null;toast('Đã ghi đóng hộp '+L.length+' loại. Kho TP tăng, đã trừ BTP + hộp + thùng.')}break}
   }});
 /* ---- v4.9j: trang sau “Chức năng khác” — mở bằng mã (PIN của chính người dùng) ---- */
 const moreOk=()=>!!S.moreAt&&Date.now()-S.moreAt<600000;

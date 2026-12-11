@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Xưởng 336 – index.html v59e (11/12: thanh báo mã âm ghi rõ tên mã, số âm và lý do) / v59d (11/12: đợt AK chốt trước kiểm kê gốc không hỏi trừ lại, kể cả mã chưa có dòng kiểm kê như KFK) / v4.9h (🚚 Giao hàng: An Khang theo donAK + khách khác) / v4.9g (🔁 Đổi hàng · tăng tốc: kiểm kê tải riêng, chống bấm 2 lần) / v4.9f (máy dừng: bỏ cảnh báo và việc nhập tay, chỉ hiện mốc dừng–chạy lại + lý do của bộ đếm; bỏ ô máy nhận khi xuất NVL; 📦 Đóng hộp: nút riêng cho kho/tổ trưởng nhập TP đã đóng hộp trong ngày; ＋ Nhập TP thủ công chỉ Giám đốc) / v4.9e (ẩn nút theo vai trò: công nhân không thấy Kho/Kho TP/Kho BTP/Nhật ký) / v4.9d (nút 📷 Chụp ảnh riêng, bỏ chữ Claude ở màn gửi ảnh) / v4.9b (07/12/2026): 📂 nhập packing list Excel/CSV ngay trên app, tự nhớ mã. v4.9: 📥 Nhập NVL (chứng từ NCC → Claude đọc → duyệt → tem QR từng kiện). v4.8: 📷 gửi ảnh phiếu xuất / kiểm kê → Claude đọc 17:40 → duyệt trong app. v4.7b: 🛒 Kiểm đơn An Khang (đọc app donAK, chỉ đọc). v4.7: 🏷 Kho TP, 🧺 Kho BTP (tồn = kiểm kê + nhập/xuất sau đó), 🏭 Xuất kho vào SX (phiếu từ ảnh Zalo → CSV, trừ kiện FIFO / tồn rời); máy chủ ở tệp KhoTP.gs. v4.6: 💰 Lương (chỉ Giám đốc; tệp Luong.gs). v4.4: nối phiếu nhập với App Tổng. v4.1: mã chung theo app Tổng, BTP:<mã TP>, mã nhân viên, hao hụt chỉ Giám đốc. v4.0: Kho đợt 2. v3.x: OEE, nút Máy. v2.x: chấm công tại xưởng, bộ đếm ESP32. -->
+<!-- Xưởng 336 – index.html v62 (11/12: ĐỌC SỐ TỪ SUPABASE – công tắc trong 👤, mặc định Google Sheets; gộp v59e + v60 tình trạng bộ đếm ESP32) / v59e (11/12: thanh báo mã âm ghi rõ tên mã, số âm và lý do) / v59d (11/12: đợt AK chốt trước kiểm kê gốc không hỏi trừ lại, kể cả mã chưa có dòng kiểm kê như KFK) / v4.9h (🚚 Giao hàng: An Khang theo donAK + khách khác) / v4.9g (🔁 Đổi hàng · tăng tốc: kiểm kê tải riêng, chống bấm 2 lần) / v4.9f (máy dừng: bỏ cảnh báo và việc nhập tay, chỉ hiện mốc dừng–chạy lại + lý do của bộ đếm; bỏ ô máy nhận khi xuất NVL; 📦 Đóng hộp: nút riêng cho kho/tổ trưởng nhập TP đã đóng hộp trong ngày; ＋ Nhập TP thủ công chỉ Giám đốc) / v4.9e (ẩn nút theo vai trò: công nhân không thấy Kho/Kho TP/Kho BTP/Nhật ký) / v4.9d (nút 📷 Chụp ảnh riêng, bỏ chữ Claude ở màn gửi ảnh) / v4.9b (07/12/2026): 📂 nhập packing list Excel/CSV ngay trên app, tự nhớ mã. v4.9: 📥 Nhập NVL (chứng từ NCC → Claude đọc → duyệt → tem QR từng kiện). v4.8: 📷 gửi ảnh phiếu xuất / kiểm kê → Claude đọc 17:40 → duyệt trong app. v4.7b: 🛒 Kiểm đơn An Khang (đọc app donAK, chỉ đọc). v4.7: 🏷 Kho TP, 🧺 Kho BTP (tồn = kiểm kê + nhập/xuất sau đó), 🏭 Xuất kho vào SX (phiếu từ ảnh Zalo → CSV, trừ kiện FIFO / tồn rời); máy chủ ở tệp KhoTP.gs. v4.6: 💰 Lương (chỉ Giám đốc; tệp Luong.gs). v4.4: nối phiếu nhập với App Tổng. v4.1: mã chung theo app Tổng, BTP:<mã TP>, mã nhân viên, hao hụt chỉ Giám đốc. v4.0: Kho đợt 2. v3.x: OEE, nút Máy. v2.x: chấm công tại xưởng, bộ đếm ESP32. -->
 <html lang="vi">
 <head>
 <meta charset="utf-8">
@@ -147,7 +147,7 @@ function hideSplash(){const s=$('splash');if(s)s.remove()}
 
 /* ---------- gọi máy chủ ---------- */
 let busyN=0;function busy(d){busyN=Math.max(0,busyN+d);$('reload').textContent=busyN?'⏳':'↻'}
-const READ_A={ver:1,who:1,load:1,ping:1,hh:1,lgLoad:1,akLoad:1,anhGet:1};
+const READ_A={ver:1,who:1,load:1,ping:1,hh:1,lgLoad:1,akLoad:1,anhGet:1,supaPhien:1,supaIot:1};
 function callOnce(action,p){if(!READ_A[action])p=Object.assign({_lite:1,_part:1},p||{});return new Promise((ok,no)=>{
   if(!GAS){
     if(!/^https:\/\/script\.google\.com\/.+\/exec$/.test(API)){no(new Error('Chưa khai báo địa chỉ máy chủ trong tệp config.js.'));return}
@@ -163,7 +163,7 @@ let PF_T=0;
 const PF={k:'x336perf',get(){try{return JSON.parse(localStorage.getItem(this.k)||'[]')}catch(e){return[]}},
  add(t,ms,x){try{const a=this.get();a.push({t,ms:Math.round(ms),at:Date.now(),x:x||'',v:APPV});while(a.length>300)a.shift();localStorage.setItem(this.k,JSON.stringify(a))}catch(e){}},
  clear(){try{localStorage.removeItem(this.k)}catch(e){}}};
-const PFN={open_cache:'Mở app → thấy số cũ trên máy',open_fresh:'Mở app → có số mới từ máy chủ',load:'Tải dữ liệu (máy chủ trả lời)',save:'Bấm lưu → máy chủ xác nhận',save_show:'Bấm lưu → màn hình có số mới'};
+const PFN={open_cache:'Mở app → thấy số cũ trên máy',open_fresh:'Mở app → có số mới từ máy chủ',load:'Tải dữ liệu (máy chủ trả lời)',load_sb:'Tải dữ liệu từ Supabase',save:'Bấm lưu → máy chủ xác nhận',save_show:'Bấm lưu → màn hình có số mới'};
 function perfRows(){const a=PF.get(),g={};a.forEach(r=>{const k=(r.v||'?')+'|'+r.t;(g[k]=g[k]||[]).push(r.ms)});
   const o=[];Object.keys(g).forEach(k=>{const [v,t]=k.split('|'),x=g[k].slice(-10),y=x.slice().sort((p,q)=>p-q);o.push({v,t,n:x.length,mid:y[Math.floor(y.length/2)],lo:y[0],hi:y[y.length-1]})});
   const ord=Object.keys(PFN);o.sort((p,q)=>p.v<q.v?1:p.v>q.v?-1:ord.indexOf(p.t)-ord.indexOf(q.t));return o}
@@ -175,13 +175,125 @@ let WQ=Promise.resolve();const INF={};
 async function call(action,p){busy(1);const t0=performance.now();try{
   if(!READ_A[action]){const k=action+'|'+JSON.stringify(p||{});if(INF[k]){toast('⏳ Đang lưu, đợi một chút…');return await INF[k]}
     toast('⏳ Đang lưu…');const pr=Object.assign({_rid:Date.now().toString(36)+Math.random().toString(36).slice(2,8)},p||{}),r=WQ.then(()=>callOnce(action,pr));INF[k]=r;WQ=r.catch(()=>{});try{const v=await r;PF.add('save',performance.now()-t0,action);PF_T=t0;return v}finally{delete INF[k]}}
+  if(action==='load'&&SB.use()){try{const v=await sbLoad();PF.add('load_sb',performance.now()-t0);return v}catch(e){SB.err=String((e&&e.message)||e);console.warn('Supabase lỗi → dùng Sheets',e)}}
   try{const v=await callOnce(action,p);if(action==='load')PF.add('load',performance.now()-t0);return v}
   catch(e){const m=String((e&&e.message)||e);if(/kết nối|Failed|network|abort/i.test(m)){await new Promise(r=>setTimeout(r,1500));return await callOnce(action,p)}throw e}
 }finally{busy(-1)}}
 function fail(e){const m=String((e&&e.message)||e);console.error(e);if(m==='AUTH')logout();if(m==='GONE')act('load');toast(ERR[m]||('Không thực hiện được: '+m))}
 let LITE_P=null;
 function refreshBg(){LITE_P=(async()=>{try{const r=await call('load');apply(r);if(PF_T){PF.add('save_show',performance.now()-PF_T,'');PF_T=0}}catch(e){}})();return LITE_P}
-const AK=['me','users','may','sp','kh','sl','dm','cc','vt','nvl','nvlx','dc','kls','pn','kd','kk','dg','kmh','dmuc','nhom','nv','dt','logs','lydo','site','allUsers','roi','ac','khov'];
+/* ---------- v60: ĐỌC SỐ TỪ SUPABASE (công đoạn 4) · chỉ tải phần mới đổi (công đoạn 7) ----------
+   Bật/tắt trong 👤 › Nguồn số liệu. Mặc định: Sheets (như cũ). Mọi thao tác LƯU vẫn đi qua máy chủ Apps Script.
+   Supabase lỗi → tự quay về Sheets cho lần tải đó. */
+const SB_URL='https://jvucztaqgbedgdvgdoim.supabase.co',SB_PUB='sb_publishable_TOn2zqGU29CMtTIr-yaEIA_EKeD7nWe';
+const SB_RX={rnhap:1,rxuat:-1,dchinh:1,xuat:-1,tra:1};
+const sbAdd=(s,n)=>{const a=s.split('-').map(Number),d=new Date(Date.UTC(a[0],a[1]-1,a[2]+n,12));return d.getUTCFullYear()+'-'+pad(d.getUTCMonth()+1)+'-'+pad(d.getUTCDate())};
+const SB={T:{},XV:{},sess:null,pv:null,last:'',err:'',
+  on(){try{return localStorage.getItem('x336src')==='supa'}catch(e){return false}},
+  set(v){try{if(v)localStorage.setItem('x336src','supa');else{localStorage.removeItem('x336src');localStorage.removeItem('x336sbr')}}catch(e){}SB.T={};SB.XV={}},
+  use(){return SB.on()&&!GAS&&S.me&&S.me.role!=='congnhan'&&S.lydo&&S.nhom},
+  async tok(gt,body){const r=await fetch(SB_URL+'/auth/v1/token?grant_type='+gt,{method:'POST',headers:{apikey:SB_PUB,'Content-Type':'application/json'},body:JSON.stringify(body)});const j=await r.json().catch(()=>({}));if(!r.ok||!j.access_token)throw new Error('Supabase đăng nhập: '+(j.msg||j.error_description||j.error||r.status));
+    const s={at:j.access_token,rt:j.refresh_token,exp:j.expires_at||(Math.floor(Date.now()/1000)+(j.expires_in||3600)),uid:S.me.id};SB.sess=s;try{localStorage.setItem('x336sbs',JSON.stringify(s))}catch(e){}return s},
+  async ses(force){let s=SB.sess;if(!s)try{s=JSON.parse(localStorage.getItem('x336sbs')||'null')}catch(e){}
+    if(s&&s.uid!==S.me.id)s=null;
+    if(s&&!force&&s.exp>Date.now()/1000+60)return SB.sess=s;
+    if(s&&s.rt)try{return await SB.tok('refresh_token',{refresh_token:s.rt})}catch(e){}
+    const c=await callOnce('supaPhien',{});return await SB.tok('password',{email:c.email,password:c.pass})},
+  async get(path,again){const s=await SB.ses(again);const ac=window.AbortController?new AbortController():null,tm=ac?setTimeout(()=>ac.abort(),20000):0;
+    let r;try{r=await fetch(SB_URL+'/rest/v1/'+path,{headers:{apikey:SB_PUB,Authorization:'Bearer '+s.at,'Accept-Encoding':'gzip'},signal:ac?ac.signal:undefined})}catch(e){throw new Error('Supabase: không kết nối được')}finally{clearTimeout(tm)}
+    if(r.status===401&&!again)return SB.get(path,true);
+    if(!r.ok)throw new Error('Supabase '+r.status+': '+(await r.text()).slice(0,120));return r.json()},
+  async all(t,q,ord){let out=[];for(let off=0;;off+=1000){const a=await SB.get(t+'?'+q+'&order='+(ord||'_upd')+'&limit=1000&offset='+off);out=out.concat(a);if(a.length<1000)break}return out},
+  /* tình trạng bộ đếm ESP32 (wifi, PLC) nằm ở máy chủ Apps Script, không ở Supabase → hỏi nền mỗi 60 giây, không làm chậm lần tải */
+  async iot(){if(Date.now()-(SB.iotAt||0)<60000)return;SB.iotAt=Date.now();try{const r=await callOnce('supaIot',{});if(r&&S.me&&JSON.stringify(r)!==JSON.stringify(S.iotst||{})){S.iotst=r;if(!sheetOpen())render()}}catch(e){}},
+  load(){try{const c=JSON.parse(localStorage.getItem('x336sbr')||'null');if(c&&c.uid===S.me.id&&c.T){SB.T=c.T;SB.XV=c.XV||{}}}catch(e){}},
+  save(){try{localStorage.setItem('x336sbr',JSON.stringify({uid:S.me.id,T:SB.T,XV:SB.XV}))}catch(e){try{localStorage.removeItem('x336sbr')}catch(x){}}}
+};
+/* bảng: khoá ghép dòng, cột chọn, điều kiện lọc khi tải đủ (tải phần mới thì không lọc, lọc lại lúc dựng) */
+function sbDefs(t,me){const f=sbAdd(t,-8),chu=me.role==='chu';return {
+  may:{k:'code'},sp:{k:'code'},kh:{k:'id',q:'date=gte.'+f},sl:{k:'id',q:'date=gte.'+f},dm:{k:'id',q:'date=gte.'+f},cc:{k:'id',q:'date=gte.'+f},
+  vt:{k:'code'},nvl:{k:'code'},dc:{k:'id',q:'status=in.(kho,xuong)'},pn:{k:'id',q:'date=gte.'+sbAdd(t,-150)},kd:{k:'id'},kmh:{k:'ma'},
+  dt:{k:'id',sel:'id,loai,ma,ten,vt,active,note,_upd'},px:{k:'id',q:'date=gte.'+sbAdd(t,-90)},dg:{k:'id',q:'date=gte.'+f},
+  ac:{k:'id',q:'or=(date.gte.'+sbAdd(t,-60)+',status.in.(cho,doc))'},
+  logs:{k:'_id',sel:'_id,ts,user,act,sheet,key,name,note,uid,hb,_upd',full:'order=_id.desc&limit=300',keep:400},
+  dmuc:chu?{k:'id'}:null,nv:chu?{k:'manv'}:null,
+  kk:{k:'_id',q:'kind=eq.ma'},kls:{k:'_id'} /* kls: điều kiện ngày tính sau */
+}}
+async function sbTable(name,d,xv,ex){
+  const cur=SB.T[name],q=(d.q||'')+(ex||''),sel='select='+(d.sel||'*');
+  const need=!cur||cur.q!==q||(xv&&cur.d!==xv.d);
+  if(!need&&xv&&cur.v===xv.v)return cur;
+  let rows;
+  if(need){rows=d.full?await SB.get(name+'?'+sel+'&'+d.full):await SB.all(name,sel+(q?'&'+q:''),d.k==='_id'?'_id':d.k);
+    const m={};rows.forEach(r=>{m[r[d.k]]=r});SB.T[name]={q,d:xv?xv.d:0,v:xv?xv.v:0,m,mx:rows.reduce((a,r)=>r._upd>a?r._upd:a,'')};return SB.T[name]}
+  const since=cur.mx?new Date(new Date(cur.mx).getTime()-5000).toISOString():'1970-01-01T00:00:00Z';
+  rows=await SB.all(name,sel+'&_upd=gt.'+encodeURIComponent(since)+(name==='kk'?'&kind=eq.ma':''),'_upd');
+  rows.forEach(r=>{cur.m[r[d.k]]=r;if(r._upd>cur.mx)cur.mx=r._upd});
+  if(d.keep){const ks=Object.keys(cur.m).map(Number).sort((a,b)=>b-a);ks.slice(d.keep).forEach(k=>delete cur.m[k])}
+  cur.v=xv?xv.v:cur.v;return cur}
+/* thứ tự dòng: giữ theo lần tải Sheets gần nhất (danh mục), dòng mới xếp theo ts / thời điểm sửa */
+function sbRows(name,keyF){const c=SB.T[name];if(!c)return[];const prev=(SB.ord&&SB.ord[name])||{};
+  return Object.values(c.m).map(r=>{const o={};Object.keys(r).forEach(k=>{if(k!=='_upd'&&k!=='_id'&&k!=='hb')o[k]=r[k]==null?'':String(r[k])});
+    const kk=keyF?keyF(r):null,ix=kk!=null&&prev[kk]!=null?prev[kk]:1e12+(Number(r.ts)||0);Object.defineProperty(o,'_o',{value:[ix,r._id||0,r._upd||''],enumerable:false});if(name==='logs')Object.defineProperty(o,'_hb',{value:!!r.hb,enumerable:false});return o})
+   .sort((a,b)=>a._o[0]-b._o[0]||a._o[1]-b._o[1]||(a._o[2]<b._o[2]?-1:a._o[2]>b._o[2]?1:0))}
+function sbOrd(snap){const o={},K={may:'code',sp:'code',vt:'code',nvl:'code',kmh:'ma',dt:'id',dmuc:'id',nv:'manv',kd:'id',dc:'id',kh:'id',pn:'id'};
+  Object.keys(K).forEach(t=>{const a=(snap&&snap[t])||[];if(t==='nvl'&&snap&&snap.nvlx)a.concat(snap.nvlx).forEach((r,i)=>{(o[t]=o[t]||{})[r[K[t]]]=i});else a.forEach((r,i)=>{(o[t]=o[t]||{})[r[K[t]]]=i})});return o}
+function sbRoi(kd,kk,kls,px,t){
+  const roots=kd.filter(k=>!k.goc&&k.status==='chot').sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:Number(a.ts)-Number(b.ts)),base={};
+  roots.forEach(root=>{const ds={[root.id]:1};kd.forEach(k=>{if(k.goc===root.id)ds[k.id]=1});const m={};
+    kk.filter(l=>ds[l.dot]&&l.kind==='ma').sort((a,b)=>Number(a.ts)-Number(b.ts)).forEach(l=>{m[l.ref+'|'+l.loc]=l});
+    const g={};Object.keys(m).forEach(k=>{const l=m[k];g[l.ref]=(g[l.ref]||0)+(Number(l.qty)||0)});
+    Object.keys(g).forEach(ma=>{base[ma]=[Math.round(g[ma]*1000)/1000,root.name,root.date]})});
+  let from='2026-12-01';Object.keys(base).forEach(ma=>{if(base[ma][2]<from)from=base[ma][2]});
+  const mv={},m0=from.slice(0,7),m1=t.slice(0,7);
+  kls.forEach(l=>{const ym=String(l.date).slice(0,7);if(ym<m0||ym>m1||l.dc||!SB_RX[l.act])return;const b=base[l.item];if(b&&l.date<=b[2])return;mv[l.item]=(mv[l.item]||0)+SB_RX[l.act]*(Number(l.qty)||0)});
+  const ton={};Object.keys(base).forEach(ma=>{ton[ma]=base[ma][0]});Object.keys(mv).forEach(ma=>{ton[ma]=Math.round(((ton[ma]||0)+mv[ma])*1000)/1000});
+  return {ton,base,from,px:px.filter(x=>x.date>=sbAdd(t,-90))}}
+async function sbLoad(){
+  const me=S.me,t=localToday(),D=sbDefs(t,me),chu=me.role==='chu',ql=chu||me.role==='totruong',act=x=>x.active!=='0';
+  if(!Object.keys(SB.T).length)SB.load();
+  let snap=null;try{snap=JSON.parse(localStorage.getItem('x336snap')||'null')}catch(e){}SB.ord=sbOrd(snap);
+  const xv={};(await SB.get('x_ver?select=tbl,v,d')).forEach(r=>{xv[r.tbl]={v:+r.v,d:+r.d}});
+  const names=Object.keys(D).filter(n=>D[n]&&n!=='kls');
+  await Promise.all(names.map(n=>sbTable(n,D[n],xv[n])));
+  const kd=sbRows('kd'),kk=sbRows('kk');
+  /* kls: từ đầu tháng của ngày chốt kiểm kê sớm nhất (tồn hàng rời) hoặc 60 ngày (sổ kho) – lấy ngày sớm hơn */
+  let rf='2026-12-01';kd.forEach(k=>{if(!k.goc&&k.status==='chot'&&k.date&&k.date<rf)rf=k.date});
+  const kf=[sbAdd(t,-60),rf.slice(0,7)+'-01'].sort()[0];
+  await sbTable('kls',D.kls,xv.kls,'date=gte.'+kf);
+  const uv=(xv.users?xv.users.v:0)+'|'+(xv.dt?xv.dt.v:0),users=SB.T._u&&SB.T._u.v===uv?SB.T._u:(SB.T._u={v:uv,a:await SB.get('rpc/who'),b:chu?await SB.get('rpc/users_ds'):null,h:chu?await SB.get('rpc/dt_han'):null});
+  const H={};(users.h||[]).forEach(r=>{H[r.id]=r.hanTT});
+  const f=sbAdd(t,-8),to=sbAdd(t,14),rec=n=>sbRows(n,r=>r.id).filter(x=>x.date>=f);
+  const klsAll=sbRows('kls'),nvlAll=sbRows('nvl',r=>r.code);
+  const logsAll=sbRows('logs').sort((a,b)=>a._o[1]-b._o[1]).slice(-300),last={};logsAll.forEach(g=>{last[g.sheet+'|'+g.key]=g.ts});
+  const logs=logsAll.filter(g=>ql||g.uid===me.id).slice(-60).reverse().map(g=>{const o=Object.assign({},g);o.canUndo=!!(last[g.sheet+'|'+g.key]===g.ts&&g.act!=='hoantac'&&g._hb&&(chu||(g.uid===me.id&&Date.now()-Number(g.ts)<600000)));return o});
+  const cc=rec('cc'),pxAll=sbRows('px',r=>r.id);
+  const d={me:snap&&snap.me&&snap.me.id===me.id?snap.me:me,users:(users.a||[]).map(x=>({id:x.id,name:x.name,role:x.role})),
+    allUsers:chu?(users.b||[]).map(x=>({id:x.id,name:x.name,role:x.role,active:x.active,hasPin:x.hasPin,manv:x.manv})):null,
+    may:sbRows('may',r=>r.code).filter(act),sp:sbRows('sp',r=>r.code).filter(act),kh:sbRows('kh',r=>r.id).filter(x=>x.date>=f&&x.date<=to),
+    sl:rec('sl'),dm:rec('dm'),vt:sbRows('vt',r=>r.code),nvl:nvlAll.filter(act),nvlx:nvlAll.filter(x=>x.active==='0'),
+    dc:sbRows('dc',r=>r.id).filter(x=>x.status==='kho'||x.status==='xuong'),kls:klsAll.filter(x=>x.date>=sbAdd(t,-60)),
+    pn:sbRows('pn',r=>r.id).filter(x=>x.date>=sbAdd(t,-150)),kd,dg:rec('dg').sort((a,b)=>Number(a.ts)-Number(b.ts)),
+    kmh:sbRows('kmh',r=>r.ma).filter(act),nhom:S.nhom,dmuc:chu?sbRows('dmuc',r=>r.id):[],nv:chu?sbRows('nv',r=>r.manv):null,
+    dt:sbRows('dt',r=>r.id).filter(act).map(x=>{const o={id:x.id,loai:x.loai,ma:x.ma,ten:x.ten,vt:x.vt};if(chu)o.hanTT=H[x.id]||'';return o}),
+    cc:ql?cc:cc.filter(x=>x.uid===me.id),logs,lydo:S.lydo,today:t,now:pad(new Date().getHours())+':'+pad(new Date().getMinutes()),
+    site:S.site!==undefined?S.site:(snap?snap.site:null),roi:sbRoi(kd,kk,klsAll,pxAll,t),
+    ac:sbRows('ac',r=>r.id).filter(x=>x.date>=sbAdd(t,-60)||x.status==='cho'||x.status==='doc'),khov:S.khov,iotst:S.iotst,src:'supa'};
+  d.ver=SB.pv||S.ver;SB.pv=null;SB.XV=xv;SB.save();SB.last=new Date().toLocaleTimeString('vi-VN');SB.err='';
+  SB.iot();return d}
+/* so sánh 2 nguồn (chỉ để kiểm tra): cùng lúc tải từ Sheets và Supabase, so từng phần */
+async function sbSoSanh(){
+  const a=await callOnce('load',{}),b=await sbLoad(),out=[];
+  const norm=v=>JSON.stringify(Array.isArray(v)?v.map(o=>JSON.stringify(o&&typeof o==='object'?Object.keys(o).sort().reduce((m,k)=>{m[k]=o[k]==null?'':String(o[k]);return m},{}):o)).sort():v);
+  ['users','allUsers','may','sp','kh','sl','dm','cc','vt','nvl','nvlx','dc','kls','pn','kd','dg','kmh','dmuc','nv','dt','logs','ac'].forEach(k=>{
+    const x=a[k],y=b[k],nx=Array.isArray(x)?x.length:(x==null?'–':'?'),ny=Array.isArray(y)?y.length:(y==null?'–':'?');
+    let ok=norm(x)===norm(y),why='';
+    if(!ok&&Array.isArray(x)&&Array.isArray(y)){const sx=new Set(x.map(o=>norm([o]))),sy=new Set(y.map(o=>norm([o])));const m1=x.find(o=>!sy.has(norm([o]))),m2=y.find(o=>!sx.has(norm([o])));why=(m1?'Sheets có: '+JSON.stringify(m1).slice(0,140):'')+(m2?' · Supabase có: '+JSON.stringify(m2).slice(0,140):'')}
+    out.push({k,nx,ny,ok,why})});
+  const rt=(a.roi&&a.roi.ton)||{},rs=(b.roi&&b.roi.ton)||{},lech=[];new Set(Object.keys(rt).concat(Object.keys(rs))).forEach(m=>{if(Math.abs((+rt[m]||0)-(+rs[m]||0))>0.0005)lech.push(m+': '+(rt[m]||0)+' ≠ '+(rs[m]||0))});
+  out.push({k:'roi (tồn hàng rời)',nx:Object.keys(rt).length,ny:Object.keys(rs).length,ok:!lech.length,why:lech.slice(0,5).join(' · ')});
+  return out}
+const AK=['me','users','may','sp','kh','sl','dm','cc','vt','nvl','nvlx','dc','kls','pn','kd','kk','dg','kmh','dmuc','nhom','nv','dt','logs','lydo','site','allUsers','roi','ac','khov','iotst'];
 /* v59: lưu xong máy chủ gửi kèm đúng phần vừa đổi → ghép vào, vẽ lại ngay, khỏi đợi tải lại toàn bộ */
 function applyPart(d){
   const same=!!S.ver&&d.vPrev===S.ver;
@@ -846,15 +958,28 @@ function pendCard(){
   return (other.length?`<div class="card mut">Ngày khác còn chờ lý do: ${other.map(x=>`<button class="chip" data-act="dset" data-d="${x}">${esc(dLabel(x))}</button>`).join(' ')}</div>`:'')+
   (dm.length?`<div class="card"><h2>⛔ Cần lý do (${dm.length})</h2><div class="mut">Bộ đếm báo máy dừng nhưng chưa có lý do. Bấm “Lý do” để chọn, hoặc tích rồi bấm “Xác nhận” nếu để nguyên.</div>${dm.map(x=>`<div class="row"><input type="checkbox" class="dv" data-k="dm" value="${esc(x.id)}"><div class="t" data-act="dm-edit" data-id="${esc(x.id)}"><div class="n">${esc(x.may)} · ${esc(x.tu)}–${esc(x.den)} · ${esc(x.phut)} phút</div><div class="s">${esc(x.lydo||'(chưa ghi lý do)')} · ${stChip(x)}${x.note?' · <span class="mut">gợi ý: '+esc(x.note)+'</span>':''}</div></div><button class="chip" data-act="dm-edit" data-id="${esc(x.id)}">Lý do</button></div>`).join('')}</div><button class="big green" data-act="duyet-go">✅ Xác nhận các dòng đã tích</button>`:'');
 }
+/* v60: tình trạng bộ đếm ESP32 (sóng wifi, PLC, cảm biến) */
+function iotStOne(m){
+  const o=(S.iotst||{})[m.code];if(!o)return null;
+  const r=Number(o.rssi)||0,pl=String(o.plc||'--'),cb=Number(o.cb)||0,cg=Number(o.cg)||0,ago=Math.max(0,Math.round((Date.now()-Number(o.t||0))/60000));
+  const bad=[];if(r&&r<-75)bad.push('wifi yếu');if(pl[0]==='0')bad.push('mất PLC quai');if(pl[1]==='0')bad.push('mất PLC thân');
+  if(cb&1)bad.push('cảm biến thân không có xung');if(cb&2)bad.push('cảm biến quai không có xung');if(cg>30)bad.push('chậm gửi '+cg+' phút');if(ago>20)bad.push('không báo về '+ago+' phút');
+  const pt=c=>c==='1'?'OK':c==='0'?'mất':'tắt';
+  return {bad,txt:`📡 ${esc(m.code)}: wifi ${r} dBm (${r>=-67?'mạnh':r>=-75?'vừa':'yếu'}) · PLC quai ${pt(pl[0])}, thân ${pt(pl[1])}${o.fw?' · bản '+esc(o.fw):''} · báo về ${ago?ago+' phút trước':'vừa xong'}`};
+}
+function iotStLine(l){return mayOfLine(l).filter(m=>m.iot==='1').map(m=>{const x=iotStOne(m);return x?`<div class="mut" style="margin-top:4px">${x.txt}${x.bad.length?` <b style="color:#c0392b">⚠ ${esc(x.bad.join(', '))}</b>`:''}</div>`:''}).join('')}
+function iotWarn(){const a=(S.may||[]).filter(m=>m.iot==='1').map(m=>({m,x:iotStOne(m)})).filter(o=>o.x&&o.x.bad.length);
+  return a.length?`<div class="card" style="border-left:4px solid #c0392b"><b>⚠ Bộ đếm cần kiểm tra</b>${a.map(o=>`<div>${esc(o.m.code)}: ${esc(o.x.bad.join(', '))}</div>`).join('')}<div class="mut">Lý do dừng lấy từ PLC; mất PLC hoặc cảm biến thì lý do sẽ không đúng.</div></div>`:''}
 function rMay(){
   const d=S.d;
   return backBtn+dnav()+`<div class="card mut">Ca ${Math.floor(CA.t0/60)}:00–${Math.floor(CA.t1/60)}:${String(CA.t1%60).padStart(2,'0')}, nghỉ trưa ${CA.nghi} phút = ${CA.ke} phút kế hoạch. OEE = Chạy × Tốc độ × Chất lượng; mục tiêu mặc định 18 thùng/ca nếu chưa lập kế hoạch.${d===S.today?' Hôm nay đang tính tạm đến giờ hiện tại.':''}</div>`+
+  (d===S.today?iotWarn():'')+
   (ql()?'<button class="big ghost" data-act="dm-new" data-k="past">＋ Ghi lần dừng (máy không có bộ đếm)</button>':'')+
   lines().map(l=>mayCard(d,l)).join('');
 }
 function mayOpen(l){
   const d=S.d,e=oee(d,l),a=dmAt(d,l).slice().sort((p,q)=>(p.tu<q.tu?-1:1)),s=slAt(d,l),iot=s.some(x=>x.src==='iot');
-  sheet(`<h2>Chuyền ${esc(lnm(l))}</h2><div class="mut">${esc(dLabel(d))} · máy ${mayOfLine(l).map(m=>esc(m.code)).join(', ')}</div>
+  sheet(`<h2>Chuyền ${esc(lnm(l))}</h2><div class="mut">${esc(dLabel(d))} · máy ${mayOfLine(l).map(m=>esc(m.code)).join(', ')}</div>${d===S.today?iotStLine(l):''}
   ${e?`<div class="card" style="margin-top:8px"><div style="font-size:26px;font-weight:800">OEE ${pct(e.E)}</div>
   <table><tr><td>Chạy (thời gian)</td><td><b>${pct(e.A)}</b></td><td class="mut">${e.run}′ chạy / ${e.pm}′ kế hoạch (dừng ${e.st}′)</td></tr>
   <tr><td>Tốc độ</td><td><b>${pct(e.P)}</b></td><td class="mut">${Math.round(e.thung*10)/10} thùng, chuẩn ${Math.round(e.tg*e.run/CA.ke*10)/10} thùng</td></tr>
@@ -939,11 +1064,12 @@ function rCd(){const s=S.site;return backBtn+`<div class="card"><h2>📍 Vị tr
   <div class="btns"><button class="pri" data-act="site-set">📍 Lấy vị trí hiện tại</button></div></div>
   <div class="card"><h2>📡 Bộ đếm ESP32</h2><div class="mut">Máy có bộ đếm gửi số thẳng vào app bằng khoá thiết bị. Tạo khoá: trong Apps Script chạy hàm <b>taoKhoaThietBi</b>, chép khoá trong Nhật ký thực thi vào firmware. Không dán khoá vào chat.</div></div>
   <div class="card"><h2>🗂 Danh mục</h2><div class="mut">Mã hàng theo app Tổng (cột code), mã kế toán KTO ở cột mkt, mã cũ ở cột alias. Sửa trực tiếp trong Google Sheet: NVL, SanPham (perCarton = số cái/thùng), MaKiem, DinhMuc, NhanVien, DoiTac, May; sửa xong bấm ↻ trong app. Trang CuaRa là cửa ra cho App Tổng (Claude đọc lúc 17h40), không sửa tay trừ cột trangThai.</div></div>`}
-const APPV='v59e';
+const APPV='v62';
 let SWV='…';
 function verTxt(){return `index.html ${APPV} · KhoTP.gs ${S.khov?S.khov:'chưa nối (chưa dán KhoTP mới?)'} · sw.js ${SWV}`}
 function verLoad(){try{fetch('sw.js',{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const V = '([^']+)'/);SWV=m?m[1]:'?'}).catch(()=>{})}catch(e){}}
 function acctSheet(){sheet(`<h2>👤 ${esc(S.me.name)}</h2><div class="mut">${esc(roleTxt(S.me.role))}</div><div class="mut" style="margin-top:8px">📦 Phiên bản: ${verTxt()}</div>
+  ${S.me.role!=='congnhan'?`<div class="mut" style="margin-top:10px">🔀 Nguồn số liệu: <b>${SB.on()?'Supabase (thử)':'Google Sheets'}</b>${SB.on()?(SB.err?` · <span style="color:#c00">lần trước lỗi, đã dùng Sheets: ${esc(SB.err.slice(0,80))}</span>`:(SB.last?' · tải lúc '+esc(SB.last):'')):''}. Lưu vẫn đi qua Sheets như cũ.</div><div class="btns"><button data-act="sb-src">${SB.on()?'↩️ Về Google Sheets':'⚡ Đọc từ Supabase (thử)'}</button><button data-act="sb-cmp">🔍 So sánh Sheets ↔ Supabase</button></div>`:''}
   <div class="mut" style="margin-top:10px">⏱ Đo tốc độ (10 lần gần nhất mỗi loại)</div>${perfHtml()}
   <div class="btns" style="flex-direction:column"><button data-act="perf-copy">📋 Chép số đo</button><button data-act="perf-clear">🗑 Xoá số đo</button><button data-act="pin-form">🔑 Đổi mã đăng nhập</button><button data-act="xfer">🧭 Liên kết đăng nhập cho Safari (iPhone)</button><button class="del" data-act="logout">Thoát tài khoản trên máy này</button><button data-act="close">Đóng</button></div>`)}
 verLoad();
@@ -1657,6 +1783,11 @@ document.addEventListener('click',async e=>{
     case 'logout':logout();break;
     case 'perf-copy':try{navigator.clipboard.writeText(perfText()).then(()=>toast('Đã chép số đo.'),()=>toast(perfText()))}catch(e){toast(perfText())}break;
     case 'perf-clear':PF.clear();acctSheet();toast('Đã xoá số đo.');break;
+    case 'sb-src':SB.set(!SB.on());SB.err='';closeSheet();toast(SB.on()?'Đã chuyển sang đọc Supabase. Đang tải…':'Đã về Google Sheets. Đang tải…');act('load');break;
+    case 'sb-cmp':toast('⏳ Đang so sánh 2 nguồn…');try{const o=await sbSoSanh(),bad=o.filter(r=>!r.ok).length;
+      sheet(`<h2>🔍 Sheets ↔ Supabase</h2><div class="mut">${bad?'⚠️ '+bad+' phần lệch':'✅ Tất cả khớp'} · ${new Date().toLocaleTimeString('vi-VN')}. Vừa có người lưu thì bấm lại sau vài giây.</div><div style="overflow-x:auto"><table style="width:100%;font-size:13px;border-collapse:collapse"><tr style="text-align:left"><th>Phần</th><th>Sheets</th><th>Supabase</th><th></th></tr>${o.map(r=>`<tr style="border-top:1px solid #ddd"><td>${esc(r.k)}</td><td>${r.nx}</td><td>${r.ny}</td><td>${r.ok?'✅':'⚠️ '+esc(r.why)}</td></tr>`).join('')}</table></div><div class="btns"><button data-act="sb-cmp-copy">📋 Chép kết quả</button><button data-act="close">Đóng</button></div>`);SB.cmp=o}
+      catch(err){toast('Không so sánh được: '+((err&&err.message)||err))}break;
+    case 'sb-cmp-copy':{const t=(SB.cmp||[]).map(r=>`${r.ok?'OK ':'LỆCH'} ${r.k} | Sheets ${r.nx} | Supabase ${r.ny}${r.why?' | '+r.why:''}`).join('\n');try{navigator.clipboard.writeText(t).then(()=>toast('Đã chép.'),()=>toast(t))}catch(e){toast(t)}}break;
     case 'kh-edit':khForm(D.l);break;
     case 'day-edit':dayForm();break;
     case 'day-save':{const k=$('y-k').value,di=dayInfo(S.d);
@@ -1814,9 +1945,14 @@ async function init(){
   catch(e){hideSplash();if(String(e&&e.message)==='AUTH')logout();else if(cached)banner('Đang xem dữ liệu đã lưu trên máy; chưa cập nhật được. Bấm ↻ để thử lại.');else{banner('Chưa tải được dữ liệu. Bấm ↻ để thử lại.');S.me=null;loadWho()}}
 }
 setInterval(async()=>{if(document.hidden||!S.me||busyN>0)return;
-  try{const r=await callOnce('ver',{});if(r.on){S.on=r.on;renderOn()}if(r.ver&&S.ver&&r.ver!==S.ver&&!sheetOpen()&&!SC.on)act('load')}catch(e){}
+  try{const r=await callOnce('ver',{});if(r.on){S.on=r.on;renderOn()}if(r.ver&&S.ver&&r.ver!==S.ver&&!sheetOpen()&&!SC.on){SB.pv=r.ver;act('load')}}catch(e){}
   if(S.today&&localToday()!==S.today&&!sheetOpen())act('load');
 },45000); /* v59: hỏi "có gì mới" mỗi 45 giây (trước 20 giây) cho đỡ gọi máy chủ */
+/* v60: chế độ Supabase – mỗi 15 giây hỏi Supabase "bảng nào vừa đổi" (gần như 0 byte khi không có gì mới) */
+setInterval(async()=>{if(document.hidden||!S.me||busyN>0||!SB.use()||sheetOpen()||SC.on)return;
+  try{const mx=Object.keys(SB.XV).reduce((a,k)=>Math.max(a,SB.XV[k].v||0),0);if(!mx)return;
+    const a=await SB.get('x_ver?select=tbl,v&v=gt.'+mx);if(a.some(r=>!/^(cr|lg|x_)/.test(r.tbl)))act('load');else if(a.length){a.forEach(r=>{if(SB.XV[r.tbl])SB.XV[r.tbl].v=+r.v})}}catch(e){}
+},15000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&S.me&&Date.now()-(S.at||0)>60000&&!sheetOpen())act('load')});
 if(!GAS&&'serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 init();

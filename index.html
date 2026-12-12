@@ -929,7 +929,8 @@ function qAdd(a){const s=new Set(Q.map(x=>x.id));let n=0;a.forEach(x=>{if(!s.has
 function temK(id,item,qty,ncc,date){const n=nvlBy(item)||{},b=fmtQ(qty)+' '+(n.unit||'');return{id,a:(n.name||item),b,c:item,d:date?dmy(date)+'/'+date.slice(2,4):'',q:'GBP:'+id+'\n'+item+'\n'+b+(ncc?' - '+ncc:'')+(date?'\n'+dmy(date)+'/'+date.slice(0,4):'')}}
 function temV(code){return{id:'X336-'+code,v:1,a:code,b:vtPath(code),c:'',d:''}}
 function temCfg(){let c={};try{c=JSON.parse(localStorage.getItem('x336tem')||'{}')}catch(e){}return Object.assign({gap:2,dx:0,dy:0,gv:2,den:8,dir:1},c)}
-function rIn(){const c=temCfg();
+function qFresh(){let ch=0;Q=Q.map(x=>{if(x.v)return x;const d=S.dc.find(y=>y.id===x.id);if(!d)return x;const n=temK(d.id,d.item,d.qty,d.ncc,d.date);if(n.a!==x.a||n.b!==x.b||n.c!==x.c||n.q!==x.q){ch=1;return n}return x});if(ch)qSave();return Q}
+function rIn(){qFresh();const c=temCfg();
   return `<div class="card"><h2>🖨 Hàng chờ in (${Q.length} tem)</h2><div class="mut">Tem 35×22 mm, 2 tem / hàng (Xprinter). ${IS_AND?'Android: bấm “In ngay” (cần app RawBT đã nối Bluetooth với máy in).':IS_IOS?'iPhone: bấm “In qua 4Barcode” rồi chọn 4Barcode (hoặc phím tắt “In tem 336”) và bấm In.':'Máy tính: tải PDF rồi in, khổ giấy đúng kích thước tem, tỷ lệ 100%.'}</div>
   <div class="btns">${Q.length?temBtns('inq'):''}<button class="del" data-act="in-clear" ${Q.length?'':'disabled'}>Xoá hết</button></div>
   ${Q.map((x,i)=>`<div class="row"><div class="t"><div class="n">${esc(x.v?x.a:x.id)}</div><div class="s">${esc(x.v?x.b:[x.a,x.b,x.d].filter(Boolean).join(' · '))}</div></div><button class="chip" data-act="in-rm" data-i="${i}">Bỏ</button></div>`).join('')}</div>
@@ -1196,7 +1197,7 @@ function rCd(){const s=S.site;return backBtn+`<div class="card"><h2>📍 Vị tr
   <div class="btns"><button class="pri" data-act="site-set">📍 Lấy vị trí hiện tại</button></div></div>
   <div class="card"><h2>📡 Bộ đếm ESP32</h2><div class="mut">Máy có bộ đếm gửi số thẳng vào app bằng khoá thiết bị. Tạo khoá: trong Apps Script chạy hàm <b>taoKhoaThietBi</b>, chép khoá trong Nhật ký thực thi vào firmware. Không dán khoá vào chat.</div></div>
   <div class="card"><h2>🗂 Danh mục</h2><div class="mut">Mã hàng theo app Tổng (cột code), mã kế toán KTO ở cột mkt, mã cũ ở cột alias. Sửa trực tiếp trong Google Sheet: NVL, SanPham (perCarton = số cái/thùng), MaKiem, DinhMuc, NhanVien, DoiTac, May; sửa xong bấm ↻ trong app. Trang CuaRa là cửa ra cho App Tổng (Claude đọc lúc 17h40), không sửa tay trừ cột trangThai.</div></div>`}
-const APPV='v64e';
+const APPV='v64f';
 let SWV='…';
 function verTxt(){return `index.html ${APPV} · KhoTP.gs ${S.khov?S.khov:'chưa nối (chưa dán KhoTP mới?)'} · sw.js ${SWV}`}
 function verLoad(){try{fetch('sw.js',{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const V = '([^']+)'/);SWV=m?m[1]:'?'}).catch(()=>{})}catch(e){}}
@@ -2059,9 +2060,9 @@ document.addEventListener('click',async e=>{
     case 'k-pdf':{const x=S.dc.find(y=>y.id===D.id);if(x)temPdf([temK(x.id,x.item,x.qty,x.ncc,x.date)],'tem-'+x.id);break}
     case 'k-tem':{const x=S.dc.find(y=>y.id===D.id);if(x){qAdd([temK(x.id,x.item,x.qty,x.ncc,x.date)]);toast('Đã thêm tem '+x.id+' vào hàng chờ in.')}break}
     case 'v-tem':{const cs=D.all?Object.keys(vtUnder(D.c)).filter(c=>c!==D.c&&vtBy(c)&&vtBy(c).active!=='0').sort():[D.c];toast('Đã thêm '+qAdd(cs.map(temV))+' tem vị trí vào hàng chờ in.');break}
-    case 'in-pdf':case 'inq-pdf':temPdf(Q,'tem-x336-'+S.today);break;
-    case 'inq-raw':temRaw(Q);break;
-    case 'inq-share':temShare(Q,'tem-x336-'+S.today);break;
+    case 'in-pdf':case 'inq-pdf':temPdf(qFresh(),'tem-x336-'+S.today);break;
+    case 'inq-raw':temRaw(qFresh());break;
+    case 'inq-share':temShare(qFresh(),'tem-x336-'+S.today);break;
     case 'k1-raw':case 'k1-share':{const x=S.dc.find(y=>y.id===D.id);if(x){const it=[temK(x.id,x.item,x.qty,x.ncc,x.date)];D.act==='k1-raw'?temRaw(it):temShare(it,'tem-'+x.id)}break}
     case 'k1-pdf':{const x=S.dc.find(y=>y.id===D.id);if(x)temPdf([temK(x.id,x.item,x.qty,x.ncc,x.date)],'tem-'+x.id);break}
     case 'dmk-raw':case 'dmk-share':case 'dmk-pdf':{const ks=(S.dmkIds||[]).map(id=>S.dc.find(y=>y.id===id)).filter(x=>x&&x.status==='kho').map(x=>temK(x.id,x.item,x.qty,x.ncc,x.date));if(!ks.length){toast('Không còn kiện nào trong kho để in tem.');break}

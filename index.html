@@ -931,7 +931,7 @@ function temV(code){return{id:'X336-'+code,v:1,a:code,b:vtPath(code),c:'',d:''}}
 function temCfg(){let c={};try{c=JSON.parse(localStorage.getItem('x336tem')||'{}')}catch(e){}return Object.assign({gap:2,dx:0,dy:0,gv:2,den:8,dir:1},c)}
 function qFresh(){let ch=0;Q=Q.map(x=>{if(x.v)return x;const d=S.dc.find(y=>y.id===x.id);if(!d)return x;const n=temK(d.id,d.item,d.qty,d.ncc,d.date);if(n.a!==x.a||n.b!==x.b||n.c!==x.c||n.q!==x.q){ch=1;return n}return x});if(ch)qSave();return Q}
 function rIn(){qFresh();const c=temCfg();
-  return `<div class="card"><h2>🖨 Hàng chờ in (${Q.length} tem)</h2><div class="mut">Tem 35×22 mm, 2 tem / hàng (Xprinter). ${IS_AND?'Android: bấm “In ngay” (cần app RawBT đã nối Bluetooth với máy in).':IS_IOS?'iPhone: bấm “In qua 4Barcode” rồi chọn 4Barcode (hoặc phím tắt “In tem 336”) và bấm In.':'Máy tính: tải PDF rồi in, khổ giấy đúng kích thước tem, tỷ lệ 100%.'}</div>
+  return `<div class="card"><h2>🖨 Hàng chờ in (${Q.length} tem)</h2><div class="mut">Tem 35×22 mm, 2 tem / hàng (Xprinter). ${IS_AND?'Android: bấm “In ngay” (cần app RawBT đã nối Bluetooth với máy in).':'Bấm “In ở máy bàn”: máy bàn (đã cài trạm in) tự in sau vài giây.'+(IS_AND?' Android cạnh máy in: “In Bluetooth” qua app RawBT.':'')}</div>
   <div class="btns">${Q.length?temBtns('inq'):''}<button class="del" data-act="in-clear" ${Q.length?'':'disabled'}>Xoá hết</button></div>
   ${Q.map((x,i)=>`<div class="row"><div class="t"><div class="n">${esc(x.v?x.a:x.id)}</div><div class="s">${esc(x.v?x.b:[x.a,x.b,x.d].filter(Boolean).join(' · '))}</div></div><button class="chip" data-act="in-rm" data-i="${i}">Bỏ</button></div>`).join('')}</div>
   <div class="card"><h2>Căn tem</h2><div class="mut">Chỉnh khi tem in bị lệch (lưu trên máy này).</div><div style="display:flex;gap:8px"><div style="flex:1"><label>Khe giữa 2 tem (mm)</label><input id="tc-gap" type="number" step="0.5" value="${c.gap}"></div><div style="flex:1"><label>Lệch ngang (mm)</label><input id="tc-dx" type="number" step="0.5" value="${c.dx}"></div><div style="flex:1"><label>Lệch dọc (mm)</label><input id="tc-dy" type="number" step="0.5" value="${c.dy}"></div></div>
@@ -952,14 +952,17 @@ function temCanvas(it){const k=12,W=35*k,H=22*k,c=document.createElement('canvas
 const IS_AND=/Android/i.test(navigator.userAgent),IS_IOS=/iPhone|iPad|iPod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 async function temLib(){if(!window.qrcode)await loadJs(LIB.qr);if(!window.qrcode){toast('Không tải được bộ tạo tem (cần mạng). Thử lại.');return false}
   if(qrcode.stringToBytesFuncs&&qrcode.stringToBytesFuncs['UTF-8'])qrcode.stringToBytes=qrcode.stringToBytesFuncs['UTF-8'];return true}
-function temTspl(items){const c=temCfg(),D=8,gap=+c.gap||0,wmm=70+gap,W=Math.ceil(wmm*D/8)*8,H=22*D,wb=W/8,enc=new TextEncoder(),parts=[];
-  parts.push(enc.encode(`SIZE ${wmm} mm,22 mm\r\nGAP ${+c.gv||0} mm,0 mm\r\nDIRECTION ${+c.dir?1:0}\r\nREFERENCE 0,0\r\nDENSITY ${Math.min(15,Math.max(1,+c.den||8))}\r\nSPEED 3\r\nSET TEAR ON\r\n`));
+function temTspl(items){return cat8(temRows(items))}
+function cat8(a){const n=a.reduce((s,p)=>s+p.length,0),all=new Uint8Array(n);let o=0;a.forEach(p=>{all.set(p,o);o+=p.length});return all}
+/* mỗi hàng 2 tem = 1 lệnh TSPL trọn vẹn (đầu lệnh + ảnh + PRINT), gửi riêng từng hàng được */
+function temRows(items){const c=temCfg(),D=8,gap=+c.gap||0,wmm=70+gap,W=Math.ceil(wmm*D/8)*8,H=22*D,wb=W/8,enc=new TextEncoder(),rows=[];
+  const hd=enc.encode(`SIZE ${wmm} mm,22 mm\r\nGAP ${+c.gv||0} mm,0 mm\r\nDIRECTION ${+c.dir?1:0}\r\nREFERENCE 0,0\r\nDENSITY ${Math.min(15,Math.max(1,+c.den||8))}\r\nSPEED 3\r\nSET TEAR ON\r\n`);
   for(let i=0;i<items.length;i+=2){const cv=document.createElement('canvas');cv.width=W;cv.height=H;const x=cv.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,W,H);
     [items[i],items[i+1]].forEach((it,j)=>{if(it)x.drawImage(temCanvas(it),Math.round((j*(35+gap)+(+c.dx||0))*D),Math.round((+c.dy||0)*D),35*D,H)});
     const px=x.getImageData(0,0,W,H).data,bm=new Uint8Array(wb*H);
     for(let y=0;y<H;y++)for(let b=0;b<wb;b++){let v=0;for(let k=0;k<8;k++){const o=(y*W+b*8+k)*4;if(px[o]*.3+px[o+1]*.59+px[o+2]*.11>=140)v|=128>>k}bm[y*wb+b]=v}/* TSPL: bit 1 = trắng, 0 = in đen */
-    parts.push(enc.encode(`CLS\r\nBITMAP 0,0,${wb},${H},0,`),bm,enc.encode('\r\nPRINT 1,1\r\n'))}
-  const n=parts.reduce((a,p)=>a+p.length,0),all=new Uint8Array(n);let o=0;parts.forEach(p=>{all.set(p,o);o+=p.length});return all}
+    rows.push(cat8([hd,enc.encode(`CLS\r\nBITMAP 0,0,${wb},${H},0,`),bm,enc.encode('\r\nPRINT 1,1\r\n')]))}
+  return rows}
 function b64(u8){let s='';for(let i=0;i<u8.length;i+=0x8000)s+=String.fromCharCode.apply(null,u8.subarray(i,i+0x8000));return btoa(s)}
 async function temRaw(items){if(!items.length)return;if(!IS_AND){toast('In ngay chỉ chạy trên điện thoại Android có app RawBT.');return}
   if(!await temLib())return;
@@ -967,9 +970,26 @@ async function temRaw(items){if(!items.length)return;if(!IS_AND){toast('In ngay 
   const d=b64(temTspl(items));
   location.href='intent:base64,'+d+'#Intent;scheme=rawbt;package=ru.a402d.rawbtprinter;end;';
   toast('Đã gửi '+items.length+' tem sang RawBT. Chưa có RawBT: cài từ CH Play.')}
+/* v65: 🖨 IN Ở MÁY BÀN – gửi lệnh in lên máy chủ, trạm in trên máy bàn Windows tự in (dùng được trên mọi điện thoại) */
+async function temTram(items){if(!items.length)return;if(!await temLib())return;
+  const rows=temRows(items).map(b64);let n=0,seen=0;
+  for(let i=0;i<rows.length;i+=20){const r=await act('inGui',{rows:rows.slice(i,i+20),n:String(items.length)});if(!r)return;const x=r.res||{};n+=x.gui||0;seen=x.seen||seen}
+  const ok=seen&&Date.now()-seen<120000;
+  toast(ok?'🖨 Đã gửi '+items.length+' tem tới máy bàn, vài giây nữa ra tem.':'Đã gửi '+items.length+' tem. ⚠ Trạm in trên máy bàn chưa chạy (máy tắt / mất mạng?): tem sẽ in khi máy bàn bật.')}
+/* giám đốc: cài trạm in cho máy bàn Windows */
+async function tramForm(){const r=await act('inKhoa',{});if(!r)return;const x=r.res||{};S.tramKey=x.key||'';
+  const st=x.seen?(Date.now()-x.seen<120000?'<span class="ok">🟢 Đang chạy</span> (hỏi lần cuối '+esc(when(String(x.seen)))+')':'<span class="no">🔴 Không chạy</span> từ '+esc(when(String(x.seen)))):'<span class="mut">Chưa cài</span>';
+  sheet(`<h2>🖨 Trạm in (máy bàn)</h2><div>${st}</div>
+  <div class="mut" style="margin-top:8px">Máy bàn Windows cắm USB máy Xprinter, chạy ẩn một chương trình nhỏ: điện thoại bấm “In ở máy bàn” là máy bàn in ra tem. Chương trình chỉ có chìa khoá in tem, không đọc được dữ liệu khác.</div>
+  <div class="mut" style="margin-top:8px"><b>Cài (1 lần, trên máy bàn):</b> mở app này bằng Chrome trên máy bàn (nên mở cửa sổ ẩn danh) › 👤 › Trạm in › bấm “Tải bộ cài” › mở tệp PrintAgent-setup.bat (Windows hỏi thì bấm “Thêm thông tin” › “Vẫn chạy”) › chờ báo “Da cai xong”.</div>
+  <div class="btns"><button class="pri" data-act="tram-bat">⬇ Tải bộ cài (Windows)</button><button data-act="tram-thu">🖨 In thử 1 tem</button><button class="del" data-act="tram-moi">Đổi chìa khoá</button><button data-act="close">Đóng</button></div>
+  <div class="mut">Đổi chìa khoá thì phải cài lại trên máy bàn.</div>`)}
+function tramBat(){const t=($('tram-bat')||{}).textContent||'';if(!t||!S.tramKey||!API){toast('Thiếu dữ liệu bộ cài, mở lại Trạm in.');return}
+  const s=t.replace(/^\n/,'').replace('{{URL}}',API).replace('{{KEY}}',S.tramKey).replace(/\r?\n/g,'\r\n');
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'.slice(1)+s],{type:'application/octet-stream'}));a.download='PrintAgent-setup.bat';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000);toast('Đã tải PrintAgent-setup.bat')}
 /* iPhone: tạo PDF rồi mở bảng Chia sẻ (chọn 4Barcode / Phím tắt "In tem 336") */
 async function temShare(items,name){if(!items.length)return;if(!navigator.canShare)return temPdf(items,name);return temPdf(items,name,1)}
-function temBtns(act,extra){return IS_AND?`<button class="pri" data-act="${act}-raw"${extra||''}>🖨 In ngay</button><button data-act="${act}-pdf"${extra||''}>⬇ PDF</button>`:IS_IOS?`<button class="pri" data-act="${act}-share"${extra||''}>📤 In qua 4Barcode</button><button data-act="${act}-pdf"${extra||''}>⬇ PDF</button>`:`<button class="pri" data-act="${act}-pdf"${extra||''}>🖨 In tem (PDF)</button>`}
+function temBtns(act,extra){const e=extra||'';return `<button class="pri" data-act="${act}-tram"${e}>🖨 In ở máy bàn</button>`+(IS_AND?`<button data-act="${act}-raw"${e}>📱 In Bluetooth</button>`:'')+`<button data-act="${act}-pdf"${e}>⬇ PDF</button>`}
 async function temPdf(items,name,share){
   if(!window.qrcode)await loadJs(LIB.qr);if(!window.jspdf)await loadJs(LIB.pdf);
   if(!window.qrcode||!window.jspdf){toast('Không tải được bộ tạo tem (cần mạng). Thử lại.');return}
@@ -1197,14 +1217,14 @@ function rCd(){const s=S.site;return backBtn+`<div class="card"><h2>📍 Vị tr
   <div class="btns"><button class="pri" data-act="site-set">📍 Lấy vị trí hiện tại</button></div></div>
   <div class="card"><h2>📡 Bộ đếm ESP32</h2><div class="mut">Máy có bộ đếm gửi số thẳng vào app bằng khoá thiết bị. Tạo khoá: trong Apps Script chạy hàm <b>taoKhoaThietBi</b>, chép khoá trong Nhật ký thực thi vào firmware. Không dán khoá vào chat.</div></div>
   <div class="card"><h2>🗂 Danh mục</h2><div class="mut">Mã hàng theo app Tổng (cột code), mã kế toán KTO ở cột mkt, mã cũ ở cột alias. Sửa trực tiếp trong Google Sheet: NVL, SanPham (perCarton = số cái/thùng), MaKiem, DinhMuc, NhanVien, DoiTac, May; sửa xong bấm ↻ trong app. Trang CuaRa là cửa ra cho App Tổng (Claude đọc lúc 17h40), không sửa tay trừ cột trangThai.</div></div>`}
-const APPV='v64f';
+const APPV='v65';
 let SWV='…';
 function verTxt(){return `index.html ${APPV} · KhoTP.gs ${S.khov?S.khov:'chưa nối (chưa dán KhoTP mới?)'} · sw.js ${SWV}`}
 function verLoad(){try{fetch('sw.js',{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const V = '([^']+)'/);SWV=m?m[1]:'?'}).catch(()=>{})}catch(e){}}
 function acctSheet(){sheet(`<h2>👤 ${esc(S.me.name)}</h2><div class="mut">${esc(roleTxt(S.me.role))}</div><div class="mut" style="margin-top:8px">📦 Phiên bản: ${verTxt()}</div>
   ${S.me.role!=='congnhan'?`<div class="mut" style="margin-top:10px">🔀 Nguồn số liệu: <b>${SB.on()?'Supabase (thử)':'Google Sheets'}</b>${SB.on()?(SB.err?` · <span style="color:var(--bad-t)">lần trước lỗi, đã dùng Sheets: ${esc(SB.err.slice(0,80))}</span>`:(SB.last?' · tải lúc '+esc(SB.last):'')):''}. Lưu vẫn đi qua Sheets như cũ.</div><div class="btns"><button data-act="sb-src">${SB.on()?'↩️ Về Google Sheets':'⚡ Đọc từ Supabase (thử)'}</button><button data-act="sb-cmp">🔍 So sánh Sheets ↔ Supabase</button></div>`:''}
   <div class="mut" style="margin-top:10px">⏱ Đo tốc độ (10 lần gần nhất mỗi loại)</div>${perfHtml()}
-  <div class="btns" style="flex-direction:column"><button data-act="perf-copy">📋 Chép số đo</button><button data-act="perf-clear">🗑 Xoá số đo</button><button data-act="pin-form">🔑 Đổi mã đăng nhập</button><button data-act="xfer">🧭 Liên kết đăng nhập cho Safari (iPhone)</button><button class="del" data-act="logout">Thoát tài khoản trên máy này</button><button data-act="close">Đóng</button></div>`)}
+  <div class="btns" style="flex-direction:column"><button data-act="perf-copy">📋 Chép số đo</button><button data-act="perf-clear">🗑 Xoá số đo</button>${chu()?'<button data-act="tram-open">🖨 Trạm in (máy bàn)</button>':''}<button data-act="pin-form">🔑 Đổi mã đăng nhập</button><button data-act="xfer">🧭 Liên kết đăng nhập cho Safari (iPhone)</button><button class="del" data-act="logout">Thoát tài khoản trên máy này</button><button data-act="close">Đóng</button></div>`)}
 verLoad();
 
 /* ---------- 💰 LƯƠNG (v4.6, chỉ Giám đốc; dữ liệu nằm ở Luong.gs, không lưu trên máy) ---------- */
@@ -2062,11 +2082,16 @@ document.addEventListener('click',async e=>{
     case 'v-tem':{const cs=D.all?Object.keys(vtUnder(D.c)).filter(c=>c!==D.c&&vtBy(c)&&vtBy(c).active!=='0').sort():[D.c];toast('Đã thêm '+qAdd(cs.map(temV))+' tem vị trí vào hàng chờ in.');break}
     case 'in-pdf':case 'inq-pdf':temPdf(qFresh(),'tem-x336-'+S.today);break;
     case 'inq-raw':temRaw(qFresh());break;
+    case 'inq-tram':temTram(qFresh());break;
+    case 'tram-open':tramForm();break;
+    case 'tram-bat':tramBat();break;
+    case 'tram-thu':temTram([temV('T')]);break;
+    case 'tram-moi':if(confirm('Đổi chìa khoá? Trạm in đang cài sẽ ngừng, phải tải bộ cài mới và cài lại trên máy bàn.')){const r=await act('inKhoa',{moi:1});if(r)tramForm()}break;
     case 'inq-share':temShare(qFresh(),'tem-x336-'+S.today);break;
-    case 'k1-raw':case 'k1-share':{const x=S.dc.find(y=>y.id===D.id);if(x){const it=[temK(x.id,x.item,x.qty,x.ncc,x.date)];D.act==='k1-raw'?temRaw(it):temShare(it,'tem-'+x.id)}break}
+    case 'k1-raw':case 'k1-share':case 'k1-tram':{const x=S.dc.find(y=>y.id===D.id);if(x){const it=[temK(x.id,x.item,x.qty,x.ncc,x.date)];D.act==='k1-raw'?temRaw(it):D.act==='k1-tram'?temTram(it):temShare(it,'tem-'+x.id)}break}
     case 'k1-pdf':{const x=S.dc.find(y=>y.id===D.id);if(x)temPdf([temK(x.id,x.item,x.qty,x.ncc,x.date)],'tem-'+x.id);break}
-    case 'dmk-raw':case 'dmk-share':case 'dmk-pdf':{const ks=(S.dmkIds||[]).map(id=>S.dc.find(y=>y.id===id)).filter(x=>x&&x.status==='kho').map(x=>temK(x.id,x.item,x.qty,x.ncc,x.date));if(!ks.length){toast('Không còn kiện nào trong kho để in tem.');break}
-      D.act==='dmk-raw'?temRaw(ks):D.act==='dmk-share'?temShare(ks,'tem-doima'):temPdf(ks,'tem-doima');break}
+    case 'dmk-raw':case 'dmk-share':case 'dmk-pdf':case 'dmk-tram':{const ks=(S.dmkIds||[]).map(id=>S.dc.find(y=>y.id===id)).filter(x=>x&&x.status==='kho').map(x=>temK(x.id,x.item,x.qty,x.ncc,x.date));if(!ks.length){toast('Không còn kiện nào trong kho để in tem.');break}
+      D.act==='dmk-raw'?temRaw(ks):D.act==='dmk-tram'?temTram(ks):D.act==='dmk-share'?temShare(ks,'tem-doima'):temPdf(ks,'tem-doima');break}
     case 'in-clear':if(confirm('Xoá hết '+Q.length+' tem trong hàng chờ?')){Q=[];qSave();render()}break;
     case 'in-rm':Q.splice(+D.i,1);qSave();render();break;
     case 'tc-save':try{const o=temCfg();o.gap=+$('tc-gap').value||0;o.dx=+$('tc-dx').value||0;o.dy=+$('tc-dy').value||0;if($('tc-gv')){o.gv=+$('tc-gv').value||0;o.den=+$('tc-den').value||8;o.dir=+$('tc-dir').value}localStorage.setItem('x336tem',JSON.stringify(o));toast('Đã lưu căn tem.')}catch(err){}break;
@@ -2137,6 +2162,85 @@ setInterval(async()=>{if(document.hidden||!S.me||busyN>0||!SB.use()||sheetOpen()
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&S.me&&Date.now()-(S.at||0)>60000&&!sheetOpen())act('load')});
 if(!GAS&&'serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 init();
+</script>
+<script type="text/plain" id="tram-bat">
+@echo off
+chcp 65001 >nul
+title Cai dat tram in tem
+powershell -NoProfile -ExecutionPolicy Bypass -Command "$c=[IO.File]::ReadAllText('%~f0',[Text.Encoding]::UTF8); $i=$c.IndexOf('#'+'PS_BAT_DAU'); iex $c.Substring($i)"
+pause
+exit /b
+#PS_BAT_DAU
+$ErrorActionPreference = 'Stop'
+$URL = '{{URL}}'
+$KEY = '{{KEY}}'
+$dir = Join-Path $env:LOCALAPPDATA 'PrintAgent'
+New-Item -ItemType Directory -Force -Path $dir | Out-Null
+Write-Host '== Cai dat tram in tem ==' -ForegroundColor Cyan
+$ps = @(Get-Printer | Select-Object -ExpandProperty Name)
+if (-not $ps.Count) { Write-Host 'Khong thay may in nao. Cam USB may Xprinter, cai driver roi chay lai.' -ForegroundColor Red; return }
+$pick = $ps | Where-Object { $_ -match 'xprinter|xp-|4barcode|label|tem' } | Select-Object -First 1
+if (-not $pick) {
+  Write-Host 'Chon may in tem:'; for ($i = 0; $i -lt $ps.Count; $i++) { Write-Host ("  {0}. {1}" -f ($i + 1), $ps[$i]) }
+  $n = [int](Read-Host 'Go so may in roi Enter'); $pick = $ps[$n - 1]
+}
+Write-Host ('May in: ' + $pick) -ForegroundColor Green
+@{ url = $URL; key = $KEY; printer = $pick } | ConvertTo-Json | Set-Content -Encoding UTF8 (Join-Path $dir 'config.json')
+$agent = @'
+$ErrorActionPreference = 'Continue'
+$dir = Split-Path -Parent $MyInvocation.MyCommand.Path
+$cfg = Get-Content -Raw (Join-Path $dir 'config.json') | ConvertFrom-Json
+Add-Type -TypeDefinition @"
+using System; using System.Runtime.InteropServices;
+public class RawPrn {
+  [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)] public class DOCINFO { public string pDocName; public string pOutputFile; public string pDataType; }
+  [DllImport("winspool.drv", CharSet = CharSet.Unicode, SetLastError = true)] public static extern bool OpenPrinter(string n, out IntPtr h, IntPtr d);
+  [DllImport("winspool.drv", SetLastError = true)] public static extern bool ClosePrinter(IntPtr h);
+  [DllImport("winspool.drv", CharSet = CharSet.Unicode, SetLastError = true)] public static extern int StartDocPrinter(IntPtr h, int level, [In] DOCINFO di);
+  [DllImport("winspool.drv", SetLastError = true)] public static extern bool EndDocPrinter(IntPtr h);
+  [DllImport("winspool.drv", SetLastError = true)] public static extern bool StartPagePrinter(IntPtr h);
+  [DllImport("winspool.drv", SetLastError = true)] public static extern bool EndPagePrinter(IntPtr h);
+  [DllImport("winspool.drv", SetLastError = true)] public static extern bool WritePrinter(IntPtr h, byte[] b, int n, out int w);
+  public static bool Send(string p, byte[] b) {
+    IntPtr h; if (!OpenPrinter(p, out h, IntPtr.Zero)) return false;
+    var di = new DOCINFO(); di.pDocName = "Tem"; di.pDataType = "RAW"; bool ok = false;
+    if (StartDocPrinter(h, 1, di) != 0) { if (StartPagePrinter(h)) { int w; ok = WritePrinter(h, b, b.Length, out w); EndPagePrinter(h); } EndDocPrinter(h); }
+    ClosePrinter(h); return ok;
+  }
+}
+"@
+function Goi($a, $p) {
+  $b = @{ token = ''; action = $a; p = $p } | ConvertTo-Json -Compress -Depth 5
+  Invoke-RestMethod -Uri $cfg.url -Method Post -Body ([Text.Encoding]::UTF8.GetBytes($b)) -ContentType 'text/plain;charset=utf-8' -TimeoutSec 40
+}
+function Ghi($m) { $f = Join-Path $dir 'nhatky.txt'; if ((Test-Path $f) -and (Get-Item $f).Length -gt 200KB) { Remove-Item $f }; Add-Content $f ((Get-Date -Format 'dd/MM HH:mm:ss') + ' ' + $m) }
+Ghi 'Bat dau'
+while ($true) {
+  $co = $false
+  try {
+    $r = Goi 'tramLay' @{ key = $cfg.key }
+    if (-not $r.ok) { Ghi ('Loi may chu: ' + $r.err); Start-Sleep 60; continue }
+    $xong = @()
+    foreach ($j in @($r.data.jobs)) {
+      if (-not $j) { continue }
+      $co = $true
+      if ([RawPrn]::Send($cfg.printer, [Convert]::FromBase64String($j.data))) { $xong += $j.id; Ghi ('In ' + $j.id + ' (' + $j.by + ')') } else { Ghi ('KHONG IN DUOC ' + $j.id + ' - kiem tra may in ' + $cfg.printer) }
+    }
+    if ($xong.Count) { Goi 'tramXong' @{ key = $cfg.key; ids = $xong } | Out-Null }
+  } catch { Ghi ('Loi: ' + $_.Exception.Message); Start-Sleep 20 }
+  if (-not $co) { $h = (Get-Date).Hour; if ($h -ge 6 -and $h -lt 20) { Start-Sleep 4 } else { Start-Sleep 30 } }
+}
+'@
+Set-Content -Encoding UTF8 -Path (Join-Path $dir 'agent.ps1') -Value $agent
+$act = New-ScheduledTaskAction -Execute 'conhost.exe' -Argument ('--headless powershell.exe -NoProfile -ExecutionPolicy Bypass -File "' + (Join-Path $dir 'agent.ps1') + '"')
+$trg = New-ScheduledTaskTrigger -AtLogOn -User $env:USERNAME
+$set = New-ScheduledTaskSettingsSet -ExecutionTimeLimit ([TimeSpan]::Zero) -RestartCount 999 -RestartInterval (New-TimeSpan -Minutes 1) -MultipleInstances IgnoreNew -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries
+Stop-ScheduledTask -TaskName 'PrintAgent' -ErrorAction SilentlyContinue
+Register-ScheduledTask -TaskName 'PrintAgent' -Action $act -Trigger $trg -Settings $set -Force | Out-Null
+Start-ScheduledTask -TaskName 'PrintAgent'
+Write-Host 'Da cai xong. Tram in chay an, tu bat lai moi khi mo may.' -ForegroundColor Green
+Write-Host 'Tren dien thoai: Kho > In tem > bam "In o may ban" de in thu.'
+Write-Host ('Go bo: mo PowerShell, go: Unregister-ScheduledTask PrintAgent -Confirm:$false ; xoa thu muc ' + $dir)
 </script>
 </body>
 </html>

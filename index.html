@@ -609,7 +609,7 @@ function doiMaXong(ids,to,res){S.dmkIds=ids;const nk=ids.map(id=>S.dc.find(y=>y.
   ${res.dc?`<div class="mut">${res.dc} kiện đã đếm trong kiểm kê đã chốt: ghi điều chỉnh hôm nay.</div>`:''}
   ${(res.canh||[]).map(c=>`<div class="alert bad">⚠ ${esc(c)}</div>`).join('')}
   <div class="mut">Tem cũ còn in mã cũ: in lại tem rồi dán đè.</div>
-  <div class="btns">${nk?`<button class="pri" data-act="k-doima-pdf">🖨 In lại ${nk} tem (PDF)</button>`:''}<button data-act="close">Đóng</button></div>`)}
+  <div class="btns">${nk?`<span class="mut" style="width:100%">In lại ${nk} tem:</span>${temBtns('dmk')}`:''}<button data-act="close">Đóng</button></div>`)}
 function kienSheet(id){
   const x=S.dc.find(y=>y.id===id);if(!x){closeSheet();return}
   const hs=S.kls.filter(y=>y.dc===id).sort((a,b)=>b.ts-a.ts).slice(0,12);
@@ -620,7 +620,7 @@ function kienSheet(id){
   <div class="card"><div class="n" style="font-size:22px;font-weight:700">${fmtQ(x.qty)} ${esc(x.unit)}</div>
   <div>${x.status==='xuong'?'🏭 Đang ở xưởng'+(x.may?' · '+esc(x.may):''):'📍 '+esc(vtPath(x.loc))}</div><div class="mut">${x.status==='kho'?'Mã tem chỗ: '+esc(vtCode(x.loc))+' · ':''}nhập ${dmy(x.date)} bởi ${esc(x.by)}${x.ncc?' · NCC '+esc(x.ncc):''}${x.lot?' · lô '+esc(x.lot):''}${x.note?' · '+esc(x.note):''}</div></div>
   ${me?`<div class="btns">${x.status==='kho'?`<button class="pri" data-act="k-chuyen" data-id="${esc(x.id)}">↔ Chuyển chỗ</button><button class="pri" data-act="k-xuat" data-id="${esc(x.id)}">🏭 Xuất ra xưởng</button><button data-act="k-flag" data-id="${esc(x.id)}" data-on="${x.miss?'0':'1'}">${x.miss?'✅ Đã thấy lại':'⚠ Không thấy'}</button><button class="del" data-act="k-het" data-id="${esc(x.id)}">Dùng hết</button>`:`<button class="pri" data-act="k-tra" data-id="${esc(x.id)}">↩ Trả về kho / ghi còn dư</button>`}</div>`:'<div class="mut">Bạn chỉ xem kho.</div>'}
-  <div class="btns">${me?`<button class="pri" data-act="k-pdf" data-id="${esc(x.id)}">🖨 In lại tem này (PDF)</button><button data-act="k-tem" data-id="${esc(x.id)}">Đưa vào hàng chờ in</button>`:''}${x.pn?`<button data-act="pn-open" data-id="${esc(x.pn)}">🧾 ${esc(x.pn)}</button>`:''}${chu()&&x.status!=='huy'?`<button data-act="k-doima" data-id="${esc(x.id)}">✏️ Đổi mã kiện</button>`:''}</div><div class="mut" style="margin-top:6px">Mã hàng: ${esc(x.item)}${mktOf(x.item)?' · mã kế toán (KTO): '+esc(mktOf(x.item)):''}</div>
+  <div class="btns">${me?`${temBtns('k1',' data-id="'+esc(x.id)+'"')}<button data-act="k-tem" data-id="${esc(x.id)}">Đưa vào hàng chờ in</button>`:''}${x.pn?`<button data-act="pn-open" data-id="${esc(x.pn)}">🧾 ${esc(x.pn)}</button>`:''}${chu()&&x.status!=='huy'?`<button data-act="k-doima" data-id="${esc(x.id)}">✏️ Đổi mã kiện</button>`:''}</div><div class="mut" style="margin-top:6px">Mã hàng: ${esc(x.item)}${mktOf(x.item)?' · mã kế toán (KTO): '+esc(mktOf(x.item)):''}</div>
   <h2 style="font-size:17px;margin-top:14px">Lịch sử</h2>${hs.length?hs.map(h=>`<div class="row"><div class="t"><div class="n">${esc((h.note==='Hoàn tác'?'↩ Hoàn tác ':'')+(LB[h.act]||h.act))}${h.qty?' · '+fmtQ(h.qty)+' '+esc(x.unit):''}</div><div class="s">${esc(when(h.ts))} · ${esc(h.user)}${h.act==='doima'?' · '+esc(h.from)+' → '+esc(h.to)+(h.note?' · '+esc(h.note):''):(/^Đổi mã/.test(h.note||'')?' · '+esc(h.note):'')+(h.from?' · từ '+esc(vtPath(h.from)||h.from):'')+(h.to?' → '+esc(vtPath(h.to)||h.to):'')}${h.may?' · '+esc(h.may):''}</div></div></div>`).join(''):'<div class="mut">Chưa có lịch sử trong 60 ngày gần đây.</div>'}
   <div class="btns"><button data-act="close">Đóng</button></div>`);
 }
@@ -928,12 +928,13 @@ function qAdd(a){const s=new Set(Q.map(x=>x.id));let n=0;a.forEach(x=>{if(!s.has
 /* tem kiện: dòng nhỏ cuối = mã app (giống tem 30/11); QR = GBP:<mã kiện> / mã app / số lượng - NCC / ngày */
 function temK(id,item,qty,ncc,date){const n=nvlBy(item)||{},b=fmtQ(qty)+' '+(n.unit||'');return{id,a:(n.name||item),b,c:item,d:date?dmy(date)+'/'+date.slice(2,4):'',q:'GBP:'+id+'\n'+item+'\n'+b+(ncc?' - '+ncc:'')+(date?'\n'+dmy(date)+'/'+date.slice(0,4):'')}}
 function temV(code){return{id:'X336-'+code,v:1,a:code,b:vtPath(code),c:'',d:''}}
-function temCfg(){let c={};try{c=JSON.parse(localStorage.getItem('x336tem')||'{}')}catch(e){}return Object.assign({gap:2,dx:0,dy:0},c)}
+function temCfg(){let c={};try{c=JSON.parse(localStorage.getItem('x336tem')||'{}')}catch(e){}return Object.assign({gap:2,dx:0,dy:0,gv:2,den:8,dir:1},c)}
 function rIn(){const c=temCfg();
-  return `<div class="card"><h2>🖨 Hàng chờ in (${Q.length} tem)</h2><div class="mut">Tem 35×22 mm, 2 tem / hàng (Xprinter XP-420B). Bấm “Tải PDF” rồi in từ máy tính, khổ giấy đúng kích thước tem, tỷ lệ 100%.</div>
-  <div class="btns"><button class="pri" data-act="in-pdf" ${Q.length?'':'disabled'}>⬇ Tải PDF tem</button><button class="del" data-act="in-clear" ${Q.length?'':'disabled'}>Xoá hết</button></div>
+  return `<div class="card"><h2>🖨 Hàng chờ in (${Q.length} tem)</h2><div class="mut">Tem 35×22 mm, 2 tem / hàng (Xprinter). ${IS_AND?'Android: bấm “In ngay” (cần app RawBT đã nối Bluetooth với máy in).':IS_IOS?'iPhone: bấm “In qua 4Barcode” rồi chọn 4Barcode (hoặc phím tắt “In tem 336”) và bấm In.':'Máy tính: tải PDF rồi in, khổ giấy đúng kích thước tem, tỷ lệ 100%.'}</div>
+  <div class="btns">${Q.length?temBtns('inq'):''}<button class="del" data-act="in-clear" ${Q.length?'':'disabled'}>Xoá hết</button></div>
   ${Q.map((x,i)=>`<div class="row"><div class="t"><div class="n">${esc(x.v?x.a:x.id)}</div><div class="s">${esc(x.v?x.b:[x.a,x.b,x.d].filter(Boolean).join(' · '))}</div></div><button class="chip" data-act="in-rm" data-i="${i}">Bỏ</button></div>`).join('')}</div>
   <div class="card"><h2>Căn tem</h2><div class="mut">Chỉnh khi tem in bị lệch (lưu trên máy này).</div><div style="display:flex;gap:8px"><div style="flex:1"><label>Khe giữa 2 tem (mm)</label><input id="tc-gap" type="number" step="0.5" value="${c.gap}"></div><div style="flex:1"><label>Lệch ngang (mm)</label><input id="tc-dx" type="number" step="0.5" value="${c.dx}"></div><div style="flex:1"><label>Lệch dọc (mm)</label><input id="tc-dy" type="number" step="0.5" value="${c.dy}"></div></div>
+  ${IS_AND?`<div style="display:flex;gap:8px"><div style="flex:1"><label>Khe giữa 2 hàng (mm)</label><input id="tc-gv" type="number" step="0.5" value="${c.gv}"></div><div style="flex:1"><label>Độ đậm (1–15)</label><input id="tc-den" type="number" min="1" max="15" value="${c.den}"></div><div style="flex:1"><label>Chiều in</label><select id="tc-dir"><option value="1" ${+c.dir?'selected':''}>Thuận</option><option value="0" ${+c.dir?'':'selected'}>Lật ngược</option></select></div></div>`:''}
   <div class="btns"><button data-act="tc-save">Lưu căn tem</button><button data-act="in-test">In thử 1 hàng</button></div></div>`}
 /* thu nhỏ chữ tới tối đa 75%, vẫn dài thì cắt bớt (giữ chữ đủ to để in) */
 function fitFont(x,t,maxW,px,bold,keep){const f=s=>{x.font=(bold?'700 ':'500 ')+s+'px system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif'};let s=px,m=Math.ceil(px*(keep?.5:.75));
@@ -946,13 +947,37 @@ function temCanvas(it){const k=12,W=35*k,H=22*k,c=document.createElement('canvas
   if(it.v){line(it.a,46,1,6,1);const w=String(it.b).split(' › ');w.slice(-3).forEach(s=>line(s,26,0,2));line('X336',22,0)}
   else{/* giống tem GBP 30/11: ngày nhỏ – số thứ tự lớn – số lượng; mã app nhỏ */const pa=String(it.id).split('-');line(pa[0],30,1,2,1);line(String(+pa[1]||pa[1]),96,1,4,1);line(it.b,34,1,4);line(it.c,22,0)}
   return c}
-async function temPdf(items,name){
+/* v64e: 🖨 IN NGAY trên Android qua app RawBT (Bluetooth → Xprinter, lệnh TSPL, 203 dpi = 8 chấm/mm). Mỗi hàng 2 tem vẽ thành 1 ảnh đen trắng. */
+const IS_AND=/Android/i.test(navigator.userAgent),IS_IOS=/iPhone|iPad|iPod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+async function temLib(){if(!window.qrcode)await loadJs(LIB.qr);if(!window.qrcode){toast('Không tải được bộ tạo tem (cần mạng). Thử lại.');return false}
+  if(qrcode.stringToBytesFuncs&&qrcode.stringToBytesFuncs['UTF-8'])qrcode.stringToBytes=qrcode.stringToBytesFuncs['UTF-8'];return true}
+function temTspl(items){const c=temCfg(),D=8,gap=+c.gap||0,wmm=70+gap,W=Math.ceil(wmm*D/8)*8,H=22*D,wb=W/8,enc=new TextEncoder(),parts=[];
+  parts.push(enc.encode(`SIZE ${wmm} mm,22 mm\r\nGAP ${+c.gv||0} mm,0 mm\r\nDIRECTION ${+c.dir?1:0}\r\nREFERENCE 0,0\r\nDENSITY ${Math.min(15,Math.max(1,+c.den||8))}\r\nSPEED 3\r\nSET TEAR ON\r\n`));
+  for(let i=0;i<items.length;i+=2){const cv=document.createElement('canvas');cv.width=W;cv.height=H;const x=cv.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,W,H);
+    [items[i],items[i+1]].forEach((it,j)=>{if(it)x.drawImage(temCanvas(it),Math.round((j*(35+gap)+(+c.dx||0))*D),Math.round((+c.dy||0)*D),35*D,H)});
+    const px=x.getImageData(0,0,W,H).data,bm=new Uint8Array(wb*H);
+    for(let y=0;y<H;y++)for(let b=0;b<wb;b++){let v=0;for(let k=0;k<8;k++){const o=(y*W+b*8+k)*4;if(px[o]*.3+px[o+1]*.59+px[o+2]*.11>=140)v|=128>>k}bm[y*wb+b]=v}/* TSPL: bit 1 = trắng, 0 = in đen */
+    parts.push(enc.encode(`CLS\r\nBITMAP 0,0,${wb},${H},0,`),bm,enc.encode('\r\nPRINT 1,1\r\n'))}
+  const n=parts.reduce((a,p)=>a+p.length,0),all=new Uint8Array(n);let o=0;parts.forEach(p=>{all.set(p,o);o+=p.length});return all}
+function b64(u8){let s='';for(let i=0;i<u8.length;i+=0x8000)s+=String.fromCharCode.apply(null,u8.subarray(i,i+0x8000));return btoa(s)}
+async function temRaw(items){if(!items.length)return;if(!IS_AND){toast('In ngay chỉ chạy trên điện thoại Android có app RawBT.');return}
+  if(!await temLib())return;
+  const MAX=40;if(items.length>MAX){toast('Mỗi lần in tối đa '+MAX+' tem, in '+MAX+' tem đầu trước.');items=items.slice(0,MAX)}
+  const d=b64(temTspl(items));
+  location.href='intent:base64,'+d+'#Intent;scheme=rawbt;package=ru.a402d.rawbtprinter;end;';
+  toast('Đã gửi '+items.length+' tem sang RawBT. Chưa có RawBT: cài từ CH Play.')}
+/* iPhone: tạo PDF rồi mở bảng Chia sẻ (chọn 4Barcode / Phím tắt "In tem 336") */
+async function temShare(items,name){if(!items.length)return;if(!navigator.canShare)return temPdf(items,name);return temPdf(items,name,1)}
+function temBtns(act,extra){return IS_AND?`<button class="pri" data-act="${act}-raw"${extra||''}>🖨 In ngay</button><button data-act="${act}-pdf"${extra||''}>⬇ PDF</button>`:IS_IOS?`<button class="pri" data-act="${act}-share"${extra||''}>📤 In qua 4Barcode</button><button data-act="${act}-pdf"${extra||''}>⬇ PDF</button>`:`<button class="pri" data-act="${act}-pdf"${extra||''}>🖨 In tem (PDF)</button>`}
+async function temPdf(items,name,share){
   if(!window.qrcode)await loadJs(LIB.qr);if(!window.jspdf)await loadJs(LIB.pdf);
   if(!window.qrcode||!window.jspdf){toast('Không tải được bộ tạo tem (cần mạng). Thử lại.');return}
   if(qrcode.stringToBytesFuncs&&qrcode.stringToBytesFuncs['UTF-8'])qrcode.stringToBytes=qrcode.stringToBytesFuncs['UTF-8'];
   const c=temCfg(),gap=+c.gap||0,pw=70+gap,doc=new window.jspdf.jsPDF({orientation:'landscape',unit:'mm',format:[pw,22]});
   for(let i=0;i<items.length;i+=2){if(i)doc.addPage([pw,22],'landscape');[items[i],items[i+1]].forEach((it,j)=>{if(it)doc.addImage(temCanvas(it),'PNG',j*(35+gap)+(+c.dx||0),+c.dy||0,35,22)})}
-  doc.save((name||'tem-x336')+'.pdf');toast('Đã tạo PDF '+items.length+' tem.')}
+  const fn=(name||'tem-x336')+'.pdf';
+  if(share){try{const f=new File([doc.output('blob')],fn,{type:'application/pdf'});if(navigator.canShare({files:[f]})){await navigator.share({files:[f],title:fn});return}}catch(e){if(e&&e.name==='AbortError')return}}
+  doc.save(fn);toast('Đã tạo PDF '+items.length+' tem.')}
 
 /* kế hoạch */
 /* v4.9i: chưa có kế hoạch nhưng máy đang chạy thật → hiện đúng trạng thái thực tế (kế hoạch bổ sung sau) */
@@ -1171,7 +1196,7 @@ function rCd(){const s=S.site;return backBtn+`<div class="card"><h2>📍 Vị tr
   <div class="btns"><button class="pri" data-act="site-set">📍 Lấy vị trí hiện tại</button></div></div>
   <div class="card"><h2>📡 Bộ đếm ESP32</h2><div class="mut">Máy có bộ đếm gửi số thẳng vào app bằng khoá thiết bị. Tạo khoá: trong Apps Script chạy hàm <b>taoKhoaThietBi</b>, chép khoá trong Nhật ký thực thi vào firmware. Không dán khoá vào chat.</div></div>
   <div class="card"><h2>🗂 Danh mục</h2><div class="mut">Mã hàng theo app Tổng (cột code), mã kế toán KTO ở cột mkt, mã cũ ở cột alias. Sửa trực tiếp trong Google Sheet: NVL, SanPham (perCarton = số cái/thùng), MaKiem, DinhMuc, NhanVien, DoiTac, May; sửa xong bấm ↻ trong app. Trang CuaRa là cửa ra cho App Tổng (Claude đọc lúc 17h40), không sửa tay trừ cột trangThai.</div></div>`}
-const APPV='v64d';
+const APPV='v64e';
 let SWV='…';
 function verTxt(){return `index.html ${APPV} · KhoTP.gs ${S.khov?S.khov:'chưa nối (chưa dán KhoTP mới?)'} · sw.js ${SWV}`}
 function verLoad(){try{fetch('sw.js',{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const V = '([^']+)'/);SWV=m?m[1]:'?'}).catch(()=>{})}catch(e){}}
@@ -2034,11 +2059,17 @@ document.addEventListener('click',async e=>{
     case 'k-pdf':{const x=S.dc.find(y=>y.id===D.id);if(x)temPdf([temK(x.id,x.item,x.qty,x.ncc,x.date)],'tem-'+x.id);break}
     case 'k-tem':{const x=S.dc.find(y=>y.id===D.id);if(x){qAdd([temK(x.id,x.item,x.qty,x.ncc,x.date)]);toast('Đã thêm tem '+x.id+' vào hàng chờ in.')}break}
     case 'v-tem':{const cs=D.all?Object.keys(vtUnder(D.c)).filter(c=>c!==D.c&&vtBy(c)&&vtBy(c).active!=='0').sort():[D.c];toast('Đã thêm '+qAdd(cs.map(temV))+' tem vị trí vào hàng chờ in.');break}
-    case 'in-pdf':temPdf(Q,'tem-x336-'+S.today);break;
+    case 'in-pdf':case 'inq-pdf':temPdf(Q,'tem-x336-'+S.today);break;
+    case 'inq-raw':temRaw(Q);break;
+    case 'inq-share':temShare(Q,'tem-x336-'+S.today);break;
+    case 'k1-raw':case 'k1-share':{const x=S.dc.find(y=>y.id===D.id);if(x){const it=[temK(x.id,x.item,x.qty,x.ncc,x.date)];D.act==='k1-raw'?temRaw(it):temShare(it,'tem-'+x.id)}break}
+    case 'k1-pdf':{const x=S.dc.find(y=>y.id===D.id);if(x)temPdf([temK(x.id,x.item,x.qty,x.ncc,x.date)],'tem-'+x.id);break}
+    case 'dmk-raw':case 'dmk-share':case 'dmk-pdf':{const ks=(S.dmkIds||[]).map(id=>S.dc.find(y=>y.id===id)).filter(x=>x&&x.status==='kho').map(x=>temK(x.id,x.item,x.qty,x.ncc,x.date));if(!ks.length){toast('Không còn kiện nào trong kho để in tem.');break}
+      D.act==='dmk-raw'?temRaw(ks):D.act==='dmk-share'?temShare(ks,'tem-doima'):temPdf(ks,'tem-doima');break}
     case 'in-clear':if(confirm('Xoá hết '+Q.length+' tem trong hàng chờ?')){Q=[];qSave();render()}break;
     case 'in-rm':Q.splice(+D.i,1);qSave();render();break;
-    case 'tc-save':try{localStorage.setItem('x336tem',JSON.stringify({gap:+$('tc-gap').value||0,dx:+$('tc-dx').value||0,dy:+$('tc-dy').value||0}));toast('Đã lưu căn tem.')}catch(err){}break;
-    case 'in-test':temPdf(Q.length?Q.slice(0,2):[temV('T')],'tem-thu');break;
+    case 'tc-save':try{const o=temCfg();o.gap=+$('tc-gap').value||0;o.dx=+$('tc-dx').value||0;o.dy=+$('tc-dy').value||0;if($('tc-gv')){o.gv=+$('tc-gv').value||0;o.den=+$('tc-den').value||8;o.dir=+$('tc-dir').value}localStorage.setItem('x336tem',JSON.stringify(o));toast('Đã lưu căn tem.')}catch(err){}break;
+    case 'in-test':{const t=Q.length?Q.slice(0,2):[temV('T')];IS_AND?temRaw(t):temPdf(t,'tem-thu');break}
     case 'vk':S.vk=D.v;render();window.scrollTo(0,0);break;
     case 'k-open':kienSheet(D.id);break;
     case 'k-nhap':if(S.tab!=='kho'){S.tab='kho';render()}nhapForm(D.loc);break;

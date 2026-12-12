@@ -552,7 +552,7 @@ const kOpen=it=>!!(S.kex&&S.kex[it])||!!S.kq.trim();
 function kListItems(a){const g={};a.forEach(x=>{(g[x.item]=g[x.item]||[]).push(x)});
   return Object.keys(g).sort().map(it=>{const k=g[it].filter(x=>x.status==='kho'),o=kOpen(it);return `<div class="card"><h2 data-act="k-tog" data-id="${esc(it)}" style="cursor:pointer">${o?'▾':'▸'} ${esc(itemName(it))} <span class="mut" style="font-weight:400">${esc(it)} · ${k.length} kiện</span></h2>${o?(canKho()?`<div class="btns" style="margin:0 0 6px"><button class="chip" data-act="k-selall" data-id="${esc(it)}">☑ Chọn cả mã (${k.length} kiện)</button></div>`:'')+g[it].map(kRow).join(''):''}</div>`}).join('')}
 function kBar(){const n=Object.keys(S.ksel||{}).filter(i=>S.ksel[i]).length;if(!n||!canKho())return '';
-  return `<div class="card" style="border:2px solid var(--acc)"><b>Đã chọn ${n} kiện</b><label>Chuyển tới</label>${locSel('ks-to',S.lastLoc||'')}<div class="btns"><button class="pri" data-act="k-selgo">↔ Chuyển ${n} kiện</button><button data-act="k-selx">Bỏ chọn</button></div></div>`}
+  return `<div class="card" style="border:2px solid var(--acc)"><b>Đã chọn ${n} kiện</b><label>Chuyển tới</label>${locSel('ks-to',S.lastLoc||'')}<div class="btns"><button class="pri" data-act="k-selgo">↔ Chuyển ${n} kiện</button>${chu()?`<button data-act="k-doima-sel">✏️ Đổi mã ${n} kiện</button>`:''}<button data-act="k-selx">Bỏ chọn</button></div></div>`}
 function kList(){return kBar()+kList0()}
 function kList0(){
   const a=S.dc.filter(x=>(!S.knh||nhkOf(x.item)===S.knh)&&kMatch(x,S.kq.trim())).sort((p,q)=>(p.date+p.id<q.date+q.id?-1:1));
@@ -596,18 +596,32 @@ function nhapForm(loc){
   <label>Nhà cung cấp (nếu có)</label><input id="n-ncc" list="n-nl">${nccList('n-nl')}<label>Số lô / ghi chú lô</label><input id="n-lot"><label>Ghi chú</label><input id="n-note">
   <div class="btns"><button class="pri" data-act="k-nhap-save">Lưu và cấp mã</button><button data-act="close">Đóng</button></div>`);
 }
+/* v64d: ✏️ đổi mã kiện nhập nhầm (giám đốc) – giữ số kiện, in lại tem */
+function doiMaForm(ids){const ks=ids.map(id=>S.dc.find(y=>y.id===id)).filter(Boolean);if(!ks.length){toast('Chưa chọn kiện.');return}S.dmkIds=ks.map(x=>x.id);
+  sheet(`<h2>✏️ Đổi mã ${ks.length} kiện</h2>
+  <div class="mut">Dùng khi nhập nhầm mã NVL. Số kiện giữ nguyên. Nhập / xuất của kiện được sửa theo mã mới như đã nhập đúng từ đầu (kiện đã đếm trong kiểm kê đã chốt thì ghi điều chỉnh hôm nay). Xong sẽ in lại tem.</div>
+  <div class="card">${ks.map(x=>`<div>${esc(x.id)} · <b>${esc(x.item)}</b> · ${fmtQ(x.qty)} ${esc(x.unit)} · ${x.status==='kho'?'📍 '+esc(vtPath(x.loc)):x.status==='xuong'?'🏭 ở xưởng':'đã dùng hết'}</div>`).join('')}</div>
+  <label>Mã đúng</label>${nvlSel('dmk-to','')}
+  <label>Lý do</label><input id="dmk-ly" placeholder="vd: nhập nhầm mã khi nhận hàng">
+  <div class="btns"><button class="pri" data-act="k-doima-go">✏️ Đổi mã</button><button data-act="close">Đóng</button></div>`)}
+function doiMaXong(ids,to,res){S.dmkIds=ids;const nk=ids.map(id=>S.dc.find(y=>y.id===id)).filter(x=>x&&x.status==='kho').length;
+  sheet(`<h2>✓ Đã đổi ${ids.length} kiện sang ${esc(to)}</h2>
+  ${res.dc?`<div class="mut">${res.dc} kiện đã đếm trong kiểm kê đã chốt: ghi điều chỉnh hôm nay.</div>`:''}
+  ${(res.canh||[]).map(c=>`<div class="alert bad">⚠ ${esc(c)}</div>`).join('')}
+  <div class="mut">Tem cũ còn in mã cũ: in lại tem rồi dán đè.</div>
+  <div class="btns">${nk?`<button class="pri" data-act="k-doima-pdf">🖨 In lại ${nk} tem (PDF)</button>`:''}<button data-act="close">Đóng</button></div>`)}
 function kienSheet(id){
   const x=S.dc.find(y=>y.id===id);if(!x){closeSheet();return}
   const hs=S.kls.filter(y=>y.dc===id).sort((a,b)=>b.ts-a.ts).slice(0,12);
-  const LB={nhap:'Nhập kho',chuyen:'Chuyển',xuat:'Xuất ra xưởng',tra:'Trả về kho',het:'Dùng hết',khongthay:'Báo không thấy',dathay:'Báo đã thấy',hoantac:'Hoàn tác',huy:'Huỷ phiếu'};
+  const LB={nhap:'Nhập kho',chuyen:'Chuyển',xuat:'Xuất ra xưởng',tra:'Trả về kho',het:'Dùng hết',khongthay:'Báo không thấy',dathay:'Báo đã thấy',hoantac:'Hoàn tác',huy:'Huỷ phiếu',doima:'✏️ Đổi mã'};
   const me=canKho();
   sheet(`<h2>${esc(x.id)} · ${esc(itemName(x.item))}</h2>
   ${x.miss?`<div class="alert bad">⚠ Đã báo không thấy lúc ${esc(when(x.miss.split('|')[0]))} (${esc(x.miss.split('|')[1]||'')})</div>`:''}
   <div class="card"><div class="n" style="font-size:22px;font-weight:700">${fmtQ(x.qty)} ${esc(x.unit)}</div>
   <div>${x.status==='xuong'?'🏭 Đang ở xưởng'+(x.may?' · '+esc(x.may):''):'📍 '+esc(vtPath(x.loc))}</div><div class="mut">${x.status==='kho'?'Mã tem chỗ: '+esc(vtCode(x.loc))+' · ':''}nhập ${dmy(x.date)} bởi ${esc(x.by)}${x.ncc?' · NCC '+esc(x.ncc):''}${x.lot?' · lô '+esc(x.lot):''}${x.note?' · '+esc(x.note):''}</div></div>
   ${me?`<div class="btns">${x.status==='kho'?`<button class="pri" data-act="k-chuyen" data-id="${esc(x.id)}">↔ Chuyển chỗ</button><button class="pri" data-act="k-xuat" data-id="${esc(x.id)}">🏭 Xuất ra xưởng</button><button data-act="k-flag" data-id="${esc(x.id)}" data-on="${x.miss?'0':'1'}">${x.miss?'✅ Đã thấy lại':'⚠ Không thấy'}</button><button class="del" data-act="k-het" data-id="${esc(x.id)}">Dùng hết</button>`:`<button class="pri" data-act="k-tra" data-id="${esc(x.id)}">↩ Trả về kho / ghi còn dư</button>`}</div>`:'<div class="mut">Bạn chỉ xem kho.</div>'}
-  <div class="btns">${me?`<button class="pri" data-act="k-pdf" data-id="${esc(x.id)}">🖨 In lại tem này (PDF)</button><button data-act="k-tem" data-id="${esc(x.id)}">Đưa vào hàng chờ in</button>`:''}${x.pn?`<button data-act="pn-open" data-id="${esc(x.pn)}">🧾 ${esc(x.pn)}</button>`:''}</div><div class="mut" style="margin-top:6px">Mã hàng: ${esc(x.item)}${mktOf(x.item)?' · mã kế toán (KTO): '+esc(mktOf(x.item)):''}</div>
-  <h2 style="font-size:17px;margin-top:14px">Lịch sử</h2>${hs.length?hs.map(h=>`<div class="row"><div class="t"><div class="n">${esc((h.note==='Hoàn tác'?'↩ Hoàn tác ':'')+(LB[h.act]||h.act))}${h.qty?' · '+fmtQ(h.qty)+' '+esc(x.unit):''}</div><div class="s">${esc(when(h.ts))} · ${esc(h.user)}${h.from?' · từ '+esc(vtPath(h.from)||h.from):''}${h.to?' → '+esc(vtPath(h.to)||h.to):''}${h.may?' · '+esc(h.may):''}</div></div></div>`).join(''):'<div class="mut">Chưa có lịch sử trong 60 ngày gần đây.</div>'}
+  <div class="btns">${me?`<button class="pri" data-act="k-pdf" data-id="${esc(x.id)}">🖨 In lại tem này (PDF)</button><button data-act="k-tem" data-id="${esc(x.id)}">Đưa vào hàng chờ in</button>`:''}${x.pn?`<button data-act="pn-open" data-id="${esc(x.pn)}">🧾 ${esc(x.pn)}</button>`:''}${chu()&&x.status!=='huy'?`<button data-act="k-doima" data-id="${esc(x.id)}">✏️ Đổi mã kiện</button>`:''}</div><div class="mut" style="margin-top:6px">Mã hàng: ${esc(x.item)}${mktOf(x.item)?' · mã kế toán (KTO): '+esc(mktOf(x.item)):''}</div>
+  <h2 style="font-size:17px;margin-top:14px">Lịch sử</h2>${hs.length?hs.map(h=>`<div class="row"><div class="t"><div class="n">${esc((h.note==='Hoàn tác'?'↩ Hoàn tác ':'')+(LB[h.act]||h.act))}${h.qty?' · '+fmtQ(h.qty)+' '+esc(x.unit):''}</div><div class="s">${esc(when(h.ts))} · ${esc(h.user)}${h.act==='doima'?' · '+esc(h.from)+' → '+esc(h.to)+(h.note?' · '+esc(h.note):''):(/^Đổi mã/.test(h.note||'')?' · '+esc(h.note):'')+(h.from?' · từ '+esc(vtPath(h.from)||h.from):'')+(h.to?' → '+esc(vtPath(h.to)||h.to):'')}${h.may?' · '+esc(h.may):''}</div></div></div>`).join(''):'<div class="mut">Chưa có lịch sử trong 60 ngày gần đây.</div>'}
   <div class="btns"><button data-act="close">Đóng</button></div>`);
 }
 function vtForm(c,p){
@@ -1135,7 +1149,7 @@ async function duyetGo(){
   if(await act('duyet',{k:'dm',date:S.d,ids:b,kq:'duyet'}))toast('Đã xác nhận '+b.length+' dòng.');
 }
 /* nhật ký */
-const AT={slmasp:'chọn mã hàng cho số đếm máy',guianh:'gửi ảnh chứng từ',themsl:'nhập sản lượng',suasl:'sửa sản lượng',xoasl:'xoá sản lượng',themdm:'ghi dừng máy',suadm:'sửa dừng máy',xoadm:'xoá dừng máy',themkh:'lập kế hoạch',suakh:'sửa kế hoạch',xoakh:'xoá kế hoạch',duyet:'duyệt',tralai:'trả lại',vaoca:'vào ca',raca:'ra ca',themnd:'thêm người dùng',suand:'sửa người dùng',resetma:'xoá mã của',vitrixuong:'đặt vị trí xưởng',hoantac:'hoàn tác',themkien:'nhập kho',chuyenkien:'chuyển kiện',xuatkien:'xuất kho ra xưởng',trakien:'trả kiện về kho',hetkien:'ghi dùng hết',khongthay:'báo không thấy kiện',dathay:'báo đã thấy kiện',themvt:'thêm vị trí',suavt:'sửa vị trí',themphieu:'lập phiếu nhập',huyphieu:'huỷ phiếu nhập',xephang:'xếp hàng',modot:'mở đợt kiểm kê',chotdot:'chốt đợt kiểm kê',kiemke:'ghi kiểm kê',napgoc:'nạp tồn gốc',xuatsx:'xuất kho vào SX',huypx:'huỷ phiếu xuất SX',roinhap:'nhập hàng rời',roixuat:'xuất hàng rời',roidem:'kiểm lại tồn',roihuy:'huỷ dòng hàng rời'};
+const AT={doima:'đổi mã kiện',slmasp:'chọn mã hàng cho số đếm máy',guianh:'gửi ảnh chứng từ',themsl:'nhập sản lượng',suasl:'sửa sản lượng',xoasl:'xoá sản lượng',themdm:'ghi dừng máy',suadm:'sửa dừng máy',xoadm:'xoá dừng máy',themkh:'lập kế hoạch',suakh:'sửa kế hoạch',xoakh:'xoá kế hoạch',duyet:'duyệt',tralai:'trả lại',vaoca:'vào ca',raca:'ra ca',themnd:'thêm người dùng',suand:'sửa người dùng',resetma:'xoá mã của',vitrixuong:'đặt vị trí xưởng',hoantac:'hoàn tác',themkien:'nhập kho',chuyenkien:'chuyển kiện',xuatkien:'xuất kho ra xưởng',trakien:'trả kiện về kho',hetkien:'ghi dùng hết',khongthay:'báo không thấy kiện',dathay:'báo đã thấy kiện',themvt:'thêm vị trí',suavt:'sửa vị trí',themphieu:'lập phiếu nhập',huyphieu:'huỷ phiếu nhập',xephang:'xếp hàng',modot:'mở đợt kiểm kê',chotdot:'chốt đợt kiểm kê',kiemke:'ghi kiểm kê',napgoc:'nạp tồn gốc',xuatsx:'xuất kho vào SX',huypx:'huỷ phiếu xuất SX',roinhap:'nhập hàng rời',roixuat:'xuất hàng rời',roidem:'kiểm lại tồn',roihuy:'huỷ dòng hàng rời'};
 function rNk(){return backBtn+`<div class="card"><h2>📜 Nhật ký${ql()?'':' của bạn'}</h2>${S.logs.length?S.logs.map(g=>`<div class="row"><div class="t"><div class="n">${esc(g.user)} ${esc(AT[g.act]||g.act)} · ${esc(g.name)}</div><div class="s">${g.note?esc(g.note)+' · ':''}${when(g.ts)}</div></div>${g.canUndo?`<button class="chip" data-act="undo" data-ts="${esc(g.ts)}" data-k="${esc(g.key)}">Hoàn tác</button>`:''}</div>`).join(''):'<div class="mut">Chưa có.</div>'}</div>`}
 /* người dùng (chủ) – gắn mã nhân viên (trang NhanVien, dùng chung chấm công / lương / BHXH) */
 const nvBy=m=>(S.nv||[]).find(x=>x.manv===m)||null;
@@ -1157,7 +1171,7 @@ function rCd(){const s=S.site;return backBtn+`<div class="card"><h2>📍 Vị tr
   <div class="btns"><button class="pri" data-act="site-set">📍 Lấy vị trí hiện tại</button></div></div>
   <div class="card"><h2>📡 Bộ đếm ESP32</h2><div class="mut">Máy có bộ đếm gửi số thẳng vào app bằng khoá thiết bị. Tạo khoá: trong Apps Script chạy hàm <b>taoKhoaThietBi</b>, chép khoá trong Nhật ký thực thi vào firmware. Không dán khoá vào chat.</div></div>
   <div class="card"><h2>🗂 Danh mục</h2><div class="mut">Mã hàng theo app Tổng (cột code), mã kế toán KTO ở cột mkt, mã cũ ở cột alias. Sửa trực tiếp trong Google Sheet: NVL, SanPham (perCarton = số cái/thùng), MaKiem, DinhMuc, NhanVien, DoiTac, May; sửa xong bấm ↻ trong app. Trang CuaRa là cửa ra cho App Tổng (Claude đọc lúc 17h40), không sửa tay trừ cột trangThai.</div></div>`}
-const APPV='v64c';
+const APPV='v64d';
 let SWV='…';
 function verTxt(){return `index.html ${APPV} · KhoTP.gs ${S.khov?S.khov:'chưa nối (chưa dán KhoTP mới?)'} · sw.js ${SWV}`}
 function verLoad(){try{fetch('sw.js',{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const V = '([^']+)'/);SWV=m?m[1]:'?'}).catch(()=>{})}catch(e){}}
@@ -1942,6 +1956,17 @@ document.addEventListener('click',async e=>{
     case 'k-sel':S.ksel=S.ksel||{};S.ksel[D.id]=!S.ksel[D.id];render();break;
     case 'k-selall':{S.ksel=S.ksel||{};const ks=S.dc.filter(x=>x.item===D.id&&x.status==='kho');const all=ks.every(x=>S.ksel[x.id]);ks.forEach(x=>S.ksel[x.id]=!all);render();break}
     case 'k-selx':S.ksel={};render();break;
+    case 'k-doima-sel':doiMaForm(Object.keys(S.ksel||{}).filter(i=>S.ksel[i]));break;
+    case 'k-doima':doiMaForm([D.id]);break;
+    case 'k-doima-go':{const ids=S.dmkIds||[],to=$('dmk-to').value,ly=$('dmk-ly').value.trim();
+      if(!ids.length){closeSheet();break}if(!to){toast('Chọn mã đúng.');break}if(!ly){toast('Ghi lý do đổi mã.');break}
+      if(!confirm('Đổi '+ids.length+' kiện sang mã '+to+'?'))break;
+      const bk=ids.map(id=>S.dc.find(y=>y.id===id)).filter(Boolean).map(x=>[x,x.item]);
+      bk.forEach(([x])=>x.item=to);closeSheet();render();toast('Đang đổi mã…');
+      const r=await act('khDoiMa',{ids,to,ly});
+      if(!r){bk.forEach(([x,o])=>x.item=o);render();break}
+      S.ksel={};doiMaXong(ids,to,(r&&r.res)||{});break}
+    case 'k-doima-pdf':{const ks=(S.dmkIds||[]).map(id=>S.dc.find(y=>y.id===id)).filter(x=>x&&x.status==='kho');if(ks.length)temPdf(ks.map(x=>temK(x.id,x.item,x.qty,x.ncc,x.date)),'tem-doima-'+ks[0].id);else toast('Không còn kiện nào trong kho để in tem.');break}
     case 'k-selgo':{const ids=Object.keys(S.ksel||{}).filter(i=>S.ksel[i]),to=$('ks-to').value;if(!ids.length||!to){toast('Chọn chỗ để.');break}
       if(await act('khChuyenN',{ids,to})){S.ksel={};S.lastLoc=to;toast('Đã chuyển '+ids.length+' kiện vào '+vtPath(to)+'.')}break}
     case 'xw-open':S.xwsel={};xwForm();break;

@@ -478,7 +478,7 @@ function rHome(){
   return `<div class="hello"><b>Chào ${esc(me.name)}</b> <span class="mut">${roleTxt(me.role)?'· '+esc(roleTxt(me.role))+' ':''}· ${esc(dLabel(t))}</span><div class="mut" style="font-size:13px">Số liệu lúc <span class="num">${S.at?hmOf(S.at):'…'}</span> · bấm ↻ để cập nhật</div></div>
   ${uiKpi(t,ls,al)}
   ${di?`<div class="alert info">${esc(DAYK[di.sp]||'')}${di.note?' · '+esc(di.note):''}${di.sp==='DON'?'<br>Vẫn chấm công như bình thường.':''}</div>`:''}<div id="ui-al">${al.join('')}</div>
-  <h2 style="font-size:18px;margin:4px 2px 8px">Đang chạy hôm nay</h2>
+  <h2 style="font-size:18px;margin:4px 2px 8px">Sản xuất hôm nay</h2>
   ${ls.length?ls.map(l=>lineCard(t,l,'')).join(''):(di?'':`<div class="card mut">Chưa có chuyền nào đang chạy. Chuyền không chạy xem trong 📋 Kế hoạch.</div>`)}
   <div class="tiles">
     <button class="tile" data-act="go" data-t="cc"><b><svg class="ic" viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></b>Chấm công</button>

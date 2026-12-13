@@ -1255,7 +1255,7 @@ function rCd(){const s=S.site;return backBtn+`<div class="card"><h2>📍 Vị tr
   <div class="btns"><button class="pri" data-act="site-set">📍 Lấy vị trí hiện tại</button></div></div>
   <div class="card"><h2>📡 Bộ đếm ESP32</h2><div class="mut">Máy có bộ đếm gửi số thẳng vào app bằng khoá thiết bị. Tạo khoá: trong Apps Script chạy hàm <b>taoKhoaThietBi</b>, chép khoá trong Nhật ký thực thi vào firmware. Không dán khoá vào chat.</div></div>
   <div class="card"><h2>🗂 Danh mục</h2><div class="mut">Mã hàng theo app Tổng (cột code), mã kế toán KTO ở cột mkt, mã cũ ở cột alias. Sửa trực tiếp trong Google Sheet: NVL, SanPham (perCarton = số cái/thùng), MaKiem, DinhMuc, NhanVien, DoiTac, May; sửa xong bấm ↻ trong app. Trang CuaRa là cửa ra cho App Tổng (Claude đọc lúc 17h40), không sửa tay trừ cột trangThai.</div></div>`}
-const APPV='v77';
+const APPV='v78';
 let SWV='…';
 function verTxt(){return `index.html ${APPV} · KhoTP.gs ${S.khov?S.khov:'chưa nối (chưa dán KhoTP mới?)'} · sw.js ${SWV}`}
 function verLoad(){try{fetch('sw.js',{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const V = '([^']+)'/);SWV=m?m[1]:'?'}).catch(()=>{})}catch(e){}}
@@ -1574,34 +1574,24 @@ document.addEventListener('click',async e=>{
   }});
 /* ---- v4.9j: trang sau “Chức năng khác” — mở bằng mã (PIN của chính người dùng) ---- */
 const moreOk=()=>!!S.moreAt&&Date.now()-S.moreAt<300000; /* v72: tự khoá sau 5 phút */
-/* ---- v77: 💰 TÀI CHÍNH (chỉ giám đốc) · mã tài chính riêng từng người · tự khoá 5 phút · Phải trả NCC ---- */
-const TCE={TCPIN:'Sai mã tài chính.',TCNEW:'Bạn chưa đặt mã tài chính.',LOCK:'Sai mã 5 lần, khoá 10 phút.',PIN:'Sai mã đăng nhập app.',ROLE:'Chỉ giám đốc mở được mục này.',GONE:'Hoá đơn không còn, đã tải lại.'};
+/* ---- v78: 💰 TÀI CHÍNH (chỉ giám đốc) · nằm trong "Khác" (dùng chung mã của Khác, tự khoá 5 phút không dùng) · Phải trả NCC ---- */
+const TCE={ROLE:'Chỉ giám đốc mở được mục này.',GONE:'Hoá đơn không còn, đã tải lại.'};
 S.tc={};
-const tcOn=()=>!!(S.tc&&S.tc.tk&&Date.now()-(S.tc.at||0)<300000);
-setInterval(()=>{if(S.tc&&S.tc.tk&&!tcOn()){S.tc={co:true};if(S.tab==='tc')render()}},10000);
+setInterval(()=>{if(S.tab==='tc'&&!moreOk()){S.tc={};render()}},10000);
 async function tcCall(a,p){busy(1);try{
-  const r=await callOnce(a,Object.assign({tk:S.tc.tk||'',_rid:Date.now().toString(36)+Math.random().toString(36).slice(2,8)},p||{}),true);
-  if(r&&r.tk){S.tc.tk=r.tk;S.tc.co=true}
+  if(moreOk())S.moreAt=Date.now(); /* còn dùng thì gia hạn 5 phút */
+  const r=await callOnce(a,Object.assign({_rid:Date.now().toString(36)+Math.random().toString(36).slice(2,8)},p||{}),true);
   if(r&&r.hd)S.tc.d=r;
-  if(S.tc.tk)S.tc.at=Date.now();
   return r||{}}
- catch(e){const m=String((e&&e.message)||e);if(m==='TCLOCK'){S.tc={co:true};render();toast('Mục tài chính đã tự khoá. Nhập lại mã.');return null}
+ catch(e){const m=String((e&&e.message)||e);
   toast(TCE[m]||('Không thực hiện được: '+m));return null}
  finally{busy(-1)}}
 const tcCon=h=>Math.max(0,(+h.tong||0)-(+h.daTra||0));
 const tcKey=h=>String(h.mst||h.ncc||'').trim().toUpperCase();
 function rTc(){
   if(!chu())return backBtn+'<div class="card mut">Mục này chỉ dành cho giám đốc.</div>';
-  if(!tcOn()){
-    if(S.tc.co===undefined){S.tc.co=null;tcCall('tcCo',{}).then(r=>{S.tc.co=!!(r&&r.co);render()});}
-    if(S.tc.co===null)return backBtn+'<div class="card mut">Đang kiểm tra…</div>';
-    if(!S.tc.co)return backBtn+`<div class="card"><h2>💰 Đặt mã tài chính</h2><div class="mut">Mã riêng của bạn để mở mục Tài chính, 4–8 chữ số, KHÁC mã đăng nhập. Đặt một lần, sau này chỉ nhập mã này.</div>
-      <label>Mã đăng nhập app hiện tại (để xác nhận)</label><input id="tc-l" type="password" autocomplete="off">
-      <label>Mã tài chính mới</label><input id="tc-p1" type="password" inputmode="numeric" autocomplete="off">
-      <label>Nhập lại mã tài chính</label><input id="tc-p2" type="password" inputmode="numeric" autocomplete="off">
-      <div class="btns"><button class="pri" data-act="tc-dat">Lưu mã</button></div></div>`;
-    return backBtn+`<div class="card"><h2>🔒 Tài chính</h2><div class="mut">Nhập mã tài chính của bạn. Tự khoá sau 5 phút không dùng.</div><input id="tc-pin" type="password" inputmode="numeric" autocomplete="off" placeholder="Mã tài chính" style="font-size:22px;text-align:center;margin-top:8px"><div class="btns"><button class="pri" data-act="tc-mo">Mở</button><button data-act="tc-doi">Quên / đổi mã</button></div></div>`}
-  const d=S.tc.d;if(!d){tcCall('tcLoad',{}).then(()=>render());return backBtn+'<div class="card mut">Đang tải…</div>'}
+  if(!moreOk())return rMore(); /* chưa mở Khác hoặc đã tự khoá: hỏi mã của Khác */
+  const d=S.tc.d;if(!d){if(!S.tc.ld){S.tc.ld=1;tcCall('tcLoad',{mo:1}).then(()=>{S.tc.ld=0;render()})}return backBtn+'<div class="card mut">Đang tải…</div>'}
   const td=S.today,in7=sbAdd(td,7),hd=d.hd||[],open=hd.filter(h=>h.tt!=='xong');
   const qh=open.filter(h=>h.han<td),sap=open.filter(h=>h.han>=td&&h.han<=in7),thieu=hd.filter(h=>h.xml!=='1');
   const sum=a=>a.reduce((t,h)=>t+tcCon(h),0),f=S.tc.f||'mo';
@@ -1618,7 +1608,7 @@ function rTc(){
      ${kpi(fmtN(sum(open)),'còn phải trả ('+open.length+' HĐ)')}${kpi(fmtN(sum(qh)),'quá hạn ('+qh.length+' HĐ)',qh.length?'#B91C1C':'')}${kpi(fmtN(sum(sap)),'đến hạn trong 7 ngày ('+sap.length+')',sap.length?'#C2410C':'')}${kpi(thieu.length,'hoá đơn thiếu XML',thieu.length?'#C2410C':'')}</div></div>
    <div class="card"><div class="btns">${chip('mo','Chưa trả xong')}${chip('qh','Quá hạn')}${chip('xong','Đã trả')}${chip('all','Tất cả')}</div>
    ${Object.keys(g).length?Object.keys(g).map(k=>`<div style="margin-top:10px;border-top:1px solid var(--line);padding-top:8px"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><b>${esc(g[k][0].ncc||k)}</b><span class="mut" style="font-size:13px">hạn TT ${hanSel(k)}</span></div>${g[k].map(row).join('')}</div>`).join(''):'<div class="mut">Không có hoá đơn.</div>'}</div>
-   <div class="btns"><button data-act="tc-quet">🔄 Đọc XML ngay</button><button data-act="tc-them">＋ HĐ chỉ có PDF</button><button data-act="tc-khoa">🔒 Khoá</button></div>
+   <div class="btns"><button data-act="tc-quet">🔄 Đọc XML ngay</button><button data-act="tc-them">＋ HĐ chỉ có PDF</button><button data-act="more-lock">🔒 Khoá</button></div>
    <div class="mut" style="font-size:12px;margin:6px 2px">XML lấy từ thư mục Drive "HĐơn đầu vào XML", tự đọc 7 giờ sáng mỗi ngày.${d.quet?' Lần đọc gần nhất: '+esc(d.quet):''}</div>`}
 function tcTraForm(id){const h=(S.tc.d.hd||[]).find(x=>x.id===id);if(!h)return;const con=tcCon(h);
   sheet(`<h2>💵 Ghi trả · HĐ ${esc(h.so)}</h2><div class="mut">${esc(h.ncc)} · tổng ${fmtN(h.tong)} · còn ${fmtN(con)}</div>
@@ -1633,18 +1623,13 @@ const tcNum=v=>String(v||'').replace(/[.\s,]/g,'');
 document.addEventListener('change',async e=>{const s=e.target.closest('[data-act="tc-han"]');if(!s)return;
   const r=await tcCall('tcHan',{k:s.dataset.k,n:+s.value});if(r)toast('Đã đổi hạn thanh toán của NCC này: '+s.value+' ngày.');render()});
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-act^="tc-"]');if(!b)return;const a=b.dataset.act,v=id=>(($(id)||{}).value||'').trim();
-  if(a==='tc-f'){S.tc.f=b.dataset.f;S.tc.at=Date.now();render();return}
-  if(a==='tc-mo'){const pin=v('tc-pin');if(!pin){toast('Nhập mã tài chính.');return}const r=await tcCall('tcMo',{pin});if(r&&r.tk){S.tc.d=null;render()}return}
-  if(a==='tc-doi'){S.tc={co:false};render();return}
-  if(a==='tc-dat'){const l=v('tc-l'),p1=v('tc-p1'),p2=v('tc-p2');if(!/^\d{4,8}$/.test(p1)){toast('Mã tài chính: 4–8 chữ số.');return}if(p1!==p2){toast('Hai lần nhập mã không giống nhau.');return}
-    const r=await tcCall('tcDat',{login:l,pin:p1});if(r&&r.tk){toast('Đã lưu mã tài chính.');S.tc.d=null;render()}return}
-  if(a==='tc-khoa'){await tcCall('tcKhoa',{});S.tc={co:true};render();return}
+  if(a==='tc-f'){S.tc.f=b.dataset.f;S.moreAt=Date.now();render();return}
   if(a==='tc-quet'){const r=await tcCall('tcQuet',{});if(r&&r.res)toast('Đã đọc XML: thêm '+r.res.them+' hoá đơn'+(r.res.loi&&r.res.loi.length?' · không đọc được: '+r.res.loi.join(', '):''));render();return}
-  if(a==='tc-tra'){S.tc.at=Date.now();tcTraForm(b.dataset.id);return}
+  if(a==='tc-tra'){S.moreAt=Date.now();tcTraForm(b.dataset.id);return}
   if(a==='tc-tra-go'){const r=await tcCall('tcTra',{id:b.dataset.id,tien:tcNum(v('tc-tien')),ht:v('tc-ht'),ngay:v('tc-ngay'),note:v('tc-note')});if(r){closeSheet();toast('Đã ghi trả.');render()}return}
   if(a==='tc-botra'){if(b.dataset.ok!=='1'){b.dataset.ok='1';b.textContent='Bấm lần nữa để bỏ số đã trả';return}const r=await tcCall('tcBoTra',{id:b.dataset.id});if(r){toast('Đã đưa hoá đơn về chưa trả.');render()}return}
   if(a==='tc-xoa'){if(b.dataset.ok!=='1'){b.dataset.ok='1';b.textContent='Bấm lần nữa để xoá';return}const r=await tcCall('tcXoa',{id:b.dataset.id});if(r){toast('Đã xoá.');render()}return}
-  if(a==='tc-them'){S.tc.at=Date.now();tcThemForm();return}
+  if(a==='tc-them'){S.moreAt=Date.now();tcThemForm();return}
   if(a==='tc-them-go'){const r=await tcCall('tcThem',{ncc:v('tc-ncc'),mst:v('tc-mst'),khhd:v('tc-kh'),so:v('tc-so'),ngay:v('tc-ng'),tong:tcNum(v('tc-tong')),note:v('tc-gc')});if(r){closeSheet();toast('Đã thêm hoá đơn (thiếu XML).');render()}return}
 });
 function rMore(){

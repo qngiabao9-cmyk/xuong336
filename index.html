@@ -185,7 +185,7 @@ function hideSplash(){const s=$('splash');if(s)s.remove()}
 
 /* ---------- gọi máy chủ ---------- */
 let busyN=0;function busy(d){busyN=Math.max(0,busyN+d);$('reload').classList.toggle('busy',!!busyN)}
-const READ_A={ndGet:1,ver:1,who:1,load:1,ping:1,hh:1,lgLoad:1,akLoad:1,anhGet:1,supaPhien:1,supaIot:1,hb:1,hbList:1};
+const READ_A={ndGet:1,ver:1,who:1,load:1,ping:1,hh:1,lgLoad:1,akLoad:1,anhGet:1,supaPhien:1,supaIot:1,hb:1,hbList:1,ksGet:1};
 function callOnce(action,p,noSb){if(!READ_A[action])p=Object.assign({_lite:1,_part:1},p||{});
   if(!noSb&&SB.direct(action,p)){const d=SB.DIRECT[action]||['dc','app_act',action];return SB.rpc(d[1],d[2]?{a:d[2],p:p||{}}:{p:p||{}}).then(res=>{if(/^(kkSave|kdSave|kdChot)$/.test(action)){S.kkAt=0;setTimeout(kkEnsure,300)}return res&&res.dup?{lite:1,res:{dup:1}}:{lite:1,res}}).catch(e=>{const m=String(e.message);if(m==='OFF'){SB.own={};return callOnce(action,p,1)}if(m==='SHEETS')return callOnce(action,p,1);throw e})}
   return new Promise((ok,no)=>{
@@ -248,7 +248,7 @@ const SB={T:{},XV:{},sess:null,pv:null,last:'',err:'',
     if(r.status===401&&!again)return SB.rpc(fn,body,true);
     const j=await r.json().catch(()=>null);if(!r.ok)throw new Error((j&&j.message)||('Supabase '+r.status));return j},
   /* thao tác đã chuyển gốc sang Supabase: app gọi thẳng hàm Supabase (nhanh), không qua Apps Script */
-  DIRECT:{ccPunch:['cc','cc_punch'],
+  DIRECT:{ccPunch:['cc','cc_punch'],ksGet:['dc','app_act','ksGet'],ksKhoa:['dc','app_act','ksKhoa'],choDuyet:['dc','app_act','choDuyet'],
     khSave:['kh','app_act','khSave'],khDel:['kh','app_act','khDel'],khCopy:['kh','app_act','khCopy'],
     slSave:['sl','app_act','slSave'],slDel:['sl','app_act','slDel'],slSp:['sl','app_act','slSp'],loiSave:['sl','app_act','loiSave'],
     dmSave:['dm','app_act','dmSave'],dmDel:['dm','app_act','dmDel'],duyet:['sl','app_act','duyet'],doiHang:['dg','app_act','doiHang'],
@@ -371,8 +371,9 @@ function apply(d){
   $('acc').hidden=!S.me;banner('');hideSplash();render();ndSync();
 }
 async function act(action,p){
-  try{const r=await call(action,p);apply(r);return r||true}
+  try{const r=await call(action,p);apply(r);if(r&&r.res&&r.res.cho){S.ksAt=0;setTimeout(()=>toast('⏳ Vượt ngưỡng: đã gửi A / C.P duyệt, chưa ghi vào sổ.'),400)}return r||true}
   catch(e){const m=String((e&&e.message)||e);
+    if(/^KHOA:/.test(m)){if(chu()){const ly=prompt(m.slice(5)+'\n\nLý do sửa:');if(ly&&ly.trim())return act(action,Object.assign({},p||{},{lyKs:ly.trim()}));toast('Chưa ghi: cần lý do để sửa tháng đã khóa.')}else toast(m.slice(5));return false}
     if(!READ_A[action]&&/kết nối/i.test(m)){toast('Mạng chập chờn, chưa chắc đã lưu. Đang kiểm tra lại…');setTimeout(()=>act('load').then(ok=>{if(ok)toast('Đã tải lại. Xem dòng vừa nhập đã có chưa rồi hãy nhập lại.')}),2000)}
     else fail(e);return false}
 }
@@ -480,7 +481,7 @@ function rHome(){
   const di=dayInfo(t),nghi=di&&di.sp==='NGHI',ls=lines().filter(l=>slAt(t,l).length); /* v4.9j: trang chính chỉ hiện chuyền đang chạy; chuyền không chạy xem trong Kế hoạch */
   return `<div class="hello"><b>Chào ${esc(me.name)}</b> <span class="mut">${roleTxt(me.role)?'· '+esc(roleTxt(me.role))+' ':''}· ${esc(dLabel(t))}</span><div class="mut" style="font-size:13px">Số liệu lúc <span class="num">${S.at?hmOf(S.at):'…'}</span> · bấm ↻ để cập nhật</div></div>
   ${uiKpi(t,ls,al)}
-  ${onStrip()}
+  ${onStrip()}${ksCard()}
   ${di?`<div class="alert info">${esc(DAYK[di.sp]||'')}${di.note?' · '+esc(di.note):''}${di.sp==='DON'?'<br>Vẫn chấm công như bình thường.':''}</div>`:''}<div id="ui-al">${al.join('')}</div>
   <h2 style="font-size:18px;margin:4px 2px 8px">Sản xuất hôm nay</h2>
   ${ls.length?ls.map(l=>lineCard(t,l,'')).join(''):(di?'':`<div class="card mut">Chưa có chuyền nào đang chạy. Chuyền không chạy xem trong 📋 Kế hoạch.</div>`)}
@@ -1226,6 +1227,25 @@ async function onFetch(){if(!chu()){S.onl=null;return}S.onlAt=Date.now();
   const nw=JSON.stringify(S.onl);if(nw!==S.onlSig){S.onlSig=nw;if(S.tab==='nk'||S.tab==='home')render()}}
 setInterval(()=>{if((S.tab==='nk'||S.tab==='home')&&chu()&&!document.hidden&&Date.now()-(S.onlAt||0)>20000)onFetch()},5000);
 /* v74: dải "ai đang online" ngay trang chính (giám đốc) */
+/* v84: khóa sổ tháng + duyệt hai lớp (SQL 08, Supabase) */
+function ksFetch(){S.ksAt=Date.now();call('ksGet',{}).then(r=>{const v=r&&r.res?r.res:r;if(v&&v.cho){S.ks=v;if(S.tab==='home')render()}}).catch(()=>{})}
+const ymPrev=()=>{const d=new Date(Date.now()+7*3600e3);d.setUTCDate(1);d.setUTCMonth(d.getUTCMonth()-1);return d.toISOString().slice(0,7)};
+const ymTxt=ym=>ym?('tháng '+(+ym.slice(5))+'/'+ym.slice(0,4)):'';
+function ksCard(){if(!S.me)return '';const K=S.ks,c=chu(),mine=K&&K.cho.some(x=>x.status==='cho');
+  if(!S.ksAt||Date.now()-S.ksAt>(c||mine?20000:120000))setTimeout(ksFetch,0);if(!K)return '';
+  const cho=K.cho.filter(x=>x.status==='cho'),xong=K.cho.filter(x=>x.status!=='cho').slice(0,c?5:3);
+  if(!c&&!cho.length&&!xong.length)return '';
+  const row=x=>`<div class="row"><div class="t"><div class="n">${esc(x.mota)}</div><div class="s">${esc(x.name)} · ${esc(when(x.ts))}${x.status!=='cho'?` · ${x.status==='ok'?'✅ đã duyệt':'✕ từ chối'} bởi ${esc(x.by)}${x.kq?' ('+esc(x.kq)+')':''}`:''}</div>${c&&x.status==='cho'?`<div class="btns"><button class="pri" data-act="cho-ok" data-id="${esc(x.id)}">✅ Duyệt</button><button class="del" data-act="cho-no" data-id="${esc(x.id)}">✕ Từ chối</button></div>`:''}</div></div>`;
+  const pv=ymPrev();
+  return `<div class="card"><h2>${cho.length?'⏳ Chờ duyệt ('+cho.length+')':'🔒 Sổ kho'}</h2>${cho.map(row).join('')}
+  ${c?`<div class="mut">Sổ kho ${K.khoaso?'đã khóa đến hết <b>'+esc(ymTxt(K.khoaso))+'</b>':'chưa khóa tháng nào'}. Thủ kho / tổ trưởng: hết kiện hoặc xuất rời trên ${K.kg} kg (hoặc ${K.cai} đơn vị khác) phải chờ duyệt.</div><div class="btns">${K.khoaso<pv?`<button data-act="ks-khoa" data-ym="${pv}">🔒 Khóa sổ ${esc(ymTxt(pv))}</button>`:''}${K.khoaso?`<button data-act="ks-mo">Mở lại tháng đã khóa</button>`:''}</div>`:''}
+  ${xong.length?`<details><summary>Đã xử lý gần đây (${xong.length})</summary>${xong.map(row).join('')}</details>`:''}</div>`}
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-act="cho-ok"],[data-act="cho-no"],[data-act="ks-khoa"],[data-act="ks-mo"]');if(!b)return;const a=b.dataset.act;
+  if(a==='cho-ok'||a==='cho-no'){const okk=a==='cho-ok';const ly=okk?'':prompt('Lý do từ chối (không bắt buộc):');if(ly===null)return;
+    if(okk&&!confirm('Duyệt và ghi vào sổ ngay?'))return;b.disabled=true;const r=await act('choDuyet',{id:b.dataset.id,ok:okk?1:0,ly:ly||''});if(r){toast(okk?'✅ Đã duyệt, đã ghi sổ.':'Đã từ chối.')}S.ksAt=0;ksFetch();return}
+  if(a==='ks-khoa'){const ym=b.dataset.ym;if(!confirm('Khóa sổ kho đến hết '+ymTxt(ym)+'?\nSau khi khóa: thủ kho, tổ trưởng không sửa được số của tháng này; A / C.P sửa phải ghi lý do.'))return;const r=await act('ksKhoa',{ym});if(r)toast('🔒 Đã khóa sổ '+ymTxt(ym));S.ksAt=0;ksFetch();return}
+  if(a==='ks-mo'){const ym=prompt('Khóa đến hết tháng nào? (YYYY-MM; để trống = mở hết)',S.ks&&S.ks.khoaso?(()=>{const d=new Date(S.ks.khoaso+'-15');d.setMonth(d.getMonth()-1);return d.toISOString().slice(0,7)})():'');if(ym===null)return;
+    const ly=prompt('Lý do mở lại:');if(!ly||!ly.trim()){toast('Cần ghi lý do.');return}const r=await act('ksKhoa',{ym:ym.trim(),ly:ly.trim()});if(r)toast('Đã đổi khóa sổ.');S.ksAt=0;ksFetch()}});
 function onStrip(){if(!chu())return '';if(!S.onlAt||Date.now()-S.onlAt>20000){S.onlAt=Date.now();setTimeout(onFetch,0)}
   if(S.onl===null)return '<div class="mut" style="font-size:13px;margin:4px 2px">🟢 Bật “⚡ Đọc từ Supabase” ở 👤 để thấy ai đang online.</div>';
   const a=S.onl||[];return `<div class="card" data-act="go" data-t="nk" style="padding:8px 12px;cursor:pointer"><div style="font-size:13px"><b>🟢 Đang online (${a.length})</b>: ${a.length?a.map(o=>`<span style="white-space:nowrap">${esc(o.name)} <span class="mut">(${esc(TABN[o.tab]||o.tab||'app')})</span></span>`).join(' · '):'<span class="mut">chưa thấy ai</span>'}</div></div>`}
@@ -1264,7 +1284,7 @@ function rCd(){const s=S.site;return backBtn+`<div class="card"><h2>📍 Vị tr
   <div class="btns"><button class="pri" data-act="site-set">📍 Lấy vị trí hiện tại</button></div></div>
   <div class="card"><h2>📡 Bộ đếm ESP32</h2><div class="mut">Máy có bộ đếm gửi số thẳng vào app bằng khoá thiết bị. Tạo khoá: trong Apps Script chạy hàm <b>taoKhoaThietBi</b>, chép khoá trong Nhật ký thực thi vào firmware. Không dán khoá vào chat.</div></div>
   <div class="card"><h2>🗂 Danh mục</h2><div class="mut">Mã hàng theo app Tổng (cột code), mã kế toán KTO ở cột mkt, mã cũ ở cột alias. Sửa trực tiếp trong Google Sheet: NVL, SanPham (perCarton = số cái/thùng), MaKiem, DinhMuc, NhanVien, DoiTac, May; sửa xong bấm ↻ trong app. Trang CuaRa là cửa ra cho App Tổng (Claude đọc lúc 17h40), không sửa tay trừ cột trangThai.</div></div>`}
-const APPV='v83';
+const APPV='v84';
 let SWV='…';
 function verTxt(){return `index.html ${APPV} · KhoTP.gs ${S.khov?S.khov:'chưa nối (chưa dán KhoTP mới?)'} · sw.js ${SWV}`}
 function verLoad(){try{fetch('sw.js',{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const V = '([^']+)'/);SWV=m?m[1]:'?'}).catch(()=>{})}catch(e){}}

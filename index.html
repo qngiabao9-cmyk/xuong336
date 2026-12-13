@@ -187,7 +187,7 @@ function hideSplash(){const s=$('splash');if(s)s.remove()}
 let busyN=0;function busy(d){busyN=Math.max(0,busyN+d);$('reload').classList.toggle('busy',!!busyN)}
 const READ_A={ndGet:1,ver:1,who:1,load:1,ping:1,hh:1,lgLoad:1,akLoad:1,anhGet:1,supaPhien:1,supaIot:1};
 function callOnce(action,p,noSb){if(!READ_A[action])p=Object.assign({_lite:1,_part:1},p||{});
-  if(!noSb&&SB.direct(action,p)){const d=SB.DIRECT[action]||['dc','app_act',action];return SB.rpc(d[1],d[2]?{a:d[2],p:p||{}}:{p:p||{}}).then(res=>(res&&res.dup?{lite:1,res:{dup:1}}:{lite:1,res})).catch(e=>{const m=String(e.message);if(m==='OFF'){SB.own={};return callOnce(action,p,1)}if(m==='SHEETS')return callOnce(action,p,1);throw e})}
+  if(!noSb&&SB.direct(action,p)){const d=SB.DIRECT[action]||['dc','app_act',action];return SB.rpc(d[1],d[2]?{a:d[2],p:p||{}}:{p:p||{}}).then(res=>{if(/^(kkSave|kdSave|kdChot)$/.test(action)){S.kkAt=0;setTimeout(kkEnsure,300)}return res&&res.dup?{lite:1,res:{dup:1}}:{lite:1,res}}).catch(e=>{const m=String(e.message);if(m==='OFF'){SB.own={};return callOnce(action,p,1)}if(m==='SHEETS')return callOnce(action,p,1);throw e})}
   return new Promise((ok,no)=>{
   if(!GAS){
     if(!/^https:\/\/script\.google\.com\/.+\/exec$/.test(API)){no(new Error('Chưa khai báo địa chỉ máy chủ trong tệp config.js.'));return}
@@ -252,7 +252,8 @@ const SB={T:{},XV:{},sess:null,pv:null,last:'',err:'',
     khSave:['kh','app_act','khSave'],khDel:['kh','app_act','khDel'],khCopy:['kh','app_act','khCopy'],
     slSave:['sl','app_act','slSave'],slDel:['sl','app_act','slDel'],slSp:['sl','app_act','slSp'],loiSave:['sl','app_act','loiSave'],
     dmSave:['dm','app_act','dmSave'],dmDel:['dm','app_act','dmDel'],duyet:['sl','app_act','duyet'],doiHang:['dg','app_act','doiHang'],
-    undo:['*','app_act','undo']}, /* v63d: công đoạn 5b – sản xuất ghi thẳng Supabase; hoàn tác dòng bảng còn ở Sheets → 'SHEETS' → qua Apps Script */
+    undo:['*','app_act','undo'],
+    kdSave:['kk','app_act','kdSave'],kdChot:['kk','app_act','kdChot'],kkSave:['kk','app_act','kkSave']}, /* v71: công đoạn 5e – kiểm kê ghi thẳng Supabase */ /* v63d: công đoạn 5b – sản xuất ghi thẳng Supabase; hoàn tác dòng bảng còn ở Sheets → 'SHEETS' → qua Apps Script */
   /* v66: công đoạn 5d – kho ghi thẳng Supabase. Đổi mã kiện và thao tác duyệt từ ảnh chứng từ (p.ac) vẫn qua Apps Script vì phải sửa thêm trang Sheets */
   KHO:['khNhap','khChuyen','khXuat','khTra','khHet','khFlag','khChuyenN','pnSave','pnChep','pnTong','pnHuy','roiMove','giaoHang','dongHop','roiHuy','pxSave','pxHuy'],
   direct(a,p){if(p&&p.ac)return false;const d=SB.DIRECT[a]||(SB.KHO.includes(a)?['dc','app_act',a]:null);if(!d||!SB.use()||!SB.own)return false;return d[0]==='*'?!!(SB.own.sl||SB.own.dc):!!SB.own[d[0]]},
@@ -833,7 +834,11 @@ const kmBy=m=>S.kmh.find(x=>x.ma===m)||null;
 function kmBreak(k,q){if(!k||!(+k.he2>0)||q<+k.he2)return '';const a=Math.floor(q/+k.he2+1e-9),r=Math.round((q-a*+k.he2)*1000)/1000;return '= '+a+' '+k.dv2+(r?' + '+fmtV(r)+' '+k.dvc:'')}
 function locSelAll(id,val,none){const a=vtOn().slice().sort((p,q)=>vtPath(p.code).localeCompare(vtPath(q.code)));
   return `<select id="${id}">${none?`<option value="">${esc(none)}</option>`:''}${a.map(v=>`<option value="${esc(v.code)}" ${v.code===val?'selected':''}>${esc(vtPath(v.code))}</option>`).join('')}</select>`}
-function kkEnsure(){if(S.kkBusy||(S.kkAt&&Date.now()-S.kkAt<120000))return;S.kkBusy=1;call('kkLoad',{}).then(r=>{S.kk=r.kk||[];S.kkAt=Date.now();S.kkBusy=0;if(S.tab==='kho'&&S.kv==='kk')render()}).catch(()=>{S.kkBusy=0})}
+function kkEnsure(){if(S.kkBusy||(S.kkAt&&Date.now()-S.kkAt<120000))return;S.kkBusy=1;(SB.use()&&SB.own&&SB.own.kk?kkSb():call('kkLoad',{})).then(r=>{S.kk=r.kk||[];S.kkAt=Date.now();S.kkBusy=0;if(S.tab==='kho'&&S.kv==='kk')render()}).catch(()=>{S.kkBusy=0})}
+/* v71: kiểm kê đã chuyển gốc sang Supabase → đọc số đếm thẳng Supabase (đợt đang mở + đợt trong 200 ngày, giống kkData_ Code.gs) */
+async function kkSb(){const t=new Date(Date.now()+7*3600e3-200*864e5).toISOString().slice(0,10);
+  const ids=(S.kd||[]).filter(x=>x.status==='mo'||x.date>=t).map(x=>x.id);if(!ids.length)return {kk:[]};
+  const rows=await SB.all('kk','select=id,dot,date,kind,ref,item,loc,qty,raw,found,by,ts,note&dot=in.('+ids.map(i=>'"'+encodeURIComponent(i)+'"').join(',')+')','_id');return {kk:rows}}
 function rKk(){
   kkEnsure();
   if(S.kdv&&kdBy(S.kdv))return rKd(kdBy(S.kdv));
@@ -1219,7 +1224,7 @@ function rCd(){const s=S.site;return backBtn+`<div class="card"><h2>📍 Vị tr
   <div class="btns"><button class="pri" data-act="site-set">📍 Lấy vị trí hiện tại</button></div></div>
   <div class="card"><h2>📡 Bộ đếm ESP32</h2><div class="mut">Máy có bộ đếm gửi số thẳng vào app bằng khoá thiết bị. Tạo khoá: trong Apps Script chạy hàm <b>taoKhoaThietBi</b>, chép khoá trong Nhật ký thực thi vào firmware. Không dán khoá vào chat.</div></div>
   <div class="card"><h2>🗂 Danh mục</h2><div class="mut">Mã hàng theo app Tổng (cột code), mã kế toán KTO ở cột mkt, mã cũ ở cột alias. Sửa trực tiếp trong Google Sheet: NVL, SanPham (perCarton = số cái/thùng), MaKiem, DinhMuc, NhanVien, DoiTac, May; sửa xong bấm ↻ trong app. Trang CuaRa là cửa ra cho App Tổng (Claude đọc lúc 17h40), không sửa tay trừ cột trangThai.</div></div>`}
-const APPV='v70';
+const APPV='v71';
 let SWV='…';
 function verTxt(){return `index.html ${APPV} · KhoTP.gs ${S.khov?S.khov:'chưa nối (chưa dán KhoTP mới?)'} · sw.js ${SWV}`}
 function verLoad(){try{fetch('sw.js',{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const V = '([^']+)'/);SWV=m?m[1]:'?'}).catch(()=>{})}catch(e){}}

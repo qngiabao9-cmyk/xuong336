@@ -1255,16 +1255,19 @@ function rCd(){const s=S.site;return backBtn+`<div class="card"><h2>📍 Vị tr
   <div class="btns"><button class="pri" data-act="site-set">📍 Lấy vị trí hiện tại</button></div></div>
   <div class="card"><h2>📡 Bộ đếm ESP32</h2><div class="mut">Máy có bộ đếm gửi số thẳng vào app bằng khoá thiết bị. Tạo khoá: trong Apps Script chạy hàm <b>taoKhoaThietBi</b>, chép khoá trong Nhật ký thực thi vào firmware. Không dán khoá vào chat.</div></div>
   <div class="card"><h2>🗂 Danh mục</h2><div class="mut">Mã hàng theo app Tổng (cột code), mã kế toán KTO ở cột mkt, mã cũ ở cột alias. Sửa trực tiếp trong Google Sheet: NVL, SanPham (perCarton = số cái/thùng), MaKiem, DinhMuc, NhanVien, DoiTac, May; sửa xong bấm ↻ trong app. Trang CuaRa là cửa ra cho App Tổng (Claude đọc lúc 17h40), không sửa tay trừ cột trangThai.</div></div>`}
-const APPV='v80';
+const APPV='v82';
 let SWV='…';
 function verTxt(){return `index.html ${APPV} · KhoTP.gs ${S.khov?S.khov:'chưa nối (chưa dán KhoTP mới?)'} · sw.js ${SWV}`}
 function verLoad(){try{fetch('sw.js',{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const V = '([^']+)'/);SWV=m?m[1]:'?'}).catch(()=>{})}catch(e){}}
+function reloadExtra(){try{if(S.lg&&(S.lgYm||S.lg.ym))lgCall('lgLoad',{ym:S.lgYm||S.lg.ym});if(S.tc&&S.tc.d&&moreOk())tcCall('tcLoad',{});if(S.ak&&!S.akBusy)call('akLoad',{}).then(r=>{S.ak=r.ak;if(S.tab==='kho')render()}).catch(()=>{});S.kkAt=0;if(S.tab==='kho'&&S.kv==='kk')kkEnsure()}catch(e){}}
+/* v82: các màn tải riêng (Lương, Tài chính, Đơn AK) tự cập nhật mỗi 20 giây khi đang mở, và khi quay lại app */
+setInterval(()=>{if(document.hidden||!S.me||busyN>0||sheetOpen()||SC.on)return;try{if(S.tab==='lg'&&S.lg&&!S.lgBusy&&Date.now()-(S.lgAt||0)>18000)lgCall('lgLoad',{ym:S.lgYm||S.lg.ym});else if(S.tab==='tc'&&S.tc&&S.tc.d&&moreOk()&&Date.now()-(S.tcAt||0)>18000){S.tcAt=Date.now();tcCall('tcLoad',{})}else if(S.tab==='kho'&&S.kv==='ak'&&S.ak&&!S.akBusy&&Date.now()-(S.akAt||0)>18000){S.akAt=Date.now();call('akLoad',{}).then(r=>{S.ak=r.ak;render()}).catch(()=>{})}}catch(e){}},5000);
 function acctSheet(){sheet(`<div style="position:sticky;top:-16px;z-index:2;background:var(--bg);display:flex;justify-content:space-between;align-items:center;gap:8px;padding:4px 0 6px"><h2 style="margin:0">👤 ${esc(S.me.name)}</h2><div style="display:flex;gap:6px"><button class="chip" data-act="acct-reload" aria-label="Làm mới" style="min-height:40px;min-width:44px">↻</button><button class="chip" data-act="close" aria-label="Quay lại" style="min-height:40px">✕ Quay lại</button></div></div><div class="mut">${esc(roleTxt(S.me.role))}</div><div class="mut" style="margin-top:8px">📦 Phiên bản: ${verTxt()}</div>
   ${S.me.role!=='congnhan'?`<div class="mut" style="margin-top:10px">🔀 Nguồn số liệu: <b>${SB.on()?'Supabase (thử)':'Google Sheets'}</b>${SB.on()?(SB.err?` · <span style="color:var(--bad-t)">lần trước lỗi, đã dùng Sheets: ${esc(SB.err.slice(0,80))}</span>`:(SB.last?' · tải lúc '+esc(SB.last):'')):''}. Lưu vẫn đi qua Sheets như cũ.</div><div class="btns"><button data-act="sb-src">${SB.on()?'↩️ Về Google Sheets':'⚡ Đọc từ Supabase (thử)'}</button><button data-act="sb-cmp">🔍 So sánh Sheets ↔ Supabase</button></div>`:''}
   <div class="mut" style="margin-top:10px">⏱ Đo tốc độ (10 lần gần nhất mỗi loại)</div>${perfHtml()}
   <div class="btns" style="flex-direction:column"><button data-act="perf-copy">📋 Chép số đo</button><button data-act="perf-clear">🗑 Xoá số đo</button>${chu()?'<button data-act="tram-open">🖨 Trạm in (máy bàn)</button>':''}<button data-act="pin-form">🔑 Đổi mã đăng nhập</button><button data-act="xfer">🧭 Liên kết đăng nhập cho Safari (iPhone)</button><button class="del" data-act="logout">Thoát tài khoản trên máy này</button><button data-act="close">Đóng</button></div>`)}
 verLoad();
-document.addEventListener('click',async e=>{const b=e.target.closest('[data-act="acct-reload"]');if(!b)return;b.textContent='…';try{await act('load');toast('✓ Đã cập nhật số liệu lúc '+nowHM())}catch(x){}acctSheet()});
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-act="acct-reload"]');if(!b)return;b.textContent='…';try{reloadExtra();await act('load');toast('✓ Đã cập nhật số liệu lúc '+nowHM())}catch(x){}acctSheet()});
 
 /* ---------- 💰 LƯƠNG (v4.6, chỉ Giám đốc; dữ liệu nằm ở Luong.gs, không lưu trên máy) ---------- */
 const LGT=[['bl','📊 Bảng lương'],['cong','🗓 Công'],['tu','💵 Tạm ứng'],['ml','👤 Mức lương'],['qd','⚖️ Quy định']];
@@ -1273,7 +1276,7 @@ const ymLabel=ym=>'Tháng '+ym.slice(5,7)+'/'+ym.slice(0,4);
 const ymAdd=(ym,n)=>{const a=ym.split('-').map(Number),d=new Date(Date.UTC(a[0],a[1]-1+n,1));return d.getUTCFullYear()+'-'+pad(d.getUTCMonth()+1)};
 const vnd=n=>fmtN(Math.round(+n||0));
 const lgNum=v=>{const n=Math.round(Number(String(v==null?'':v).replace(/[.\s]/g,'').replace(',','.')));return isFinite(n)?n:NaN};
-async function lgCall(action,p){try{const r=await call(action,p);if(r&&r.lg){S.lg=r.lg;S.lgYm=r.lg.ym}render();return r||true}catch(e){fail(e);return false}}
+async function lgCall(action,p){S.lgAt=Date.now();try{const r=await call(action,p);if(r&&r.lg){S.lg=r.lg;S.lgYm=r.lg.ym}render();return r||true}catch(e){fail(e);return false}}
 function lgGo(ym){S.lgYm=ym;S.lg=null;render();lgCall('lgLoad',{ym})}
 const lgNv=m=>((S.lg&&S.lg.nv)||[]).find(x=>x.manv===m)||{manv:m,ten:m};
 const lgRow=m=>((S.lg&&S.lg.rows)||[]).find(x=>x.manv===m)||null;
@@ -1283,6 +1286,7 @@ function rLg(){
   const ym=S.lgYm||(S.lgYm=S.today.slice(0,7)),L=S.lg;
   if(!L||L.ym!==ym){if(!S.lgBusy){S.lgBusy=1;call('lgLoad',{ym}).then(r=>{S.lgBusy=0;if(r&&r.lg){S.lg=r.lg;render()}}).catch(e=>{S.lgBusy=0;fail(e);S.lgErr=String((e&&e.message)||e);render()})}
     return backBtn+lgNav(ym,null)+`<div class="card mut">${S.lgErr==='DENY'?'Máy chủ chưa có phần lương: thêm tệp <b>Luong.gs</b> vào Apps Script (qngiabao9) rồi tạo Phiên bản mới.':'Đang tải…'}</div>`}
+  if(!S.lgBusy&&!S.lgSaving&&Date.now()-(S.lgAt||0)>20000){S.lgAt=Date.now();setTimeout(()=>lgCall('lgLoad',{ym}),0)}
   const tab=S.lgTab||'bl',v={bl:lgBl,cong:lgCong,tu:lgTu,ml:lgMl,qd:lgQd}[tab]||lgBl;
   return backBtn+lgNav(ym,L)+`<div class="chips" style="margin:0 0 10px">${LGT.map(t=>`<button data-act="lg-tab" data-v="${t[0]}" class="${tab===t[0]?'on':''}">${t[1]}</button>`).join('')}</div>`+v(L);
 }
@@ -2063,7 +2067,7 @@ document.addEventListener('click',async e=>{
   const a=b.dataset.act,D=b.dataset;
   if(b.tagName==='A')e.preventDefault();
   switch(a){
-    case 'reload':if(S.me)act('load').then(ok=>{if(ok)toast('✓ Đã cập nhật số liệu lúc '+nowHM())});else loadWho();break;
+    case 'reload':if(S.me){reloadExtra();act('load').then(ok=>{if(ok)toast('✓ Đã cập nhật số liệu lúc '+nowHM())})}else loadWho();break;
     case 'pick':S.pick=D.u;S.loginMsg='';render();setTimeout(()=>{const p=$('l-pin');if(p)p.focus()},50);break;
     case 'login':doLogin();break;
     case 'go':if(D.t==='home'&&S.fromMore&&moreOk()){S.fromMore=0;D.t='more'}else S.fromMore=D.m?1:0;S.tab=D.t;S.d=S.today;render();window.scrollTo(0,0);break;
@@ -2267,7 +2271,7 @@ setInterval(async()=>{if(document.hidden||!S.me||busyN>0||!SB.use()||sheetOpen()
   try{const mx=Object.keys(SB.XV).reduce((a,k)=>Math.max(a,SB.XV[k].v||0),0);if(!mx)return;
     const a=await SB.get('x_ver?select=tbl,v&v=gt.'+mx);if(a.some(r=>!/^(cr|lg|x_)/.test(r.tbl)))act('load');else if(a.length){a.forEach(r=>{if(SB.XV[r.tbl])SB.XV[r.tbl].v=+r.v})}}catch(e){}
 },15000);
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&S.me&&Date.now()-(S.at||0)>60000&&!sheetOpen())act('load')});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&S.me&&Date.now()-(S.at||0)>60000&&!sheetOpen()){act('load');reloadExtra()}});
 if(!GAS&&'serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 init();
 </script>

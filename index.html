@@ -1255,7 +1255,7 @@ function rCd(){const s=S.site;return backBtn+`<div class="card"><h2>📍 Vị tr
   <div class="btns"><button class="pri" data-act="site-set">📍 Lấy vị trí hiện tại</button></div></div>
   <div class="card"><h2>📡 Bộ đếm ESP32</h2><div class="mut">Máy có bộ đếm gửi số thẳng vào app bằng khoá thiết bị. Tạo khoá: trong Apps Script chạy hàm <b>taoKhoaThietBi</b>, chép khoá trong Nhật ký thực thi vào firmware. Không dán khoá vào chat.</div></div>
   <div class="card"><h2>🗂 Danh mục</h2><div class="mut">Mã hàng theo app Tổng (cột code), mã kế toán KTO ở cột mkt, mã cũ ở cột alias. Sửa trực tiếp trong Google Sheet: NVL, SanPham (perCarton = số cái/thùng), MaKiem, DinhMuc, NhanVien, DoiTac, May; sửa xong bấm ↻ trong app. Trang CuaRa là cửa ra cho App Tổng (Claude đọc lúc 17h40), không sửa tay trừ cột trangThai.</div></div>`}
-const APPV='v79';
+const APPV='v80';
 let SWV='…';
 function verTxt(){return `index.html ${APPV} · KhoTP.gs ${S.khov?S.khov:'chưa nối (chưa dán KhoTP mới?)'} · sw.js ${SWV}`}
 function verLoad(){try{fetch('sw.js',{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const V = '([^']+)'/);SWV=m?m[1]:'?'}).catch(()=>{})}catch(e){}}
@@ -1320,7 +1320,7 @@ function lgTsv(L){const R=L.chot?L.chot.rows:L.rows,h=['STT','Mã NV','Họ tên
 /* công tháng */
 function lgCong(L){const ids=L.rows.map(r=>r.manv);
   return `<div class="card mut">Bấm vào từng người để chấm. Mã: X2 cả ngày · X2/2 nửa ngày · PN phép năm · NL nghỉ lễ · KL không lương · Ô ốm (BHXH trả). Chủ nhật đi làm: ghi số giờ (tính 200%).</div>
-  <div class="btns" style="margin:0 0 10px"><button data-act="lg-goiy">📍 Lấy gợi ý từ chấm công trong app</button></div>`+
+  <div class="btns" style="margin:0 0 10px"><button data-act="lg-goiy">📍 Lấy gợi ý từ chấm công trong app</button><button class="pri" data-act="lg-goiy-all">✅ Áp dụng gợi ý cho cả tháng</button></div><div class="mut" style="margin:-4px 0 10px;font-size:12px">Chỉ điền ngày còn TRỐNG theo giờ Vào/Ra ca (≥6 giờ: cả ngày, 2–6 giờ: nửa ngày, quên Ra ca: cả ngày). Không đè ngày A đã chấm. Bảng lương vẫn là nháp, A chốt sau.</div>`+
   (ids.length?`<div class="card">${ids.map(m=>{const r=lgRow(m);return `<div class="row" data-act="lg-edit" data-m="${esc(m)}"><div class="t"><div class="n">${esc(r.ten)}</div><div class="s">${fmtQ(r.cong)}/${r.cc} công${r.gTc?' · TC '+fmtQ(r.gTc)+'g':''}${r.gCn?' · CN '+fmtQ(r.gCn)+'g':''}${r.gLe?' · lễ '+fmtQ(r.gLe)+'g':''}${r.trong?' · <span class="no">'+r.trong+' ngày chưa chấm</span>':''}</div></div><span class="mut">✏️</span></div>`}).join('')}</div>`:'<div class="card mut">Chưa có nhân viên được tính lương.</div>')}
 function lgEdit(m){const L=S.lg,c=L.cong.find(x=>x.manv===m)||{},J=s=>{try{return JSON.parse(s||'{}')||{}}catch(e){return{}}};
   S.lgE={manv:m,ngay:J(c.ngay),tc:J(c.tc),cn:J(c.cn),le:J(c.le),note:c.note||'',mode:'ma'};
@@ -1392,6 +1392,17 @@ document.addEventListener('click',async e=>{
     case 'lg-copy':copyText(lgTsv(L));break;
     case 'lg-chot':{const w=L.rows.filter(r=>r.canh.some(c=>/chưa chấm|âm/.test(c)));if(confirm((w.length?'⚠ '+w.map(r=>r.ten).join(', ')+' còn ngày chưa chấm công hoặc thực nhận âm.\n\n':'')+'Chốt bảng lương '+ymLabel(L.ym).toLowerCase()+'? Sau khi chốt không sửa công / tạm ứng được nữa, trừ khi mở lại.'))lgCall('lgChot',{ym:L.ym}).then(r=>{if(r)toast('Đã chốt bảng lương.')});break}
     case 'lg-mo':if(confirm('Mở lại bảng lương đã chốt để sửa?'))lgCall('lgMo',{ym:L.ym}).then(r=>{if(r)toast('Đã mở lại. Sửa xong nhớ chốt lại.')});break;
+    case 'lg-goiy-all':{
+      if(b.dataset.ok!=='1'){b.dataset.ok='1';b.textContent='Bấm lần nữa để áp dụng cho cả tháng';break}
+      const ym=L.ym,r=await lgCall('lgLoad',{ym,goiY:1});if(!r)break;
+      const g=S.lg.goiY||{},cg=S.lg.cong.slice(),ms=Object.keys(g),J=x=>{try{return JSON.parse(x||'{}')||{}}catch(e){return{}}};
+      if(!ms.length){toast('Chưa có dữ liệu chấm công trong app tháng này (hoặc tài khoản chưa gắn mã NV).');break}
+      let nP=0,nD=0,bad=0;
+      for(const m of ms){const c=cg.find(x=>x.manv===m)||{},ngay=J(c.ngay),tc=J(c.tc),cn=J(c.cn),le=J(c.le);let n=0;
+        Object.keys(g[m]).forEach(k=>{if(k.startsWith('cn')){const d=k.slice(2);if(!cn[d]&&g[m][k]>0){cn[d]=g[m][k];n++}}else if(g[m][k]&&!ngay[k]){ngay[k]=g[m][k];n++}});
+        if(!n)continue;
+        if(await lgCall('lgCongSave',{ym,manv:m,ngay,tc,cn,le,note:c.note||''}))nP++,nD+=n;else{bad++;break}}
+      toast(bad?'Dừng giữa chừng, đã lưu '+nP+' người. Kiểm tra lại.':(nD?'Đã điền '+nD+' ngày công cho '+nP+' người theo chấm công. Kiểm tra từng người rồi chốt lương.':'Không có ngày trống nào để điền.'));break}
     case 'lg-goiy':{const r=await lgCall('lgLoad',{ym:L.ym,goiY:1});if(r){const g=S.lg.goiY||{};const n=Object.keys(g).length;toast(n?'Có gợi ý cho '+n+' người. Mở từng người để xem và Lưu.':'Chưa có dữ liệu chấm công trong app tháng này (hoặc tài khoản chưa gắn mã NV).')}break}
     case 'lg-edit':if(L.chot){toast('Bảng lương đã chốt. Bấm 🔓 Mở lại để sửa công.');break}lgEdit(D.m);break;
     case 'lg-mode':S.lgE.note=$('lg-note').value;S.lgE.mode=D.v;lgEditForm();break;

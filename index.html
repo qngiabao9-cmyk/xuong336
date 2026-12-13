@@ -1210,14 +1210,14 @@ const TABN={home:'Trang chủ',kho:'Kho',kh:'Kế hoạch',sl:'Sản lượng',d
 const nkDay=ts=>{const d=new Date(+ts);return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
 const HB={t:0};
 async function hbSend(){if(document.hidden||!S.me)return;HB.t=Date.now();try{if(SB.use())await SB.rpc('app_hb',{p:{n:S.me.name,t:S.tab||'home'}});else await callOnce('hb',{t:S.tab||'home'},true)}catch(e){}}
-setInterval(()=>{if(!HB.t||Date.now()-HB.t>=(SB.use()?120000:180000))hbSend()},20000);
+setInterval(()=>{if(S.me&&(!HB.t||Date.now()-HB.t>=(SB.use()?120000:180000)))hbSend()},4000); /* v76: báo ngay khi mở app (≤4 giây), sau đó 2–3 phút/lần */
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(hbSend,800)});
 async function onFetch(){if(!chu()){S.onl=null;return}S.onlAt=Date.now();
   try{if(SB.use())S.onl=await SB.get('x_online?select=uid,name,tab,ts&ts=gte.'+(Date.now()-300000)+'&order=ts.desc');else{const r=await callOnce('hbList',{},true);S.onl=(r&&r.list)||[]}}catch(e){S.onl=[]}
   const nw=JSON.stringify(S.onl);if(nw!==S.onlSig){S.onlSig=nw;if(S.tab==='nk'||S.tab==='home')render()}}
-setInterval(()=>{if((S.tab==='nk'||S.tab==='home')&&chu()&&!document.hidden&&Date.now()-(S.onlAt||0)>30000)onFetch()},15000);
+setInterval(()=>{if((S.tab==='nk'||S.tab==='home')&&chu()&&!document.hidden&&Date.now()-(S.onlAt||0)>20000)onFetch()},5000);
 /* v74: dải "ai đang online" ngay trang chính (giám đốc) */
-function onStrip(){if(!chu())return '';if(!S.onlAt||Date.now()-S.onlAt>30000){S.onlAt=Date.now();setTimeout(onFetch,0)}
+function onStrip(){if(!chu())return '';if(!S.onlAt||Date.now()-S.onlAt>20000){S.onlAt=Date.now();setTimeout(onFetch,0)}
   if(S.onl===null)return '<div class="mut" style="font-size:13px;margin:4px 2px">🟢 Bật “⚡ Đọc từ Supabase” ở 👤 để thấy ai đang online.</div>';
   const a=S.onl||[];return `<div class="card" data-act="go" data-t="nk" style="padding:8px 12px;cursor:pointer"><div style="font-size:13px"><b>🟢 Đang online (${a.length})</b>: ${a.length?a.map(o=>`<span style="white-space:nowrap">${esc(o.name)} <span class="mut">(${esc(TABN[o.tab]||o.tab||'app')})</span></span>`).join(' · '):'<span class="mut">chưa thấy ai</span>'}</div></div>`}
 function nkOnline(){
@@ -1255,7 +1255,7 @@ function rCd(){const s=S.site;return backBtn+`<div class="card"><h2>📍 Vị tr
   <div class="btns"><button class="pri" data-act="site-set">📍 Lấy vị trí hiện tại</button></div></div>
   <div class="card"><h2>📡 Bộ đếm ESP32</h2><div class="mut">Máy có bộ đếm gửi số thẳng vào app bằng khoá thiết bị. Tạo khoá: trong Apps Script chạy hàm <b>taoKhoaThietBi</b>, chép khoá trong Nhật ký thực thi vào firmware. Không dán khoá vào chat.</div></div>
   <div class="card"><h2>🗂 Danh mục</h2><div class="mut">Mã hàng theo app Tổng (cột code), mã kế toán KTO ở cột mkt, mã cũ ở cột alias. Sửa trực tiếp trong Google Sheet: NVL, SanPham (perCarton = số cái/thùng), MaKiem, DinhMuc, NhanVien, DoiTac, May; sửa xong bấm ↻ trong app. Trang CuaRa là cửa ra cho App Tổng (Claude đọc lúc 17h40), không sửa tay trừ cột trangThai.</div></div>`}
-const APPV='v75';
+const APPV='v76';
 let SWV='…';
 function verTxt(){return `index.html ${APPV} · KhoTP.gs ${S.khov?S.khov:'chưa nối (chưa dán KhoTP mới?)'} · sw.js ${SWV}`}
 function verLoad(){try{fetch('sw.js',{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const V = '([^']+)'/);SWV=m?m[1]:'?'}).catch(()=>{})}catch(e){}}

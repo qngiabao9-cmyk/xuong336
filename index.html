@@ -185,7 +185,7 @@ function hideSplash(){const s=$('splash');if(s)s.remove()}
 
 /* ---------- gọi máy chủ ---------- */
 let busyN=0;function busy(d){busyN=Math.max(0,busyN+d);$('reload').classList.toggle('busy',!!busyN)}
-const READ_A={ndGet:1,ver:1,who:1,load:1,ping:1,hh:1,lgLoad:1,akLoad:1,anhGet:1,supaPhien:1,supaIot:1,hb:1,hbList:1,ksGet:1,tcHh:1,tcGv:1};
+const READ_A={ndGet:1,ver:1,who:1,load:1,ping:1,hh:1,lgLoad:1,akLoad:1,anhGet:1,supaPhien:1,supaIot:1,hb:1,hbList:1,ksGet:1,tcHh:1,tcGv:1,tcBhLoad:1,tcDhLoad:1};
 function callOnce(action,p,noSb){if(!READ_A[action])p=Object.assign({_lite:1,_part:1},p||{});
   if(!noSb&&SB.direct(action,p)){const d=SB.DIRECT[action]||['dc','app_act',action];return SB.rpc(d[1],d[2]?{a:d[2],p:p||{}}:{p:p||{}}).then(res=>{if(/^(kkSave|kdSave|kdChot)$/.test(action)){S.kkAt=0;setTimeout(kkEnsure,300)}return res&&res.dup?{lite:1,res:{dup:1}}:{lite:1,res}}).catch(e=>{const m=String(e.message);if(m==='OFF'){SB.own={};return callOnce(action,p,1)}if(m==='SHEETS')return callOnce(action,p,1);throw e})}
   return new Promise((ok,no)=>{
@@ -456,7 +456,7 @@ function render(){
   if(!S.me){$('ttl').textContent='Xưởng 336';m.innerHTML=renderLogin();uiNav();return}
   $('ttl').textContent='Xưởng 336';
   renderOn();
-  const f={home:rHome,kho:rKho,kh:rKh,sl:rSl,dm:rMay,may:rMay,cc:rCc,duyet:rMay,nk:rNk,nd:rNd,cd:rCd,lg:rLg,more:rMore,tc:rTc,dmm:rDmm,gv:rGv}[S.tab]||rHome;
+  const f={home:rHome,kho:rKho,kh:rKh,sl:rSl,dm:rMay,may:rMay,cc:rCc,duyet:rMay,nk:rNk,nd:rNd,cd:rCd,lg:rLg,more:rMore,tc:rTc,dmm:rDmm,gv:rGv,bh:rBh}[S.tab]||rHome;
   m.innerHTML=f();
   uiNav();
 }
@@ -1237,7 +1237,7 @@ async function duyetGo(){
 const AT={doima:'đổi mã kiện',slmasp:'chọn mã hàng cho số đếm máy',guianh:'gửi ảnh chứng từ',themsl:'nhập sản lượng',suasl:'sửa sản lượng',xoasl:'xoá sản lượng',themdm:'ghi dừng máy',suadm:'sửa dừng máy',xoadm:'xoá dừng máy',themkh:'lập kế hoạch',suakh:'sửa kế hoạch',xoakh:'xoá kế hoạch',duyet:'duyệt',tralai:'trả lại',vaoca:'vào ca',raca:'ra ca',themnd:'thêm người dùng',suand:'sửa người dùng',resetma:'xoá mã của',vitrixuong:'đặt vị trí xưởng',hoantac:'hoàn tác',themkien:'nhập kho',chuyenkien:'chuyển kiện',xuatkien:'xuất kho ra xưởng',trakien:'trả kiện về kho',hetkien:'ghi dùng hết',khongthay:'báo không thấy kiện',dathay:'báo đã thấy kiện',themvt:'thêm vị trí',suavt:'sửa vị trí',themphieu:'lập phiếu nhập',huyphieu:'huỷ phiếu nhập',xephang:'xếp hàng',modot:'mở đợt kiểm kê',chotdot:'chốt đợt kiểm kê',kiemke:'ghi kiểm kê',napgoc:'nạp tồn gốc',xuatsx:'xuất kho vào SX',huypx:'huỷ phiếu xuất SX',roinhap:'nhập hàng rời',roixuat:'xuất hàng rời',roidem:'kiểm lại tồn',roihuy:'huỷ dòng hàng rời'};
 /* ---- v72: màn "Ai đã sửa gì hôm nay" + người đang online (chỉ giám đốc) ---- */
 const NK_KHO=new Set(['doima','xuatkien','hetkien','chuyenkien','trakien','themkien','xuatsx','huypx','huyphieu','donghop','kiemke','modot','chotdot','roihuy','themphieu']);
-const TABN={home:'Trang chủ',kho:'Kho',kh:'Kế hoạch',sl:'Sản lượng',dm:'Máy',may:'Máy',cc:'Chấm công',duyet:'Duyệt',nk:'Nhật ký',nd:'Người dùng',cd:'Cài đặt',lg:'Lương',more:'Khác',tc:'Tài chính',dmm:'Định mức',gv:'Giá vốn'};
+const TABN={home:'Trang chủ',kho:'Kho',kh:'Kế hoạch',sl:'Sản lượng',dm:'Máy',may:'Máy',cc:'Chấm công',duyet:'Duyệt',nk:'Nhật ký',nd:'Người dùng',cd:'Cài đặt',lg:'Lương',more:'Khác',tc:'Tài chính',dmm:'Định mức',gv:'Giá vốn',bh:'HĐ bán ra'};
 const nkDay=ts=>{const d=new Date(+ts);return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
 const HB={t:0};
 async function hbSend(){if(document.hidden||!S.me)return;HB.t=Date.now();try{if(SB.use())await SB.rpc('app_hb',{p:{n:S.me.name,t:S.tab||'home'}});else await callOnce('hb',{t:S.tab||'home'},true)}catch(e){}}
@@ -1306,7 +1306,7 @@ function rCd(){const s=S.site;return backBtn+`<div class="card"><h2>📍 Vị tr
   <div class="btns"><button class="pri" data-act="site-set">📍 Lấy vị trí hiện tại</button></div></div>
   <div class="card"><h2>📡 Bộ đếm ESP32</h2><div class="mut">Máy có bộ đếm gửi số thẳng vào app bằng khoá thiết bị. Tạo khoá: trong Apps Script chạy hàm <b>taoKhoaThietBi</b>, chép khoá trong Nhật ký thực thi vào firmware. Không dán khoá vào chat.</div></div>
   <div class="card"><h2>🗂 Danh mục</h2><div class="mut">Mã hàng theo app Tổng (cột code), mã kế toán KTO ở cột mkt, mã cũ ở cột alias. Sửa trực tiếp trong Google Sheet: NVL, SanPham (perCarton = số cái/thùng), MaKiem, DinhMuc, NhanVien, DoiTac, May; sửa xong bấm ↻ trong app. Trang CuaRa là cửa ra cho App Tổng (Claude đọc lúc 17h40), không sửa tay trừ cột trangThai.</div></div>`}
-const APPV='v87';
+const APPV='v89';
 let SWV='…';
 function verTxt(){return `index.html ${APPV} · KhoTP.gs ${S.khov?S.khov:'chưa nối (chưa dán KhoTP mới?)'} · sw.js ${SWV}`}
 function verLoad(){try{fetch('sw.js',{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const V = '([^']+)'/);SWV=m?m[1]:'?'}).catch(()=>{})}catch(e){}}
@@ -1604,7 +1604,8 @@ document.addEventListener('click',async e=>{
       <div class="mut">Bấm “Đúng, giao” thì Kho TP bị trừ ngay. Chỉ Giám đốc huỷ được sau đó.</div>
       <div class="btns"><button class="pri" data-act="gh-ok">✅ Đúng, giao</button><button data-act="gh-back">✖ Quay lại sửa</button></div>`);break}
     case 'gh-back':ghFormR();break;
-    case 'gh-ok':{const F=S.gh;const r=await actF('giaoHang',{kind:F.kind,po:F.po,dot:F.dot,kho:F.kho,khach:F.khach,so:F.so,date:F.date,lines:F.lines.map(l=>({ma:l.ma,qty:l.qty}))});if(r){closeSheet();S.gh=null;toast('Đã ghi giao hàng, Kho TP đã trừ.')}break}
+    case 'gh-ok':{const F=S.gh;const r=await actF('giaoHang',{kind:F.kind,po:F.po,dot:F.dot,kho:F.kho,khach:F.khach,so:F.so,date:F.date,lines:F.lines.map(l=>({ma:l.ma,qty:l.qty}))});if(r){closeSheet();S.gh=null;toast('Đã ghi giao hàng, Kho TP đã trừ.')}
+      if(r&&F.dh&&S.bh&&S.bh.dh){const g=await dhCall('tcDhGiao',{id:F.dh,ngay:F.date});const o=S.bh.dh.ds.find(x=>x.id===F.dh);if(g&&o){render();dhPrint(o,'px')}}break}
   }});
 /* ---- 📦 v4.9f: ĐÓNG HỘP (kho / tổ trưởng nhập TP đã đóng hộp trong ngày → tăng Kho TP) ---- */
 const dhOk=()=>typeof roiOk==='function'&&roiOk();
@@ -1757,6 +1758,131 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-act^
 document.addEventListener('change',e=>{const s=e.target.closest('[data-act="gv-ym"],[data-act="gv-chithieu"]');if(!s)return;
   if(s.dataset.act==='gv-ym'){S.gv.ym=s.value}else S.gv.chiThieu=s.checked?1:0;S.moreAt=Date.now();render()});
 
+/* ---- 🧾 HĐ BÁN RA (v88): XML bán ra → ghép tên hàng / khách → App Tổng tạo dòng bán hàng – chỉ giám đốc ---- */
+S.bh=S.bh||{v:'hd'};
+async function bhCall(a,p){busy(1);try{if(moreOk())S.moreAt=Date.now();
+  const r=await callOnce(a,Object.assign({_rid:Date.now().toString(36)+Math.random().toString(36).slice(2,8)},p||{}),true);
+  if(r&&r.bh)S.bh.d=r.bh;return r||{}}
+ catch(e){toast('Không thực hiện được: '+String((e&&e.message)||e));return null}finally{busy(-1)}}
+const BH_ST={ok:['Sang App Tổng','#ECFDF5','#15803D'],cho:['Chờ ghép','#FFFBEB','#B45309'],thaythe:['Bị thay thế – không tính','#F1F5F9','#475569'],xem:['HĐ điều chỉnh – nhập tay','#FEF2F2','#B91C1C'],khongsp:['Không có SP','#F1F5F9','#475569']};
+function rBh(){
+  if(!chu())return backBtn+'<div class="card mut">Mục này chỉ dành cho giám đốc.</div>';
+  if(!moreOk())return rMore();
+  const B=S.bh,d=B.d;
+  if(!d){if(!B.ld){B.ld=1;bhCall('tcBhLoad',{}).then(()=>{B.ld=0;render()})}return backBtn+'<div class="card mut">Đang tải…</div>'}
+  const nC=d.chuaHang.length+d.chuaKh.length,v=B.v;
+  const chip=(k,t)=>`<button class="chip" data-act="bh-v" data-v="${k}" style="${v===k?'background:#1E3A8A;color:#fff':''}">${t}</button>`;
+  let h=backBtn+`<div class="card"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h2 style="margin:0">🧾 HĐ bán ra</h2><button data-act="bh-quet">↻ Đọc XML</button></div>
+   <div class="mut" style="margin-top:4px;font-size:12px">Đọc thư mục Drive "HĐơn bán ra XML" lúc 7h mỗi ngày${d.quet?' · lần cuối '+esc(d.quet):''}. HĐ đủ ghép sẽ thành dòng bán hàng ở App Tổng khi bấm 🔄 app336 (HĐ đã nhập tay thì App Tổng bỏ qua).</div>
+   <div class="btns" style="margin-top:8px">${chip('hd','Hoá đơn')}${chip('gh','Ghép tên'+(nC?' ('+nC+')':''))}${chip('dh','Bán chưa HĐ')}</div></div>`;
+  if(v==='dh')return rDh(h);
+  if(v==='hd'){
+    h+=`<div class="card">${d.hd.length?d.hd.map(x=>{const s=BH_ST[x.t]||['Chưa dựng','#F1F5F9','#475569'];return `<div class="row"><div class="t"><div class="n">HĐ ${esc(x.so)} · ${esc(dmy(x.ngay))}</div><div class="s">${esc(x.kh)}${x.sp.length?' · '+esc(x.sp.join(', ')):''}${x.gc?'<br><span class="mut">'+esc(x.gc)+'</span>':''}</div></div>
+      <div style="text-align:right;white-space:nowrap"><div style="font-family:'JetBrains Mono',monospace">${fmtN(x.tienHang)}</div><span style="font-size:11px;padding:1px 6px;border-radius:6px;background:${s[1]};color:${s[2]}">${s[0]}</span></div></div>`}).join(''):'<div class="mut">Chưa có HĐ bán ra nào. Tải XML từ cổng hoá đơn vào thư mục rồi bấm ↻ Đọc XML.</div>'}</div>`;
+    return h}
+  const spDl=`<datalist id="bh-sp">${d.sp.map(x=>`<option value="${esc(x)}">`).join('')}<option value="-">không phải SP (phí, dịch vụ…)</option></datalist>`,khDl=`<datalist id="bh-kh">${d.kh.map(x=>`<option value="${esc(x)}">`).join('')}</datalist>`;
+  h+=`<div class="card"><h2>Tên hàng chưa ghép</h2><div class="mut" style="font-size:12px">Chọn SP (tên như ở App Tổng) và số hộp trong 1 đơn vị tính (hộp = 1, thùng 50 hộp = 50). Phí vận chuyển, dịch vụ… chọn "-". Ghép 1 lần, lần sau tự nhận.</div>${spDl}
+   ${d.chuaHang.length?d.chuaHang.map((x,i)=>`<div style="border-top:1px solid var(--line);padding:8px 0"><div><b>${esc(x.ten)}</b> <span class="mut">${esc(x.dvt)}${x.dg?' · '+fmtN(x.dg)+' đ':''}</span></div>
+     <div style="display:flex;gap:6px;margin-top:4px"><input id="bh-s${i}" list="bh-sp" placeholder="SP…" autocomplete="off"><input id="bh-h${i}" inputmode="decimal" placeholder="hộp/ĐVT" value="${/thùng/i.test(x.dvt)?50:1}" style="width:80px"><button class="chip" data-act="bh-gh" data-i="${i}">Ghép</button></div></div>`).join(''):'<div class="mut">Không còn tên hàng nào chưa ghép.</div>'}</div>`;
+  h+=`<div class="card"><h2>Khách chưa ghép</h2><div class="mut" style="font-size:12px">Ghép tên trên HĐ với tên khách đang dùng ở App Tổng (để công nợ không bị tách đôi).</div>${khDl}
+   ${d.chuaKh.length?d.chuaKh.map((x,i)=>`<div style="border-top:1px solid var(--line);padding:8px 0"><div><b>${esc(x.ten)}</b> <span class="mut">MST ${esc(x.mst||'–')}${x.dchi?' · '+esc(x.dchi):''}</span></div>
+     <div style="display:flex;gap:6px;margin-top:4px"><input id="bh-k${i}" list="bh-kh" placeholder="tên khách App Tổng…" autocomplete="off"><button class="chip" data-act="bh-gk" data-i="${i}">Ghép</button></div></div>`).join(''):'<div class="mut">Không còn khách nào chưa ghép.</div>'}</div>`;
+  const gh=Object.keys(d.ghepHang||{}),gk=Object.keys(d.ghepKh||{});
+  if(gh.length||gk.length)h+=`<div class="card"><h2>Đã ghép</h2>${gh.map(k=>`<div class="row"><div class="t"><div class="n">${esc(k.split('|')[0])}</div><div class="s">${esc(k.split('|')[1]||'')} → ${d.ghepHang[k].sp==='-'?'không phải SP':esc(d.ghepHang[k].sp)+' × '+gvQ(d.ghepHang[k].hop)+' hộp'}</div></div><button class="chip" data-act="bh-bo" data-l="hang" data-k="${esc(k)}">Bỏ</button></div>`).join('')}
+    ${gk.map(k=>`<div class="row"><div class="t"><div class="n">${esc(k.split('|').slice(1).join('|'))}</div><div class="s">MST ${esc(k.split('|')[0]||'–')} → ${esc(d.ghepKh[k])}</div></div><button class="chip" data-act="bh-bo" data-l="kh" data-k="${esc(k)}">Bỏ</button></div>`).join('')}</div>`;
+  return h}
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-act^="bh-"]');if(!b||b.tagName==='INPUT')return;const a=b.dataset.act,B=S.bh,d=B.d;
+  if(a==='bh-v'){B.v=b.dataset.v;S.moreAt=Date.now();render();return}
+  if(a==='bh-quet'){b.disabled=true;const r=await bhCall('tcBhQuet',{});b.disabled=false;if(r&&r.res)toast(r.res.dup?'Đã đọc rồi.':'Đọc xong: thêm '+(r.res.them||0)+' HĐ'+(r.res.loi&&r.res.loi.length?' · không đọc được '+r.res.loi.length+' tệp':''));render();return}
+  if(a==='bh-gh'){const x=d.chuaHang[+b.dataset.i],sp=($('bh-s'+b.dataset.i)||{}).value||'',hop=($('bh-h'+b.dataset.i)||{}).value||'1';if(!x||!sp.trim()){toast('Chọn SP.');return}
+    const r=await bhCall('tcBhGhep',{loai:'hang',k:x.k,sp:sp.trim(),hop});if(r&&r.res)toast('Đã ghép.');render();return}
+  if(a==='bh-gk'){const x=d.chuaKh[+b.dataset.i],kh=($('bh-k'+b.dataset.i)||{}).value||'';if(!x||!kh.trim()){toast('Nhập tên khách.');return}
+    const r=await bhCall('tcBhGhep',{loai:'kh',k:x.k,kh:kh.trim()});if(r&&r.res)toast('Đã ghép khách.');render();return}
+  if(a==='bh-bo'){if(b.dataset.ok!=='1'){b.dataset.ok='1';b.textContent='Bấm lần nữa';return}const r=await bhCall('tcBhGhep',{loai:b.dataset.l,k:b.dataset.k,sp:'',kh:''});if(r&&r.res)toast('Đã bỏ ghép.');render();return}});
+
+/* ---- 📝 v89: BÁN CHƯA HĐ + ĐƠN HÀNG + PHIẾU XUẤT KHO (chỉ chủ, trong 🧾 HĐ bán ra) ---- */
+async function dhCall(a,p){busy(1);try{if(moreOk())S.moreAt=Date.now();
+  const r=await callOnce(a,Object.assign({_rid:Date.now().toString(36)+Math.random().toString(36).slice(2,8)},p||{}),true);
+  if(r&&r.dh)S.bh.dh=r.dh;return r||{}}
+ catch(e){toast('Không thực hiện được: '+String((e&&e.message)||e));return null}finally{busy(-1)}}
+const dhTP=()=>(S.kmh||[]).filter(k=>k.nhom==='TP');
+const dhTong=o=>o.dong.reduce((s,l)=>s+l.sl*l.gia,0);
+function dhFormR(){const B=S.bh,D=B.dh,F=B.f,tp=dhTP();
+  const opt=m=>tp.map(k=>`<option value="${esc(k.ma)}" ${k.ma===m?'selected':''}>${esc(k.ma)}${roiTon(k.ma)!==null?' · tồn '+esc(qBreak(k,roiTon(k.ma))):''}</option>`).join('');
+  const rows=F.lines.map((l,i)=>{const k=kmBy(l.ma),dv=k?k.dvc||'hộp':'hộp',sp=D.spMap[l.ma];
+    return `<div style="border-top:1px solid var(--line);padding:8px 0"><div style="display:flex;gap:6px"><select class="dh-ma" data-i="${i}" style="flex:1"><option value="">— chọn SP —</option>${opt(l.ma)}</select><button class="chip" data-act="dh-rm" data-i="${i}">Bỏ</button></div>
+     ${l.ma&&!sp?`<div style="margin-top:4px"><span class="mut" style="font-size:12px">Tên ở App Tổng:</span> <select id="dh-sp${i}">${['<option value="">— chọn —</option>'].concat(D.sp.map(x=>`<option ${x===l.sp?'selected':''}>${esc(x)}</option>`)).join('')}</select></div>`:''}
+     <div style="display:flex;gap:6px;margin-top:4px"><div style="flex:1"><label>Số ${esc(dv)}</label><input id="dh-sl${i}" inputmode="decimal" value="${l.sl===''||l.sl==null?'':gvQ(l.sl)}"></div><div style="flex:1"><label>Giá / ${esc(dv)} (chưa VAT)</label><input id="dh-g${i}" inputmode="decimal" value="${l.gia===''||l.gia==null?'':gvQ(l.gia)}"></div></div>
+     ${k&&+k.he2?`<div class="mut" style="font-size:12px">${l.sl?'≈ '+gvQ(Math.round(l.sl/+k.he2*100)/100)+' '+esc(k.dv2||'thùng')+' · ':''}thành tiền ${fmtN(Math.round((+l.sl||0)*(+l.gia||0)))}</div>`:''}</div>`}).join('');
+  const tong=F.lines.reduce((s,l)=>s+Math.round((+l.sl||0)*(+l.gia||0)),0);
+  sheet(`<h2>${F.id?'Sửa đơn '+esc(F.so):'＋ Đơn hàng mới (chưa HĐ)'}</h2><label>Ngày</label><input id="dh-d" type="date" value="${esc(F.ngay)}">
+   <label>Khách</label><input id="dh-kh" list="dh-khl" value="${esc(F.kh)}" placeholder="tên khách như ở App Tổng" autocomplete="off"><datalist id="dh-khl">${D.kh.map(x=>`<option value="${esc(x)}">`).join('')}</datalist>
+   <label>Ghi chú</label><input id="dh-gc" value="${esc(F.ghiChu||'')}">${rows}
+   <div class="btns"><button data-act="dh-add">＋ Thêm SP</button></div><div style="text-align:right;margin-top:6px">Cộng: <b style="font-family:'JetBrains Mono',monospace">${fmtN(tong)}</b></div>
+   <div class="mut" style="font-size:12px">Giá tự điền theo giá lần trước của khách cho mã đó, sửa được.</div>
+   <div class="btns"><button class="pri" data-act="dh-save">Lưu đơn</button><button data-act="close">Đóng</button></div>`)}
+function dhRead(){const F=S.bh.f;if(!F||!$('dh-d'))return;F.ngay=$('dh-d').value;F.kh=$('dh-kh').value.trim();F.ghiChu=$('dh-gc').value;
+  F.lines.forEach((l,i)=>{const a=$('dh-sl'+i),g=$('dh-g'+i),s=$('dh-sp'+i);if(a)l.sl=a.value===''?'':numVN(a.value);if(g)l.gia=g.value===''?'':numVN(g.value);if(s)l.sp=s.value})}
+document.addEventListener('change',e=>{if(e.target.classList&&e.target.classList.contains('dh-ma')&&S.bh.f){dhRead();const F=S.bh.f,l=F.lines[+e.target.dataset.i];l.ma=e.target.value;l.sp=S.bh.dh.spMap[l.ma]||'';
+  const g=S.bh.dh.giaCu[F.kh+'|'+l.ma];if(g!=null&&(l.gia===''||l.gia==null))l.gia=g;dhFormR()}
+  if(e.target.id==='dh-kh'&&S.bh.f){dhRead();const F=S.bh.f;F.lines.forEach(l=>{const g=S.bh.dh.giaCu[F.kh+'|'+l.ma];if(g!=null&&(l.gia===''||l.gia==null))l.gia=g});dhFormR()}});
+function dhChuyenR(o){S.bh.c={dh:o.id};sheet(`<h2>Chuyển làm HĐ – ${esc(o.so)}</h2><div class="mut">${esc(o.kh)}</div>
+  <label>Số hoá đơn</label><input id="dc-hd" inputmode="numeric" placeholder="vd 158"><label>Ngày xuất HĐ</label><input id="dc-d" type="date" value="${esc(S.today)}">
+  ${o.dong.filter(l=>l.chuaChuyen>0).map(l=>`<label>${esc(l.ma)} (còn ${gvQ(l.chuaChuyen)} ${esc(l.dvt)} chưa chuyển)</label><input class="dc-sl" data-ma="${esc(l.ma)}" inputmode="decimal" value="${gvQ(l.chuaChuyen)}">`).join('')}
+  <div class="mut" style="font-size:12px;margin-top:6px">Phần này vẫn tính là "chưa HĐ" cho tới khi XML của HĐ đó vào thư mục; khi đó doanh thu lấy theo HĐ, nên không bị trùng, không bị hụt.</div>
+  <div class="btns"><button class="pri" data-act="dh-cok">Chuyển</button><button data-act="close">Đóng</button></div>`)}
+function dhPrint(o,kind){const c=S.bh.dh.cty||{},px=kind==='px',tong=dhTong(o);
+  const tr=o.dong.map((l,i)=>{const k=kmBy(l.ma),th=k&&+k.he2?Math.round(l.sl/+k.he2*100)/100:'';return `<tr><td>${i+1}</td><td>${esc(l.sp||l.ma)}<br><small>${esc(l.ma)}</small></td><td>${esc(l.dvt)}</td><td class=n>${gvQ(l.sl)}</td><td class=n>${th===''?'':gvQ(th)}</td>${px?'':`<td class=n>${fmtN(l.gia)}</td><td class=n>${fmtN(Math.round(l.sl*l.gia))}</td>`}</tr>`}).join('');
+  const html=`<!DOCTYPE html><html><head><meta charset="utf-8"><title>${px?'Phiếu xuất kho':'Đơn hàng'} ${esc(o.so)}</title><style>body{font:13px Arial,sans-serif;margin:18px;color:#000}h1{text-align:center;font-size:18px;margin:10px 0 2px}table{width:100%;border-collapse:collapse;margin-top:10px}td,th{border:1px solid #000;padding:4px 6px}.n{text-align:right}.k{display:flex;justify-content:space-around;margin-top:24px;text-align:center}.k div{width:30%}.k small{display:block;margin-top:50px}</style></head><body>
+   <div><b>${esc(c.ten||'(Chưa nhập tên công ty – Khác › 🧾 HĐ bán ra › Bán chưa HĐ › Thông tin in)')}</b>${c.mst?'<br>MST: '+esc(c.mst):''}${c.dchi?'<br>'+esc(c.dchi):''}${c.dt?' · ĐT: '+esc(c.dt):''}</div>
+   <h1>${px?'PHIẾU XUẤT KHO':'ĐƠN HÀNG'}</h1><div style="text-align:center">Số: ${esc(o.so)} · Ngày ${esc(o.ngay.slice(8,10)+'/'+o.ngay.slice(5,7)+'/'+o.ngay.slice(0,4))}</div>
+   <p>Khách hàng: <b>${esc(o.kh)}</b>${o.ghiChu?'<br>Ghi chú: '+esc(o.ghiChu):''}</p>
+   <table><tr><th>STT</th><th>Sản phẩm</th><th>ĐVT</th><th>Số lượng</th><th>Số thùng</th>${px?'':'<th>Đơn giá</th><th>Thành tiền</th>'}</tr>${tr}
+   ${px?'':`<tr><td colspan=6><b>Cộng (chưa VAT)</b></td><td class=n><b>${fmtN(Math.round(tong))}</b></td></tr>`}</table>
+   <div class="k">${(px?['Người lập','Thủ kho','Người nhận']:['Người lập','Khách hàng','Giám đốc']).map(x=>`<div><b>${x}</b><small>(ký, ghi rõ họ tên)</small></div>`).join('')}</div></body></html>`;
+  let f=$('dh-prt');if(f)f.remove();f=document.createElement('iframe');f.id='dh-prt';f.style.cssText='position:fixed;right:0;bottom:0;width:0;height:0;border:0';document.body.appendChild(f);
+  const w=f.contentWindow;w.document.open();w.document.write(html);w.document.close();setTimeout(()=>{try{w.focus();w.print()}catch(e){toast('Máy không in được từ app.')}},300)}
+function rDh(h){const B=S.bh,D=B.dh;
+  if(!D){if(!B.ldd){B.ldd=1;dhCall('tcDhLoad',{}).then(()=>{B.ldd=0;render()})}return h+'<div class="card mut">Đang tải…</div>'}
+  const mo=D.ds.filter(o=>!o.huy),chua=mo.reduce((s,o)=>s+o.dong.reduce((t,l)=>t+l.conChua*l.gia,0),0),hopC=mo.reduce((s,o)=>s+o.dong.reduce((t,l)=>t+l.conChua,0),0),daC=mo.reduce((s,o)=>s+o.dong.reduce((t,l)=>t+l.chuyen,0),0);
+  h+=`<div class="card"><div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;text-align:center">
+    <div><div class="mut" style="font-size:12px">Chưa HĐ</div><b>${gvQ(hopC)}</b></div><div><div class="mut" style="font-size:12px">Doanh thu chưa HĐ</div><b>${fmtN(Math.round(chua/1e5)/10)} tr</b></div><div><div class="mut" style="font-size:12px">Đã chuyển HĐ</div><b>${gvQ(daC)}</b></div></div>
+    <div class="btns" style="margin-top:8px"><button class="pri" data-act="dh-new">＋ Đơn hàng mới</button></div>
+    <div class="mut" style="font-size:12px">Phần chưa HĐ vẫn vào doanh thu App Tổng (dòng "chưa HĐ – app336") khi bấm 🔄 app336.</div></div>`;
+  D.goiY.forEach((g,i)=>{h+=`<div class="card" style="border-color:#F59E0B;background:#FFFBEB"><b>⚠ HĐ ${esc(g.so)} (${esc(dmy(g.ngay))}) của ${esc(g.kh)} chưa gắn đơn nào</b><div style="font-size:13px">Có phải là đơn ${esc(g.dhSo)} không: ${g.lines.map(l=>esc(l.ma)+' '+gvQ(l.sl)).join(', ')}? Nếu đúng mà không gắn thì doanh thu bị tính 2 lần.</div><div class="btns"><button class="pri" data-act="dh-gan" data-i="${i}">Đúng, gắn vào đơn</button></div></div>`});
+  h+=D.ds.slice(0,60).map(o=>{const t=dhTong(o),con=o.dong.reduce((s,l)=>s+l.conChua,0),tg=o.dong.reduce((s,l)=>s+l.sl,0),pc=tg?Math.round((tg-con)/tg*100):0;
+    return `<div class="card" style="${o.huy?'opacity:.5':''}"><div style="display:flex;justify-content:space-between;gap:8px"><div><b>${esc(o.so)} · ${esc(o.kh)}</b><div class="mut" style="font-size:12px">${esc(dmy(o.ngay))}${o.giao?' · 📦 đã xuất kho':''}${o.huy?' · ĐÃ HUỶ':''}${o.ghiChu?' · '+esc(o.ghiChu):''}</div></div><div style="font-family:'JetBrains Mono',monospace;white-space:nowrap">${fmtN(Math.round(t))}</div></div>
+     ${o.dong.map(l=>`<div style="font-size:13px;margin-top:4px">${esc(l.ma)}${l.sp&&l.sp!==l.ma?' <span class="mut">('+esc(l.sp)+')</span>':''}: ${gvQ(l.sl)} ${esc(l.dvt)} × ${fmtN(l.gia)}${l.conChua<l.sl?` · <span style="color:#15803D">${gvQ(l.sl-l.conChua)} đã có HĐ</span>`:''}${l.chuyen>l.coXml?` · <span style="color:#B45309">${gvQ(l.chuyen-l.coXml)} chờ XML</span>`:''}</div>`).join('')}
+     <div style="height:6px;background:#E2E8F0;border-radius:6px;overflow:hidden;margin-top:6px"><i style="display:block;height:100%;width:${pc}%;background:#15803D"></i></div>
+     ${o.chuyen.map(c=>`<div class="mut" style="font-size:12px;margin-top:3px">→ HĐ ${esc(c.hd)}: ${esc(c.ma)} ${gvQ(c.sl)} ${c.xml?'✓ đã có XML':'⏳ chờ XML'} ${o.huy?'':`<button class="chip" data-act="dh-bo" data-id="${esc(c.id)}" style="padding:0 6px">Bỏ</button>`}</div>`).join('')}
+     ${o.huy?'':`<div class="btns" style="margin-top:6px">${o.dong.some(l=>l.chuaChuyen>0)?`<button class="pri" data-act="dh-chuyen" data-id="${esc(o.id)}">Chuyển làm HĐ</button>`:''}
+       <button data-act="dh-in" data-id="${esc(o.id)}" data-k="dh">🖨 Đơn hàng</button>
+       ${o.giao?`<button data-act="dh-in" data-id="${esc(o.id)}" data-k="px">🖨 Phiếu xuất</button>`:`<button data-act="dh-px" data-id="${esc(o.id)}">📦 Phiếu xuất kho</button>`}
+       ${!o.giao&&!o.chuyen.length?`<button data-act="dh-sua" data-id="${esc(o.id)}">Sửa</button><button data-act="dh-huy" data-id="${esc(o.id)}">Huỷ</button>`:''}</div>`}</div>`}).join('')||'<div class="card mut">Chưa có đơn hàng nào.</div>';
+  const c=D.cty||{};
+  h+=`<div class="card"><h2>Thông tin in trên phiếu</h2><label>Tên công ty</label><input id="ct-t" value="${esc(c.ten||'')}"><div style="display:flex;gap:6px"><div style="flex:1"><label>MST</label><input id="ct-m" value="${esc(c.mst||'')}"></div><div style="flex:1"><label>Điện thoại</label><input id="ct-dt" value="${esc(c.dt||'')}"></div></div><label>Địa chỉ</label><input id="ct-d" value="${esc(c.dchi||'')}"><div class="btns"><button data-act="dh-cty">Lưu</button></div></div>`;
+  return h}
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-act^="dh-"]');if(!b||b.tagName==='INPUT'||b.tagName==='SELECT')return;const a=b.dataset.act,B=S.bh,D=B.dh;if(!D)return;
+  const O=id=>D.ds.find(o=>o.id===id);
+  if(a==='dh-new'){B.f={ngay:S.today,kh:'',ghiChu:'',lines:[{ma:'',sp:'',sl:'',gia:''}]};dhFormR();return}
+  if(a==='dh-sua'){const o=O(b.dataset.id);B.f={id:o.id,so:o.so,ngay:o.ngay,kh:o.kh,ghiChu:o.ghiChu,lines:o.dong.map(l=>({ma:l.ma,sp:l.sp,sl:l.sl,gia:l.gia}))};dhFormR();return}
+  if(a==='dh-add'){dhRead();B.f.lines.push({ma:'',sp:'',sl:'',gia:''});dhFormR();return}
+  if(a==='dh-rm'){dhRead();B.f.lines.splice(+b.dataset.i,1);if(!B.f.lines.length)B.f.lines.push({ma:'',sp:'',sl:'',gia:''});dhFormR();return}
+  if(a==='dh-save'){dhRead();const F=B.f,L=F.lines.filter(l=>l.ma);
+    if(!F.kh){toast('Nhập tên khách.');return}if(!L.length){toast('Chưa chọn SP.');return}
+    for(const l of L){if(!(+l.sl>0)){toast(l.ma+': nhập số lượng.');return}if(!(+l.gia>=0)||l.gia===''){toast(l.ma+': nhập giá bán.');return}if(!l.sp&&!D.spMap[l.ma]){toast(l.ma+': chọn tên SP ở App Tổng.');return}}
+    b.disabled=true;const r=await dhCall('tcDhSave',{id:F.id||'',ngay:F.ngay,kh:F.kh,ghiChu:F.ghiChu,lines:L.map(l=>{const k=kmBy(l.ma);return{ma:l.ma,sp:l.sp||D.spMap[l.ma]||'',sl:+l.sl,gia:+l.gia,dvt:k?k.dvc||'hộp':'hộp'}})});b.disabled=false;
+    if(r&&r.res){closeSheet();B.f=null;toast(r.res.dup?'Đã lưu rồi.':'Đã lưu đơn '+(r.res.so||''));render()}return}
+  if(a==='dh-huy'){if(b.dataset.ok!=='1'){b.dataset.ok='1';b.textContent='Bấm lần nữa để huỷ';return}const r=await dhCall('tcDhHuy',{id:b.dataset.id});if(r&&r.res)toast(r.res.giao?'Đã huỷ đơn. Đơn đã xuất kho: Kho TP không tự hoàn, huỷ phiếu giao bên Kho TP nếu cần.':'Đã huỷ đơn.');render();return}
+  if(a==='dh-chuyen'){dhChuyenR(O(b.dataset.id));return}
+  if(a==='dh-cok'){const hd=$('dc-hd').value.trim();if(!hd){toast('Nhập số hoá đơn.');return}const L=[...document.querySelectorAll('.dc-sl')].map(x=>({ma:x.dataset.ma,sl:numVN(x.value)})).filter(x=>x.sl>0);
+    if(!L.length){toast('Nhập số lượng.');return}b.disabled=true;const r=await dhCall('tcDhChuyen',{dh:B.c.dh,hd,ngay:$('dc-d').value,lines:L});b.disabled=false;if(r&&r.res){closeSheet();toast('Đã chuyển làm HĐ '+hd+'.');render()}return}
+  if(a==='dh-gan'){const g=D.goiY[+b.dataset.i];if(!g)return;b.disabled=true;const r=await dhCall('tcDhChuyen',{dh:g.dh,hd:g.so,ngay:g.ngay,lines:g.lines});if(r&&r.res)toast('Đã gắn HĐ '+g.so+' vào đơn '+g.dhSo+'.');render();return}
+  if(a==='dh-bo'){if(b.dataset.ok!=='1'){b.dataset.ok='1';b.textContent='Bấm lần nữa';return}const r=await dhCall('tcDhBoChuyen',{id:b.dataset.id});if(r&&r.res)toast('Đã bỏ chuyển.');render();return}
+  if(a==='dh-in'){dhPrint(O(b.dataset.id),b.dataset.k);return}
+  if(a==='dh-px'){const o=O(b.dataset.id);S.gh={kind:'khac',date:S.today,khach:o.kh,so:o.so,lines:o.dong.map(l=>({ma:l.ma,qty:l.sl})),ma:'',dh:o.id};ghFormR();return}
+  if(a==='dh-cty'){const r=await dhCall('tcCty',{ten:$('ct-t').value,mst:$('ct-m').value,dt:$('ct-dt').value,dchi:$('ct-d').value});if(r&&r.res)toast('Đã lưu thông tin in.');render();return}});
+
 async function tcCall(a,p){busy(1);try{
   if(moreOk())S.moreAt=Date.now(); /* còn dùng thì gia hạn 5 phút */
   const r=await callOnce(a,Object.assign({_rid:Date.now().toString(36)+Math.random().toString(36).slice(2,8)},p||{}),true);
@@ -1816,7 +1942,7 @@ function rMore(){
   if(!moreOk())return backBtn+`<div class="card"><h2>🔒 Chức năng khác</h2><div class="mut">Nhập mã (PIN) của bạn để mở.</div><input id="more-pin" type="password" inputmode="numeric" autocomplete="off" placeholder="Mã PIN" style="font-size:22px;text-align:center;margin-top:8px"><div class="btns"><button class="pri" data-act="more-pin">Mở</button></div></div>`;
   return backBtn+`<h2 style="font-size:18px;margin:4px 2px 8px">Chức năng khác</h2><div class="tiles">
     ${chu()?'<button class="tile" data-m="1" data-act="go" data-t="nk"><b><svg class="ic" viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg></b>Nhật ký</button>':''}
-    ${chu()?'<button class="tile" data-m="1" data-act="go" data-t="tc"><b style="font-size:26px">💰</b>Tài chính</button><button class="tile" data-m="1" data-act="go" data-t="dmm"><b style="font-size:26px">📐</b>Định mức</button><button class="tile" data-m="1" data-act="go" data-t="gv"><b style="font-size:26px">💲</b>Giá vốn</button><button class="tile" data-m="1" data-act="go" data-t="lg"><b><svg class="ic" viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="6" width="20" height="14" rx="2"/><path d="M2 10h20"/><path d="M16 15h2"/></svg></b>Lương</button><button class="tile" data-m="1" data-act="go" data-t="nd"><b><svg class="ic" viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="4"/><path d="M2 21v-1a6 6 0 0 1 12 0v1"/><path d="M16 4a4 4 0 0 1 0 8M22 21v-1a6 6 0 0 0-4-5.6"/></svg></b>Người dùng</button><button class="tile" data-m="1" data-act="go" data-t="cd"><b><svg class="ic" viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.9 4.9 7 7M17 17l2.1 2.1M2 12h3M19 12h3M4.9 19.1 7 17M17 7l2.1-2.1"/></svg></b>Cài đặt</button>':''}
+    ${chu()?'<button class="tile" data-m="1" data-act="go" data-t="tc"><b style="font-size:26px">💰</b>Tài chính</button><button class="tile" data-m="1" data-act="go" data-t="dmm"><b style="font-size:26px">📐</b>Định mức</button><button class="tile" data-m="1" data-act="go" data-t="gv"><b style="font-size:26px">💲</b>Giá vốn</button><button class="tile" data-m="1" data-act="go" data-t="bh"><b style="font-size:26px">🧾</b>HĐ bán ra</button><button class="tile" data-m="1" data-act="go" data-t="lg"><b><svg class="ic" viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="6" width="20" height="14" rx="2"/><path d="M2 10h20"/><path d="M16 15h2"/></svg></b>Lương</button><button class="tile" data-m="1" data-act="go" data-t="nd"><b><svg class="ic" viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="4"/><path d="M2 21v-1a6 6 0 0 1 12 0v1"/><path d="M16 4a4 4 0 0 1 0 8M22 21v-1a6 6 0 0 0-4-5.6"/></svg></b>Người dùng</button><button class="tile" data-m="1" data-act="go" data-t="cd"><b><svg class="ic" viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.9 4.9 7 7M17 17l2.1 2.1M2 12h3M19 12h3M4.9 19.1 7 17M17 7l2.1-2.1"/></svg></b>Cài đặt</button>':''}
   </div><div class="btns"><button data-act="more-lock">🔒 Khoá lại</button></div>`}
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-act="more-pin"],[data-act="more-lock"]');if(!b)return;
   if(b.dataset.act==='more-lock'){S.moreAt=0;render();return}

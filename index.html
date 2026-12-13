@@ -185,7 +185,7 @@ function hideSplash(){const s=$('splash');if(s)s.remove()}
 
 /* ---------- gọi máy chủ ---------- */
 let busyN=0;function busy(d){busyN=Math.max(0,busyN+d);$('reload').classList.toggle('busy',!!busyN)}
-const READ_A={ndGet:1,ver:1,who:1,load:1,ping:1,hh:1,lgLoad:1,akLoad:1,anhGet:1,supaPhien:1,supaIot:1,hb:1,hbList:1,ksGet:1};
+const READ_A={ndGet:1,ver:1,who:1,load:1,ping:1,hh:1,lgLoad:1,akLoad:1,anhGet:1,supaPhien:1,supaIot:1,hb:1,hbList:1,ksGet:1,tcHh:1};
 function callOnce(action,p,noSb){if(!READ_A[action])p=Object.assign({_lite:1,_part:1},p||{});
   if(!noSb&&SB.direct(action,p)){const d=SB.DIRECT[action]||['dc','app_act',action];return SB.rpc(d[1],d[2]?{a:d[2],p:p||{}}:{p:p||{}}).then(res=>{if(/^(kkSave|kdSave|kdChot)$/.test(action)){S.kkAt=0;setTimeout(kkEnsure,300)}return res&&res.dup?{lite:1,res:{dup:1}}:{lite:1,res}}).catch(e=>{const m=String(e.message);if(m==='OFF'){SB.own={};return callOnce(action,p,1)}if(m==='SHEETS')return callOnce(action,p,1);throw e})}
   return new Promise((ok,no)=>{
@@ -926,18 +926,39 @@ function kmCalc(){const k=kmBy($('km-ma').value);if(!k)return null;const v=id=>{
   const t=$('km-t');if(t)t.textContent='= '+fmtV(q)+' '+k.dvc+(kmBreak(k,q)?' ('+kmBreak(k,q)+')':'');return{k,q,raw}}
 
 /* ---- hao hụt (chỉ Giám đốc) ---- */
-function rHh(){const H=S.hh||(S.hh={from:S.today.slice(0,8)+'01',to:S.today,dau:'',cuoi:'',r:null}),roots=S.kd.filter(x=>!x.goc&&x.status==='chot');
-  const sel=(id,v)=>`<select id="${id}"><option value="">— Không có (coi = 0) —</option>${roots.map(r=>`<option value="${esc(r.id)}" ${r.id===v?'selected':''}>${esc(r.name)}</option>`).join('')}</select>`,R=H.r;
-  return `<div class="card"><h2>📉 Hao hụt NVL (chỉ số lượng)</h2><div class="mut">Thực dùng = tồn đầu ở xưởng + xuất ra xưởng − trả về kho − tồn cuối ở xưởng. Định mức = sản lượng × định mức kế toán (trang DinhMuc). Chỉ Giám đốc xem.</div>
-  <div style="display:flex;gap:8px"><div style="flex:1"><label>Từ ngày</label><input id="hh-f" type="date" value="${esc(H.from)}"></div><div style="flex:1"><label>Đến ngày</label><input id="hh-t" type="date" value="${esc(H.to)}"></div></div>
-  <label>Tồn đầu ở xưởng lấy từ đợt kiểm kê</label>${sel('hh-d',H.dau)}<label>Tồn cuối ở xưởng lấy từ đợt kiểm kê</label>${sel('hh-c',H.cuoi)}
-  <div class="btns"><button class="pri" data-act="hh-go">Tính</button>${R?'<button data-act="hh-copy">📋 Chép bảng</button>':''}</div></div>
-  ${R?`<div class="card"><h2>${dmy(R.from)} → ${dmy(R.to)}</h2>${!R.dau||!R.cuoi?'<div class="alert warn">Chưa chọn đủ đợt kiểm kê đầu / cuối: hàng còn ở xưởng chưa trừ, thực dùng có thể cao hơn thật.</div>':''}
-  ${R.rows.length?R.rows.map(r=>`<div class="row"><div class="t"><div class="n">${esc(r.ten)} <span class="mut">${esc(r.nhom)}</span></div><div class="s">${r.td?'đầu '+fmtQ(r.td)+' + ':''}xuất ${fmtQ(r.xuat)}${r.tra?' − trả '+fmtQ(r.tra):''}${r.tc?' − cuối '+fmtQ(r.tc):''} = <b>${fmtQ(r.thuc)}</b> ${esc(r.dv)} · ĐM ${fmtQ(r.dm)}</div></div><span class="${r.pct===null?'mut':r.pct>3?'no':'ok'}" style="text-align:right">${r.pct===null?'—':(r.chenh>0?'+':'')+fmtQ(r.chenh)+'<br>'+(r.pct>0?'+':'')+r.pct+'%'}</span></div>`).join(''):'<div class="mut">Không có xuất kho / sản lượng trong khoảng này.</div>'}</div>
-  <div class="card"><h2>Sản lượng tính định mức</h2>${R.sp.length?R.sp.map(s=>`<div class="row"><div class="t"><div class="n">${esc(s.name)}</div><div class="s">${fmtN(s.cai)} cái = ${fmtQ(s.units)} ${esc(s.dv)}${s.coDm?'':' · <span class="no">chưa có định mức</span>'}</div></div></div>`).join(''):'<div class="mut">Không có sản lượng.</div>'}</div>`:''}`}
-function hhTsv(){const R=S.hh.r,rows=['HAO HỤT NVL\t'+R.from+' → '+R.to,'','Nhóm\tTên\tĐVT\tTồn đầu xưởng\tXuất\tTrả\tTồn cuối xưởng\tThực dùng\tĐịnh mức\tChênh\t%'];
-  R.rows.forEach(r=>rows.push([r.nhom,r.ten,r.dv,fmtV(r.td),fmtV(r.xuat),fmtV(r.tra),fmtV(r.tc),fmtV(r.thuc),fmtV(r.dm),fmtV(r.chenh),r.pct===null?'':fmtV(r.pct)].join('\t')));
-  rows.push('','Sản phẩm\tSố cái\tSố đơn vị ĐM\tĐơn vị');R.sp.forEach(s=>rows.push([s.name,s.cai,fmtV(s.units),s.dv].join('\t')));return rows.join('\n')}
+/* v85: 📉 hao hụt theo MÃ NVL – định mức trang DinhMucMa, giữa 2 đợt kiểm kê đã chốt; tự mở khi chốt kiểm kê và trước khi khóa sổ tháng */
+function hhGo(o){S.hh=Object.assign({cuoi:'',dau:'',ym:'',khoa:'',r:null,ld:0,tries:0},o||{});closeSheet();S.tab='kho';S.kv='hh';render();window.scrollTo(0,0);hhFetch()}
+function hhFetch(){const H=S.hh;if(!H||H.ld)return;H.ld=1;H.err='';const p=H.ym?{ym:H.ym}:{cuoi:H.cuoi,dau:H.dau};
+  call('tcHh',p).then(r=>{H.ld=0;H.r=r;
+    if(H.cuoi&&!H.ym&&(!r.cuoi||r.cuoi.id!==H.cuoi)&&H.tries<5){H.tries++;H.cho=1;setTimeout(()=>{if(S.hh===H)hhFetch()},20000)}else H.cho=0;render()})
+  .catch(e=>{H.ld=0;H.err=String(e&&e.message||e);render()})}
+function rHh(){const H=S.hh||(S.hh={cuoi:'',dau:'',ym:'',r:null,ld:0,tries:0});if(!H.r&&!H.ld&&!H.err)setTimeout(hhFetch,0);
+  const R=H.r,dots=(R&&R.dots)||[],pct=v=>v===null||v===undefined?'—':(v>0?'+':'')+String(v).replace('.',',')+'%';
+  const sel=(id,v,lab)=>`<div style="flex:1"><label>${lab}</label><select id="${id}"><option value="">${id==='hh-c'?'Đợt chốt sau cùng':'Đợt ngay trước'}</option>${dots.map(d=>`<option value="${esc(d.id)}" ${d.id===v?'selected':''}>${esc(dmy(d.date))} · ${esc(d.name||d.id)}</option>`).join('')}</select></div>`;
+  const col={do:'#DC2626',vang:'#B45309',ok:'#047857',khongdm:'#64748B',chuakiem:'#94A3B8'},nh={do:'Lệch lớn',vang:'Cần xem',ok:'Trong mức',khongdm:'Chưa có định mức',chuakiem:'Chưa kiểm đủ 2 đợt'};
+  let h=`<div class="card"><h2>📉 Hao hụt so với định mức</h2><div class="mut">Thực dùng = tồn đếm đợt đầu + nhập trong kỳ − tồn đếm đợt cuối. Định mức = số thùng × định mức mỗi thùng (trang <b>DinhMucMa</b>). Vải, thun, nẹp, viền tính theo sản lượng máy đếm; hộp, thùng, bao theo số hộp đã đóng. Lệch quá ${R&&R.vang||2}% báo vàng, quá ${R&&R.do||5}% báo đỏ. Chỉ A và C.P xem.</div>
+  ${H.ym?`<div class="alert warn" style="margin-top:8px">Khóa sổ ${esc(ymTxt(H.ym))}: xem hao hụt trước, rồi bấm khóa ở cuối trang.</div>`:`<div style="display:flex;gap:8px">${sel('hh-d',H.dau,'Đợt đầu')}${sel('hh-c',H.cuoi,'Đợt cuối')}</div>`}
+  <div class="btns">${H.ym?'':'<button class="pri" data-act="hh-go">Tính</button>'}${R&&R.rows?'<button data-act="hh-copy">📋 Chép bảng</button>':''}</div></div>`;
+  if(H.err)h+=`<div class="card"><div class="alert no">${esc(H.err)}</div></div>`;
+  if(H.ld&&!R)h+='<div class="card mut">Đang tính…</div>';
+  if(H.cho)h+='<div class="card"><div class="alert warn">Đợt vừa chốt đang đồng bộ sang Sheets (tối đa khoảng 1 phút). App tự tính lại sau 20 giây.</div></div>';
+  if(R&&R.khongKk)h+=`<div class="card"><div class="alert warn">${R.ym?'Tháng '+esc(ymTxt(R.ym))+' chưa có đợt kiểm kê nào đã chốt, nên chưa tính được hao hụt. Nên kiểm kê cuối tháng rồi mới khóa sổ.':'Chưa có đợt kiểm kê nào đã chốt.'}</div></div>`;
+  if(R&&R.chiMotDot)h+='<div class="card"><div class="alert warn">Mới có một đợt kiểm kê đã chốt. Cần thêm một đợt nữa (cuối kỳ) mới tính được hao hụt.</div></div>';
+  if(R&&R.rows){const cnt=k=>R.rows.filter(r=>r.muc===k).length;
+    h+=`<div class="card"><h2>${esc(dmy(R.dau.date))} → ${esc(dmy(R.cuoi.date))}</h2><div class="mut">Từ <b>${esc(R.dau.name||R.dau.id)}</b> đến <b>${esc(R.cuoi.name||R.cuoi.id)}</b> · 🔴 ${cnt('do')} · 🟡 ${cnt('vang')} · 🟢 ${cnt('ok')}${cnt('chuakiem')?' · '+cnt('chuakiem')+' mã chưa kiểm đủ':''}</div>
+    ${R.chuaGan?`<div class="alert warn" style="margin-top:8px">${fmtN(R.chuaGan)} cái sản lượng chưa gán mã sản phẩm, chưa tính vào định mức. Gán mã ở màn Sản lượng rồi tính lại.</div>`:''}
+    <div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:13px;margin-top:8px"><tr style="color:#64748B;text-align:right"><th style="text-align:left">Mã</th><th>Đầu</th><th>Nhập</th><th>Cuối</th><th>Thực dùng</th><th>Định mức</th><th>Lệch</th></tr>
+    ${R.rows.map(r=>`<tr style="border-top:1px solid #E2E8F0;text-align:right${r.muc==='chuakiem'?';color:#94A3B8':''}"><td style="text-align:left;padding:6px 2px"><b>${esc(r.ma)}</b>${r.ten&&r.ten!==r.ma?'<div class="mut" style="font-size:12px">'+esc(r.ten)+'</div>':''}</td>
+      <td>${r.coDau?fmtQ(r.dau):'—'}</td><td>${fmtQ(r.nhap)}</td><td>${r.coCuoi?fmtQ(r.cuoi):'—'}</td><td><b>${r.thuc===undefined?'—':fmtQ(r.thuc)}</b></td><td>${fmtQ(r.dm)}</td>
+      <td><span style="color:${col[r.muc]};font-weight:600">${r.muc==='chuakiem'?'chưa kiểm':pct(r.pct)}</span>${r.lech!==undefined?'<div class="mut" style="font-size:12px">'+(r.lech>0?'+':'')+fmtQ(r.lech)+' '+esc(r.dvt)+'</div>':''}</td></tr>`).join('')}</table></div>
+    <div class="mut" style="font-size:12px;margin-top:6px">${Object.keys(nh).map(k=>`<span style="color:${col[k]}">●</span> ${nh[k]}`).join(' · ')}</div></div>
+    <div class="card"><h2>Sản lượng trong kỳ</h2>${R.sp.length?R.sp.map(x=>`<div class="row"><div class="t"><div class="n">${esc(x.ten)}</div><div class="s">Máy đếm ${fmtN(x.cai)} cái = ${fmtQ(x.thungSx)} thùng · đóng ${fmtN(x.hop)} hộp = ${fmtQ(x.thungDh)} thùng${x.coDm?'':' · <span class="no">chưa có định mức</span>'}</div></div></div>`).join(''):'<div class="mut">Không có sản lượng trong kỳ.</div>'}</div>`}
+  if(H.ym&&H.khoa&&R&&(R.rows||R.khongKk))h+=`<div class="card"><div class="btns"><button class="pri" data-act="ks-khoa2" data-ym="${esc(H.ym)}">🔒 Đã xem, khóa sổ ${esc(ymTxt(H.ym))}</button></div></div>`;
+  return h}
+function hhTsv(){const R=S.hh.r,rows=['HAO HỤT THEO MÃ NVL\t'+R.dau.date+' → '+R.cuoi.date,'','Mã\tTên\tĐVT\tTồn đầu\tNhập\tTồn cuối\tThực dùng\tĐịnh mức\tLệch\t%\tMức'];
+  R.rows.forEach(r=>rows.push([r.ma,r.ten,r.dvt,r.coDau?fmtV(r.dau):'',fmtV(r.nhap),r.coCuoi?fmtV(r.cuoi):'',r.thuc===undefined?'':fmtV(r.thuc),fmtV(r.dm),r.lech===undefined?'':fmtV(r.lech),r.pct==null?'':fmtV(r.pct),r.muc].join('\t')));
+  rows.push('','Sản phẩm\tCái máy đếm\tThùng (máy)\tHộp đã đóng\tThùng (đóng hộp)');R.sp.forEach(x=>rows.push([x.ten,x.cai,fmtV(x.thungSx),x.hop,fmtV(x.thungDh)].join('\t')));
+  if(R.chuaGan)rows.push('','Sản lượng chưa gán mã\t'+R.chuaGan);return rows.join('\n')}
 
 /* ---- in tem 35×22 mm, 2 tem / hàng (Xprinter XP-420B) ---- */
 let Q=[];try{Q=JSON.parse(localStorage.getItem('x336q')||'[]')}catch(e){}
@@ -1240,10 +1261,11 @@ function ksCard(){if(!S.me)return '';const K=S.ks,c=chu(),mine=K&&K.cho.some(x=>
   return `<div class="card"><h2>${cho.length?'⏳ Chờ duyệt ('+cho.length+')':'🔒 Sổ kho'}</h2>${cho.map(row).join('')}
   ${c?`<div class="mut">Sổ kho ${K.khoaso?'đã khóa đến hết <b>'+esc(ymTxt(K.khoaso))+'</b>':'chưa khóa tháng nào'}. Thủ kho / tổ trưởng: hết kiện hoặc xuất rời trên ${K.kg} kg (hoặc ${K.cai} đơn vị khác) phải chờ duyệt.</div><div class="btns">${K.khoaso<pv?`<button data-act="ks-khoa" data-ym="${pv}">🔒 Khóa sổ ${esc(ymTxt(pv))}</button>`:''}${K.khoaso?`<button data-act="ks-mo">Mở lại tháng đã khóa</button>`:''}</div>`:''}
   ${xong.length?`<details><summary>Đã xử lý gần đây (${xong.length})</summary>${xong.map(row).join('')}</details>`:''}</div>`}
-document.addEventListener('click',async e=>{const b=e.target.closest('[data-act="cho-ok"],[data-act="cho-no"],[data-act="ks-khoa"],[data-act="ks-mo"]');if(!b)return;const a=b.dataset.act;
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-act="cho-ok"],[data-act="cho-no"],[data-act="ks-khoa"],[data-act="ks-khoa2"],[data-act="ks-mo"]');if(!b)return;const a=b.dataset.act;
   if(a==='cho-ok'||a==='cho-no'){const okk=a==='cho-ok';const ly=okk?'':prompt('Lý do từ chối (không bắt buộc):');if(ly===null)return;
     if(okk&&!confirm('Duyệt và ghi vào sổ ngay?'))return;b.disabled=true;const r=await act('choDuyet',{id:b.dataset.id,ok:okk?1:0,ly:ly||''});if(r){toast(okk?'✅ Đã duyệt, đã ghi sổ.':'Đã từ chối.')}S.ksAt=0;ksFetch();return}
-  if(a==='ks-khoa'){const ym=b.dataset.ym;if(!confirm('Khóa sổ kho đến hết '+ymTxt(ym)+'?\nSau khi khóa: thủ kho, tổ trưởng không sửa được số của tháng này; A / C.P sửa phải ghi lý do.'))return;const r=await act('ksKhoa',{ym});if(r)toast('🔒 Đã khóa sổ '+ymTxt(ym));S.ksAt=0;ksFetch();return}
+  if(a==='ks-khoa'){hhGo({ym:b.dataset.ym,khoa:b.dataset.ym});return}
+  if(a==='ks-khoa2'){const ym=b.dataset.ym;if(!confirm('Khóa sổ kho đến hết '+ymTxt(ym)+'?\nSau khi khóa: thủ kho, tổ trưởng không sửa được số của tháng này; A / C.P sửa phải ghi lý do.'))return;const r=await act('ksKhoa',{ym});if(r){toast('🔒 Đã khóa sổ '+ymTxt(ym));if(S.hh)S.hh.khoa='';render()}S.ksAt=0;ksFetch();return}
   if(a==='ks-mo'){const ym=prompt('Khóa đến hết tháng nào? (YYYY-MM; để trống = mở hết)',S.ks&&S.ks.khoaso?(()=>{const d=new Date(S.ks.khoaso+'-15');d.setMonth(d.getMonth()-1);return d.toISOString().slice(0,7)})():'');if(ym===null)return;
     const ly=prompt('Lý do mở lại:');if(!ly||!ly.trim()){toast('Cần ghi lý do.');return}const r=await act('ksKhoa',{ym:ym.trim(),ly:ly.trim()});if(r)toast('Đã đổi khóa sổ.');S.ksAt=0;ksFetch()}});
 function onStrip(){if(!chu())return '';if(!S.onlAt||Date.now()-S.onlAt>20000){S.onlAt=Date.now();setTimeout(onFetch,0)}
@@ -1284,7 +1306,7 @@ function rCd(){const s=S.site;return backBtn+`<div class="card"><h2>📍 Vị tr
   <div class="btns"><button class="pri" data-act="site-set">📍 Lấy vị trí hiện tại</button></div></div>
   <div class="card"><h2>📡 Bộ đếm ESP32</h2><div class="mut">Máy có bộ đếm gửi số thẳng vào app bằng khoá thiết bị. Tạo khoá: trong Apps Script chạy hàm <b>taoKhoaThietBi</b>, chép khoá trong Nhật ký thực thi vào firmware. Không dán khoá vào chat.</div></div>
   <div class="card"><h2>🗂 Danh mục</h2><div class="mut">Mã hàng theo app Tổng (cột code), mã kế toán KTO ở cột mkt, mã cũ ở cột alias. Sửa trực tiếp trong Google Sheet: NVL, SanPham (perCarton = số cái/thùng), MaKiem, DinhMuc, NhanVien, DoiTac, May; sửa xong bấm ↻ trong app. Trang CuaRa là cửa ra cho App Tổng (Claude đọc lúc 17h40), không sửa tay trừ cột trangThai.</div></div>`}
-const APPV='v84';
+const APPV='v85';
 let SWV='…';
 function verTxt(){return `index.html ${APPV} · KhoTP.gs ${S.khov?S.khov:'chưa nối (chưa dán KhoTP mới?)'} · sw.js ${SWV}`}
 function verLoad(){try{fetch('sw.js',{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const V = '([^']+)'/);SWV=m?m[1]:'?'}).catch(()=>{})}catch(e){}}
@@ -2198,7 +2220,7 @@ document.addEventListener('click',async e=>{
     case 'kd-new':kdForm();break;
     case 'kd-save':{const k=$('kd-k').value,r=await act('kdSave',{kd:{kind:k,goc:k==='bs'?$('kd-g').value:'',date:$('kd-d').value,name:$('kd-n').value,note:$('kd-no').value}});if(r&&r.res){closeSheet();S.kdv=r.res.id;render()}break}
     case 'kd-bs':{if(!confirm('Mở đợt kiểm bổ sung? Số đếm mới sẽ thay số cũ của cùng kiện / cùng mã + chỗ.'))break;const d=S.today,r=await act('kdSave',{kd:{kind:'bs',goc:D.id,date:d,name:'Kiểm bổ sung '+dmy(d)+'/'+d.slice(0,4)}});if(r&&r.res){S.kdv=r.res.id;render()}break}
-    case 'kd-chot':if(confirm('Chốt đợt này? Sau khi chốt không ghi thêm được; muốn sửa thì mở đợt kiểm bổ sung.'))act('kdChot',{id:D.id}).then(r=>{if(r)toast('Đã chốt đợt.')});break;
+    case 'kd-chot':if(confirm('Chốt đợt này? Sau khi chốt không ghi thêm được; muốn sửa thì mở đợt kiểm bổ sung.'))act('kdChot',{id:D.id}).then(r=>{if(r){toast('Đã chốt đợt.');if(chu())hhGo({cuoi:D.id})}});break;
     case 'kd-copy':copyText(kdTsv(D.id));break;
     case 'kd-fix':{const dcm={};S.dc.forEach(x=>dcm[x.id]=x);const g={};
       kkEffC(D.id).forEach(l=>{const x=dcm[l.ref];const v=vtBy(l.loc);if(l.kind==='kien'&&l.found==='1'&&x&&x.status==='kho'&&l.loc!==x.loc&&!vtUnder(l.loc)[x.loc]&&v&&isLeaf(v))(g[l.loc]=g[l.loc]||[]).push(l.ref)});
@@ -2216,7 +2238,7 @@ document.addEventListener('click',async e=>{
     case 'km-open':kmForm(S.lastKmMa);kmCalc();break;
     case 'km-save':{const r=kmCalc();if(!r)break;const loc=$('km-loc').value;if(!r.q&&!confirm('Số lượng = 0. Vẫn lưu?'))break;S.lastKm=loc;S.lastKmMa=r.k.ma;
       if(await act('kkSave',{dot:S.kdv,lines:[{kind:'ma',ref:r.k.ma,loc,qty:r.q,raw:r.raw}]})){toast('Đã lưu '+r.k.ten+': '+fmtV(r.q)+' '+r.k.dvc+'.');kmForm(r.k.ma,loc);kmCalc()}break}
-    case 'hh-go':{const H=S.hh;H.from=$('hh-f').value;H.to=$('hh-t').value;H.dau=$('hh-d').value;H.cuoi=$('hh-c').value;try{H.r=await call('hh',{from:H.from,to:H.to,dau:H.dau,cuoi:H.cuoi});render()}catch(err){fail(err)}break}
+    case 'hh-go':{const H=S.hh;H.dau=$('hh-d').value;H.cuoi=$('hh-c').value;H.r=null;H.tries=0;H.cho=0;hhFetch();render();break}
     case 'hh-copy':if(S.hh&&S.hh.r)copyText(hhTsv());break;
     case 'k-pdf':{const x=S.dc.find(y=>y.id===D.id);if(x)temPdf([temK(x.id,x.item,x.qty,x.ncc,x.date)],'tem-'+x.id);break}
     case 'k-tem':{const x=S.dc.find(y=>y.id===D.id);if(x){qAdd([temK(x.id,x.item,x.qty,x.ncc,x.date)]);toast('Đã thêm tem '+x.id+' vào hàng chờ in.')}break}

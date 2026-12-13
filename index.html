@@ -1203,7 +1203,33 @@ async function duyetGo(){
 }
 /* nhật ký */
 const AT={doima:'đổi mã kiện',slmasp:'chọn mã hàng cho số đếm máy',guianh:'gửi ảnh chứng từ',themsl:'nhập sản lượng',suasl:'sửa sản lượng',xoasl:'xoá sản lượng',themdm:'ghi dừng máy',suadm:'sửa dừng máy',xoadm:'xoá dừng máy',themkh:'lập kế hoạch',suakh:'sửa kế hoạch',xoakh:'xoá kế hoạch',duyet:'duyệt',tralai:'trả lại',vaoca:'vào ca',raca:'ra ca',themnd:'thêm người dùng',suand:'sửa người dùng',resetma:'xoá mã của',vitrixuong:'đặt vị trí xưởng',hoantac:'hoàn tác',themkien:'nhập kho',chuyenkien:'chuyển kiện',xuatkien:'xuất kho ra xưởng',trakien:'trả kiện về kho',hetkien:'ghi dùng hết',khongthay:'báo không thấy kiện',dathay:'báo đã thấy kiện',themvt:'thêm vị trí',suavt:'sửa vị trí',themphieu:'lập phiếu nhập',huyphieu:'huỷ phiếu nhập',xephang:'xếp hàng',modot:'mở đợt kiểm kê',chotdot:'chốt đợt kiểm kê',kiemke:'ghi kiểm kê',napgoc:'nạp tồn gốc',xuatsx:'xuất kho vào SX',huypx:'huỷ phiếu xuất SX',roinhap:'nhập hàng rời',roixuat:'xuất hàng rời',roidem:'kiểm lại tồn',roihuy:'huỷ dòng hàng rời'};
-function rNk(){return backBtn+`<div class="card"><h2>📜 Nhật ký${ql()?'':' của bạn'}</h2>${S.logs.length?S.logs.map(g=>`<div class="row"><div class="t"><div class="n">${esc(g.user)} ${esc(AT[g.act]||g.act)} · ${esc(g.name)}</div><div class="s">${g.note?esc(g.note)+' · ':''}${when(g.ts)}</div></div>${g.canUndo?`<button class="chip" data-act="undo" data-ts="${esc(g.ts)}" data-k="${esc(g.key)}">Hoàn tác</button>`:''}</div>`).join(''):'<div class="mut">Chưa có.</div>'}</div>`}
+/* ---- v72: màn "Ai đã sửa gì hôm nay" + người đang online (chỉ giám đốc) ---- */
+const NK_KHO=new Set(['doima','xuatkien','hetkien','chuyenkien','trakien','themkien','xuatsx','huypx','huyphieu','donghop','kiemke','modot','chotdot','roihuy','themphieu']);
+const TABN={home:'Trang chủ',kho:'Kho',kh:'Kế hoạch',sl:'Sản lượng',dm:'Máy',may:'Máy',cc:'Chấm công',duyet:'Duyệt',nk:'Nhật ký',nd:'Người dùng',cd:'Cài đặt',lg:'Lương',more:'Khác'};
+const nkDay=ts=>{const d=new Date(+ts);return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
+const HB={t:0};
+async function hbSend(){if(document.hidden||!S.me||!SB.use())return;HB.t=Date.now();try{await SB.rpc('app_hb',{p:{n:S.me.name,t:S.tab||'home'}})}catch(e){}}
+setInterval(()=>{if(!HB.t||Date.now()-HB.t>=120000)hbSend()},20000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(hbSend,800)});
+async function onFetch(){if(!chu()||!SB.use()){S.onl=null;return}S.onlAt=Date.now();
+  try{S.onl=await SB.get('x_online?select=uid,name,tab,ts&ts=gte.'+(Date.now()-300000)+'&order=ts.desc')}catch(e){S.onl=[]}
+  if(S.tab==='nk')render()}
+setInterval(()=>{if(S.tab==='nk'&&chu()&&!document.hidden&&SB.use()&&Date.now()-(S.onlAt||0)>30000)onFetch()},15000);
+function nkOnline(){
+  const td=S.today,ca={};(S.cc||[]).filter(x=>x.date===td).sort((a,b)=>a.ts-b.ts).forEach(x=>{ca[x.uid]={name:x.user,k:x.kind}});
+  const inCa=Object.keys(ca).filter(u=>ca[u].k==='vao').map(u=>ca[u].name);
+  const onl=(S.onl||[]).map(o=>{const m=Math.max(0,Math.round((Date.now()-(+o.ts))/60000));return `<div class="row"><div class="t"><div class="n"><span style="color:#047857">●</span> ${esc(o.name)}</div><div class="s">đang ở ${esc(TABN[o.tab]||o.tab||'app')} · ${m<1?'vừa xong':m+' phút trước'}</div></div></div>`}).join('');
+  return `<div class="card"><h2>🟢 Đang online (5 phút gần nhất)</h2>${S.onl===null?'<div class="mut">Chỉ hiện khi bật "⚡ Đọc từ Supabase" ở 👤.</div>':(onl||'<div class="mut">Chưa thấy ai.</div>')}<div class="mut" style="margin-top:6px">Chỉ tính người mở app ở chế độ Supabase. Đang trong ca (chấm công): ${inCa.length?esc(inCa.join(', ')):'chưa có ai'}.</div></div>`}
+function rNkChu(){
+  if(!S.onlAt||Date.now()-S.onlAt>30000){S.onlAt=Date.now();setTimeout(onFetch,0)}
+  const f=S.nkF||'hom',lg=S.logs||[],td=S.today,hom=lg.filter(g=>nkDay(g.ts)===td);
+  const L=f==='hom'?hom:f==='kho'?lg.filter(g=>NK_KHO.has(g.act)):lg,who=new Set(hom.map(g=>g.user)),kho=hom.filter(g=>NK_KHO.has(g.act)).length;
+  const chip=(k,t)=>`<button class="chip" data-act="nk-f" data-f="${k}" style="${f===k?'background:#1E3A8A;color:#fff':''}">${t}</button>`;
+  return backBtn+`<div class="card"><h2>🕵️ Ai đã sửa gì hôm nay</h2><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center"><div><b style="font-size:20px">${hom.length}</b><div class="mut">thay đổi hôm nay</div></div><div><b style="font-size:20px">${who.size}</b><div class="mut">người sửa</div></div><div><b style="font-size:20px;color:#B91C1C">${kho}</b><div class="mut">thao tác kho</div></div></div></div>`
+   +nkOnline()
+   +`<div class="card"><div class="btns">${chip('hom','Hôm nay')}${chip('kho','Thao tác kho')}${chip('all','Gần đây')}</div>${L.length?L.map(g=>`<div class="row" style="${NK_KHO.has(g.act)?'border-left:4px solid #DC2626;padding-left:8px':''}"><div class="t"><div class="n">${esc(g.user)} ${esc(AT[g.act]||g.act)} · ${esc(g.name)}</div><div class="s">${g.note?esc(g.note)+' · ':''}${when(g.ts)}</div></div>${g.canUndo?`<button class="chip" data-act="undo" data-ts="${esc(g.ts)}" data-k="${esc(g.key)}">Hoàn tác</button>`:''}</div>`).join(''):'<div class="mut">Chưa có.</div>'}</div>`}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-act="nk-f"]');if(!b)return;S.nkF=b.dataset.f;render()});
+function rNk(){if(chu())return rNkChu();return backBtn+`<div class="card"><h2>📜 Nhật ký${ql()?'':' của bạn'}</h2>${S.logs.length?S.logs.map(g=>`<div class="row"><div class="t"><div class="n">${esc(g.user)} ${esc(AT[g.act]||g.act)} · ${esc(g.name)}</div><div class="s">${g.note?esc(g.note)+' · ':''}${when(g.ts)}</div></div>${g.canUndo?`<button class="chip" data-act="undo" data-ts="${esc(g.ts)}" data-k="${esc(g.key)}">Hoàn tác</button>`:''}</div>`).join(''):'<div class="mut">Chưa có.</div>'}</div>`}
 /* người dùng (chủ) – gắn mã nhân viên (trang NhanVien, dùng chung chấm công / lương / BHXH) */
 const nvBy=m=>(S.nv||[]).find(x=>x.manv===m)||null;
 function rNd(){const a=S.allUsers||[],nv=S.nv||[],free=nv.filter(n=>n.active!=='0'&&!n.uid);
@@ -1224,7 +1250,7 @@ function rCd(){const s=S.site;return backBtn+`<div class="card"><h2>📍 Vị tr
   <div class="btns"><button class="pri" data-act="site-set">📍 Lấy vị trí hiện tại</button></div></div>
   <div class="card"><h2>📡 Bộ đếm ESP32</h2><div class="mut">Máy có bộ đếm gửi số thẳng vào app bằng khoá thiết bị. Tạo khoá: trong Apps Script chạy hàm <b>taoKhoaThietBi</b>, chép khoá trong Nhật ký thực thi vào firmware. Không dán khoá vào chat.</div></div>
   <div class="card"><h2>🗂 Danh mục</h2><div class="mut">Mã hàng theo app Tổng (cột code), mã kế toán KTO ở cột mkt, mã cũ ở cột alias. Sửa trực tiếp trong Google Sheet: NVL, SanPham (perCarton = số cái/thùng), MaKiem, DinhMuc, NhanVien, DoiTac, May; sửa xong bấm ↻ trong app. Trang CuaRa là cửa ra cho App Tổng (Claude đọc lúc 17h40), không sửa tay trừ cột trangThai.</div></div>`}
-const APPV='v71';
+const APPV='v72';
 let SWV='…';
 function verTxt(){return `index.html ${APPV} · KhoTP.gs ${S.khov?S.khov:'chưa nối (chưa dán KhoTP mới?)'} · sw.js ${SWV}`}
 function verLoad(){try{fetch('sw.js',{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const V = '([^']+)'/);SWV=m?m[1]:'?'}).catch(()=>{})}catch(e){}}
@@ -1542,7 +1568,7 @@ document.addEventListener('click',async e=>{
       const r=await actF('dongHop',{date:F.date,note:F.note,btp:1,lines:L});if(r){closeSheet();S.dh=null;toast('Đã ghi đóng hộp '+L.length+' loại. Kho TP tăng, đã trừ BTP + hộp + thùng.')}break}
   }});
 /* ---- v4.9j: trang sau “Chức năng khác” — mở bằng mã (PIN của chính người dùng) ---- */
-const moreOk=()=>!!S.moreAt&&Date.now()-S.moreAt<600000;
+const moreOk=()=>!!S.moreAt&&Date.now()-S.moreAt<300000; /* v72: tự khoá sau 5 phút */
 function rMore(){
   if(!chu())return backBtn+'<div class="card mut">Trang này chỉ dành cho giám đốc.</div>';
   if(!moreOk())return backBtn+`<div class="card"><h2>🔒 Chức năng khác</h2><div class="mut">Nhập mã (PIN) của bạn để mở.</div><input id="more-pin" type="password" inputmode="numeric" autocomplete="off" placeholder="Mã PIN" style="font-size:22px;text-align:center;margin-top:8px"><div class="btns"><button class="pri" data-act="more-pin">Mở</button></div></div>`;

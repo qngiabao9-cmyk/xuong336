@@ -1219,7 +1219,7 @@ function rCd(){const s=S.site;return backBtn+`<div class="card"><h2>📍 Vị tr
   <div class="btns"><button class="pri" data-act="site-set">📍 Lấy vị trí hiện tại</button></div></div>
   <div class="card"><h2>📡 Bộ đếm ESP32</h2><div class="mut">Máy có bộ đếm gửi số thẳng vào app bằng khoá thiết bị. Tạo khoá: trong Apps Script chạy hàm <b>taoKhoaThietBi</b>, chép khoá trong Nhật ký thực thi vào firmware. Không dán khoá vào chat.</div></div>
   <div class="card"><h2>🗂 Danh mục</h2><div class="mut">Mã hàng theo app Tổng (cột code), mã kế toán KTO ở cột mkt, mã cũ ở cột alias. Sửa trực tiếp trong Google Sheet: NVL, SanPham (perCarton = số cái/thùng), MaKiem, DinhMuc, NhanVien, DoiTac, May; sửa xong bấm ↻ trong app. Trang CuaRa là cửa ra cho App Tổng (Claude đọc lúc 17h40), không sửa tay trừ cột trangThai.</div></div>`}
-const APPV='v69';
+const APPV='v70';
 let SWV='…';
 function verTxt(){return `index.html ${APPV} · KhoTP.gs ${S.khov?S.khov:'chưa nối (chưa dán KhoTP mới?)'} · sw.js ${SWV}`}
 function verLoad(){try{fetch('sw.js',{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const V = '([^']+)'/);SWV=m?m[1]:'?'}).catch(()=>{})}catch(e){}}
@@ -1855,9 +1855,9 @@ const NGUONG=[
  ['Mặt ngoài trắng',300,'kg',['TMN15.5*35-1','T15*30-1','T15*30-2']],
  ['Mặt ngoài xanh',250,'kg',['XMN15.5*35-1','X15*30-2']],
  ['Mặt trong trắng',400,'kg',['TMT17.5*25-1','T17*25-2','T17*25-3']],
- ['Hộp AP xanh',3000,'cái',['H.AP4L XANH']],
- ['Hộp AP trắng',3000,'cái',['H.AP4L TRANG']],
- ['Hộp AP xám',1000,'cái',['H.AP4L XAM']],
+ ['Hộp AP4L chung',3000,'cái',['H.AP4L XANH']],
+ ['Hộp AK trắng',3000,'cái',['H.AK4L TRANG','H.AP4L TRANG']],
+ ['Hộp AK xám',1000,'cái',['H.AK4L XAM','H.AP4L XAM']],
  ['Hộp AP than',500,'cái',['H.AP4L THAN']],
  ['Hộp KFK',500,'cái',['H.KFKID']],
  ['Viền',100,'kg',['VIEN2*30-2']],

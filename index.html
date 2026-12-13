@@ -868,6 +868,7 @@ function rKd(d){const root=kdRoot(d.id),R=kdBy(root)||d,eff=kkEffC(root),mo=d.st
   ${d.goc?`<div class="mut">Kết quả dưới đây gộp với đợt gốc “${esc(R.name)}” (lần đếm sau cùng có hiệu lực).</div>`:bs.length?`<div class="mut">Đã gộp ${bs.length} đợt bổ sung.</div>`:''}
   ${mo&&canKho()?`<div class="btns"><button class="pri" data-act="kc-open">📍 Kiểm theo vị trí (kiện có tem)</button><button class="pri" data-act="km-open">🔢 Kiểm theo mã (hàng rời)</button></div>`:''}
   <div class="btns">${mo&&chu()?`<button class="del" data-act="kd-chot" data-id="${esc(d.id)}">🔒 Chốt đợt</button>`:''}${!mo&&canKho()&&!S.kd.some(x=>x.status==='mo')?`<button data-act="kd-bs" data-id="${esc(root)}">＋ Kiểm bổ sung</button>`:''}<button data-act="kd-copy" data-id="${esc(root)}">📋 Chép kết quả</button></div></div>
+  ${kkLechCard(found,gm,dcm)}
   <div class="card"><h2>Kiện có tem: ${found.length} kiện đếm được</h2>${Object.keys(gi).length?`<table><tr><th>NVL</th><th>Kiện</th><th>Số lượng</th></tr>${NHK.map(n=>{const its=Object.keys(gi).filter(i=>nhkOf(i)===n[0]).sort();if(!its.length)return'';const sn=its.reduce((s,i)=>s+gi[i].n,0),su=sumUnits(its.map(i=>({unit:(nvlBy(i)||{}).unit||'',qty:gi[i].q})));return `<tr><th colspan="3" style="text-align:left;background:var(--bg)">${esc(n[1])} · ${sn} kiện · ${esc(su)}</th></tr>`+its.map(i=>`<tr><td>${esc(itemName(i))}<div class="mut">${esc(i)}${mktOf(i)?' · KTO '+esc(mktOf(i)):''}</div></td><td>${gi[i].n}</td><td>${fmtQ(gi[i].q)} ${esc((nvlBy(i)||{}).unit||'')}</td></tr>`).join('')}).join('')}</table>`:'<div class="mut">Chưa kiểm kiện nào.</div>'}</div>
   ${miss.length?`<div class="card"><h2 class="no">⚠ Không thấy (${miss.length})</h2>${miss.map(l=>`<div class="row" data-act="k-open" data-id="${esc(l.ref)}"><div class="t"><div class="n">${esc(l.ref)} · ${esc(itemName(l.item))}</div><div class="s">sổ ghi: ${esc(vtPath((dcm[l.ref]||{}).loc)||'—')}</div></div></div>`).join('')}</div>`:''}
   ${lech.length?`<div class="card"><h2>↔ Lệch chỗ so với sổ (${lech.length})</h2>${lech.map(l=>{const x=dcm[l.ref];return `<div class="row"><div class="t"><div class="n">${esc(l.ref)} · ${esc(itemName(l.item))}</div><div class="s">sổ: ${esc(x.status==='xuong'?'ở xưởng':vtPath(x.loc))} · thấy ở: ${esc(vtPath(l.loc))}</div></div></div>`}).join('')}${canKho()?`<div class="btns"><button class="pri" data-act="kd-fix" data-id="${esc(root)}">Sửa sổ: chuyển các kiện trong kho về chỗ đã thấy</button></div>`:''}</div>`:''}
@@ -878,6 +879,14 @@ function kdTsv(root){const R=kdBy(root),eff=kkEffC(root),rows=['KIỂM KÊ\t'+(R
   Object.keys(gi).sort().forEach(i=>rows.push(['NVL (kiện)',mktOf(i),i,itemName(i),(nvlBy(i)||{}).unit||'',fmtV(gi[i].q),gi[i].n].join('\t')));
   Object.keys(gm).sort().forEach(m=>{const k=kmBy(m)||{};rows.push([k.nhom||'',k.mkt||mktOf(m),m,k.ten||m,k.dvc||'',fmtV(gm[m]),''].join('\t'))});
   rows.push('','Mã kiện\tMã app\tVị trí\tSố lượng\tTình trạng');eff.filter(l=>l.kind==='kien').forEach(l=>rows.push([l.ref,l.item,l.loc,fmtV(+l.qty),l.found==='1'?'có':'KHÔNG THẤY'].join('\t')));return rows.join('\n')}
+/* v83: đối chiếu số đếm với sổ (tồn lý thuyết hiện tại). Ngưỡng: lệch > KK_PCT % hoặc > KK_ABS đơn vị */
+const KK_PCT=2;
+function kkLechCard(found,gm,dcm){const out=[],big=(so,dem)=>{const d=dem-so;return Math.abs(d)>1e-9&&(so<=0||Math.abs(d)/so*100>KK_PCT)};
+  found.forEach(l=>{const x=dcm[l.ref];if(!x||(x.status!=='kho'&&x.status!=='xuong'))return;const so=+x.qty||0,dem=+l.qty||0;if(big(so,dem))out.push({t:'k',ma:l.item,ref:l.ref,so,dem,by:l.by,ts:l.ts,u:(nvlBy(l.item)||{}).unit||''})});
+  Object.keys(gm).forEach(m=>{const so=roiTon(m);if(so===null)return;const dem=gm[m];if(big(so,dem)){const k=kmBy(m)||{};out.push({t:'m',ma:m,ref:'hàng rời',so,dem,u:k.dvc||''})}});
+  if(!out.length)return `<div class="card"><h2>✅ Đối chiếu với sổ</h2><div class="mut">Các kiện và mã đã đếm đều khớp sổ trong mức ±${KK_PCT}%.</div></div>`;
+  out.sort((a,b)=>Math.abs(b.dem-b.so)-Math.abs(a.dem-a.so));
+  return `<div class="card"><h2 class="no">⚠ Lệch so với sổ quá ${KK_PCT}% (${out.length})</h2><div class="mut">So số đếm với tồn trên sổ hiện tại. Âm = đếm thiếu so với sổ.</div><table><tr><th>Mã / kiện</th><th>Sổ</th><th>Đếm</th><th>Lệch</th></tr>${out.map(r=>{const d=r.dem-r.so,pc=r.so>0?Math.round(d/r.so*1000)/10+'%':'—';return `<tr${r.t==='k'?` data-act="k-open" data-id="${esc(r.ref)}"`:''}><td>${esc(itemName(r.ma))}<div class="mut">${esc(r.ref)}${r.by?' · đếm: '+esc(r.by)+' '+esc(when(r.ts)):''}</div></td><td>${fmtQ(r.so)}</td><td>${fmtQ(r.dem)}</td><td class="${d<0?'no':''}">${d>0?'+':''}${fmtQ(d)} ${esc(r.u)}<div class="mut">${pc}</div></td></tr>`}).join('')}</table></div>`}
 /* kiểm theo vị trí */
 function kcExpect(loc){const u=vtUnder(loc);if(vtUnder('X')[loc])return S.dc.filter(x=>x.status==='xuong'||(x.status==='kho'&&u[x.loc]));return S.dc.filter(x=>x.status==='kho'&&u[x.loc])}
 function kcInit(loc){const root=kdRoot(S.kdv),eff={};kkEffC(root).forEach(l=>{if(l.kind==='kien')eff[l.ref]=l});const rows={};
@@ -1255,7 +1264,7 @@ function rCd(){const s=S.site;return backBtn+`<div class="card"><h2>📍 Vị tr
   <div class="btns"><button class="pri" data-act="site-set">📍 Lấy vị trí hiện tại</button></div></div>
   <div class="card"><h2>📡 Bộ đếm ESP32</h2><div class="mut">Máy có bộ đếm gửi số thẳng vào app bằng khoá thiết bị. Tạo khoá: trong Apps Script chạy hàm <b>taoKhoaThietBi</b>, chép khoá trong Nhật ký thực thi vào firmware. Không dán khoá vào chat.</div></div>
   <div class="card"><h2>🗂 Danh mục</h2><div class="mut">Mã hàng theo app Tổng (cột code), mã kế toán KTO ở cột mkt, mã cũ ở cột alias. Sửa trực tiếp trong Google Sheet: NVL, SanPham (perCarton = số cái/thùng), MaKiem, DinhMuc, NhanVien, DoiTac, May; sửa xong bấm ↻ trong app. Trang CuaRa là cửa ra cho App Tổng (Claude đọc lúc 17h40), không sửa tay trừ cột trangThai.</div></div>`}
-const APPV='v82';
+const APPV='v83';
 let SWV='…';
 function verTxt(){return `index.html ${APPV} · KhoTP.gs ${S.khov?S.khov:'chưa nối (chưa dán KhoTP mới?)'} · sw.js ${SWV}`}
 function verLoad(){try{fetch('sw.js',{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const V = '([^']+)'/);SWV=m?m[1]:'?'}).catch(()=>{})}catch(e){}}

@@ -1306,7 +1306,7 @@ function rCd(){const s=S.site;return backBtn+`<div class="card"><h2>📍 Vị tr
   <div class="btns"><button class="pri" data-act="site-set">📍 Lấy vị trí hiện tại</button></div></div>
   <div class="card"><h2>📡 Bộ đếm ESP32</h2><div class="mut">Máy có bộ đếm gửi số thẳng vào app bằng khoá thiết bị. Tạo khoá: trong Apps Script chạy hàm <b>taoKhoaThietBi</b>, chép khoá trong Nhật ký thực thi vào firmware. Không dán khoá vào chat.</div></div>
   <div class="card"><h2>🗂 Danh mục</h2><div class="mut">Mã hàng theo app Tổng (cột code), mã kế toán KTO ở cột mkt, mã cũ ở cột alias. Sửa trực tiếp trong Google Sheet: NVL, SanPham (perCarton = số cái/thùng), MaKiem, DinhMuc, NhanVien, DoiTac, May; sửa xong bấm ↻ trong app. Trang CuaRa là cửa ra cho App Tổng (Claude đọc lúc 17h40), không sửa tay trừ cột trangThai.</div></div>`}
-const APPV='v92';
+const APPV='v93';
 let SWV='…';
 function verTxt(){return `index.html ${APPV} · KhoTP.gs ${S.khov?S.khov:'chưa nối (chưa dán KhoTP mới?)'} · sw.js ${SWV}`}
 function verLoad(){try{fetch('sw.js',{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const V = '([^']+)'/);SWV=m?m[1]:'?'}).catch(()=>{})}catch(e){}}
@@ -1977,7 +1977,12 @@ function rCn(){
     <div class="btns"><button class="pri" data-act="cn-them">＋ Thêm khoản chưa có hoá đơn</button><button data-act="cn-tai">↻ Tải lại</button></div>
     ${dts.length?dts.map(grp).join(''):`<div class="card mut">Không còn khoản ${thu?'phải thu':'phải trả'} nào.</div>`}
     ${ls.length?`<div class="card"><b>Đã ghi gần đây</b>${ls.map(x=>`<div class="row" style="${x.huy?'opacity:.5':''}"><div class="t"><div class="n">${esc(x.dt)} · <b>${fmtN(x.tien)}</b> · ${esc(d.ht[x.ht]||x.ht)}</div><div class="s">${esc(dmy(x.ngay))} · ${esc(x.tra.map(t=>String(t[0]).startsWith('a336:')?'khoản chưa HĐ':t[0]).join(', '))} · ${esc(x.by||'')}${x.gc?' · '+esc(x.gc):''} · ${x.huy?'đã hoàn tác':x.ct?'App Tổng: '+esc(x.ct):'chờ App Tổng nhận'}</div></div>${x.huy?'':`<button class="chip" data-act="cn-huy" data-id="${esc(x.id)}">↩ Hoàn tác</button>`}</div>`).join('')}</div>`:''}
-    <div class="btns"><button data-act="more-lock">🔒 Khoá</button></div>`}
+    <div class="btns"><button data-act="more-lock">🔒 Khoá</button></div>${cnBar(d,tk,sum)}`}
+function cnBar(d,tk,sum){const C=S.cn,dt=C.lastDt,sl=dt&&C.sel[tk+dt]||{},ck=dt?d.items.filter(o=>o.tk===tk&&o.dt===dt&&sl[cnK(o.key)]):[];if(!ck.length)return '';
+  return `<div style="height:86px"></div><div style="position:fixed;left:8px;right:8px;bottom:calc(70px + env(safe-area-inset-bottom));z-index:16;background:#1E3A8A;color:#fff;border-radius:12px;padding:10px 12px;display:flex;gap:8px;align-items:center;box-shadow:0 4px 16px rgba(15,40,90,.35)">
+    <div style="flex:1;font-size:14px;line-height:1.3">${esc(dt)}<br><b style="font-size:16px">${ck.length} khoản · ${fmtN(sum(ck))} đ</b></div>
+    <button data-act="cn-unsel" style="background:transparent;color:#fff;border:1px solid rgba(255,255,255,.6);min-height:44px">Bỏ chọn</button>
+    <button class="pri" data-act="cn-pay" data-dt="${esc(dt)}" style="min-height:44px;background:#EA580C;border-color:#EA580C">✓ Đã ${tk==='131'?'thu':'trả'}</button></div>`}
 function cnPayForm(dt,part){const C=S.cn,d=C.d,tk=C.tk,thu=tk==='131',its=d.items.filter(o=>o.tk===tk&&o.dt===dt),sl=C.sel[tk+dt]||{},ck=its.filter(x=>sl[cnK(x.key)]);
   const tong=its.reduce((s,o)=>s+o.con,0),v=part?'':fmtN(ck.reduce((s,o)=>s+o.con,0)||tong);
   C.pay={dt,keys:ck.map(x=>x.key)};
@@ -2009,10 +2014,11 @@ function cnGhepForm(id){const d=S.cn.d,x=d.items.find(o=>o.id===id);if(!x)return
   <div class="btns"><button class="pri" data-act="cn-ghep-go" data-id="${esc(id)}">Ghép</button><button data-act="close">Đóng</button></div>`)}
 document.addEventListener('input',e=>{if(e.target&&(e.target.id==='cn-tien'||e.target.id==='cn-ht'))cnPrev()});
 document.addEventListener('change',e=>{const t=e.target;if(!t)return;if(t.id==='cn-ht')cnPrev();if(t.id==='cn-han'){const x=$('cn-hanx');if(x)x.style.display=t.value==='x'?'':'none'}
-  if(t.dataset&&t.dataset.act==='cn-ck'){const C=S.cn,k=C.tk+t.dataset.dt;C.sel[k]=C.sel[k]||{};C.sel[k][cnK(t.dataset.k)]=t.checked;S.moreAt=Date.now();render()}});
+  if(t.dataset&&t.dataset.act==='cn-ck'){const C=S.cn,k=C.tk+t.dataset.dt;C.sel[k]=C.sel[k]||{};C.sel[k][cnK(t.dataset.k)]=t.checked;C.lastDt=t.dataset.dt;S.moreAt=Date.now();render()}});
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-act^="cn-"]');if(!b||b.dataset.act==='cn-ck')return;const a=b.dataset.act,C=S.cn,v=id=>(($(id)||{}).value||'').trim(),nb=x=>String(x||'').replace(/[.\s,]/g,'');
   if(a!=='cn-op')S.moreAt=Date.now();
   if(a==='cn-tk'){C.tk=b.dataset.k;render();return}
+  if(a==='cn-unsel'){C.sel[C.tk+C.lastDt]={};render();return}
   if(a==='cn-op'){C.op[C.tk+b.dataset.dt]=!C.op[C.tk+b.dataset.dt];S.moreAt=Date.now();render();return}
   if(a==='cn-tai'){await cnCall('tcCnLoad',{});render();return}
   if(a==='cn-pay'){cnPayForm(b.dataset.dt,b.dataset.m==='part');return}

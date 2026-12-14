@@ -1306,7 +1306,7 @@ function rCd(){const s=S.site;return backBtn+`<div class="card"><h2>📍 Vị tr
   <div class="btns"><button class="pri" data-act="site-set">📍 Lấy vị trí hiện tại</button></div></div>
   <div class="card"><h2>📡 Bộ đếm ESP32</h2><div class="mut">Máy có bộ đếm gửi số thẳng vào app bằng khoá thiết bị. Tạo khoá: trong Apps Script chạy hàm <b>taoKhoaThietBi</b>, chép khoá trong Nhật ký thực thi vào firmware. Không dán khoá vào chat.</div></div>
   <div class="card"><h2>🗂 Danh mục</h2><div class="mut">Mã hàng theo app Tổng (cột code), mã kế toán KTO ở cột mkt, mã cũ ở cột alias. Sửa trực tiếp trong Google Sheet: NVL, SanPham (perCarton = số cái/thùng), MaKiem, DinhMuc, NhanVien, DoiTac, May; sửa xong bấm ↻ trong app. Trang CuaRa là cửa ra cho App Tổng (Claude đọc lúc 17h40), không sửa tay trừ cột trangThai.</div></div>`}
-const APPV='v90';
+const APPV='v92';
 let SWV='…';
 function verTxt(){return `index.html ${APPV} · KhoTP.gs ${S.khov?S.khov:'chưa nối (chưa dán KhoTP mới?)'} · sw.js ${SWV}`}
 function verLoad(){try{fetch('sw.js',{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const V = '([^']+)'/);SWV=m?m[1]:'?'}).catch(()=>{})}catch(e){}}
@@ -1908,7 +1908,7 @@ function rTc(){
   const row=h=>{const con=tcCon(h),late=h.tt!=='xong'&&h.han<td,soon=h.tt!=='xong'&&!late&&h.han<=in7;
     return `<div class="row" style="${late?'border-left:4px solid #DC2626;padding-left:8px':soon?'border-left:4px solid #C2410C;padding-left:8px':''}"><div class="t"><div class="n">HĐ ${esc(h.so)} · ${esc(dmy(h.ngay))} · <b>${fmtN(h.tong)}</b>${h.xml!=='1'?' <span class="no">⚠ thiếu XML</span>':''}</div>
       <div class="s">${h.tt==='xong'?'✅ đã trả đủ':`còn <b>${fmtN(con)}</b>${+h.daTra>0?' (đã trả '+fmtN(h.daTra)+')':''}`} · hạn ${esc(dmy(h.han))}${late?' <span class="no">quá hạn</span>':soon?' · sắp đến hạn':''}${h.note?' · '+esc(h.note):''}</div></div>
-      <div style="display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end">${h.tt!=='xong'?`<button class="chip" data-act="tc-tra" data-id="${esc(h.id)}">💵 Ghi trả</button>`:''}${+h.daTra>0?`<button class="chip" data-act="tc-botra" data-id="${esc(h.id)}">↩</button>`:''}${h.xml!=='1'&&!(+h.daTra>0)?`<button class="chip" data-act="tc-xoa" data-id="${esc(h.id)}">🗑</button>`:''}</div></div>`};
+      <div style="display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end">${h.tt!=='xong'?`<button class="chip" data-act="go" data-t="cn" data-m="1" onclick="S.cn.tk='331'">💸 Trả ở Công nợ</button>`:''}${h.xml!=='1'&&!(+h.daTra>0)?`<button class="chip" data-act="tc-xoa" data-id="${esc(h.id)}">🗑</button>`:''}</div></div>`};
   return backBtn+`<div class="card"><h2>💰 Phải trả NCC</h2><div style="display:grid;grid-template-columns:repeat(2,1fr);gap:8px;text-align:center">
      ${kpi(fmtN(sum(open)),'còn phải trả ('+open.length+' HĐ)')}${kpi(fmtN(sum(qh)),'quá hạn ('+qh.length+' HĐ)',qh.length?'#B91C1C':'')}${kpi(fmtN(sum(sap)),'đến hạn trong 7 ngày ('+sap.length+')',sap.length?'#C2410C':'')}${kpi(thieu.length,'hoá đơn thiếu XML',thieu.length?'#C2410C':'')}</div></div>
    <div class="card"><div class="btns">${chip('mo','Chưa trả xong')}${chip('qh','Quá hạn')}${chip('xong','Đã trả')}${chip('all','Tất cả')}</div>
@@ -1937,7 +1937,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-act^
   if(a==='tc-them'){S.moreAt=Date.now();tcThemForm();return}
   if(a==='tc-them-go'){const r=await tcCall('tcThem',{ncc:v('tc-ncc'),mst:v('tc-mst'),khhd:v('tc-kh'),so:v('tc-so'),ngay:v('tc-ng'),tong:tcNum(v('tc-tong')),note:v('tc-gc')});if(r){closeSheet();toast('Đã thêm hoá đơn (thiếu XML).');render()}return}
 });
-/* ---- 💸 v90: CÔNG NỢ · Thu nợ khách / Trả nợ NCC / khoản chưa có HĐ (chỉ giám đốc, trong Khác). Danh sách nợ = sổ App Tổng (CongNoMo), tiền ghi ở đây trừ ngay, App Tổng nhận khi 🔄 app336 ---- */
+/* ---- 💸 v90–v91: CÔNG NỢ · Thu nợ khách / Trả nợ NCC / khoản chưa có HĐ (chỉ giám đốc, trong Khác). Danh sách nợ = sổ App Tổng (CongNoMo), tiền ghi ở đây trừ ngay, App Tổng nhận khi 🔄 app336 ---- */
 S.cn=S.cn||{tk:'131',op:{},sel:{}};
 async function cnCall(a,p){busy(1);try{if(moreOk())S.moreAt=Date.now();
   const r=await callOnce(a,Object.assign({_rid:Date.now().toString(36)+Math.random().toString(36).slice(2,8)},p||{}),true);
@@ -1945,7 +1945,7 @@ async function cnCall(a,p){busy(1);try{if(moreOk())S.moreAt=Date.now();
  catch(e){const m=String((e&&e.message)||e);toast(m==='DENY'?'Máy chủ chưa có phần Công nợ: cần dán TaiChinh.gs v1.8 rồi tạo Phiên bản mới.':m==='GONE'?'Dòng này không còn, đã tải lại.':'Không thực hiện được: '+m);return null}finally{busy(-1)}}
 setInterval(()=>{if(S.tab==='cn'&&!moreOk()){S.cn.d=null;render()}},10000);
 const cnK=s=>String(s||'').replace(/\s+/g,'').toUpperCase();
-const cnSoT=o=>o.chuaHd?(o.so?o.so+' · ':'')+'chưa HĐ':(/^HĐ/i.test(o.so)?o.so.replace(/^HĐ\s*/i,'HĐ '):o.so);
+const cnSoT=o=>o.chuaHd?(o.nguon==='pn'?'Phiếu nhập · ':o.nguon==='dh'?'Đơn hàng · ':'')+'chưa HĐ':(/^HĐ/i.test(o.so)?o.so.replace(/^HĐ\s*/i,'HĐ '):o.so);
 function rCn(){
   if(!chu())return backBtn+'<div class="card mut">Mục này chỉ dành cho giám đốc.</div>';
   if(!moreOk())return rMore();
@@ -1957,26 +1957,25 @@ function rCn(){
   const kpi=(n,t,c)=>`<div><b style="font-size:17px;${c?'color:'+c:''}">${n}</b><div class="mut" style="font-size:12px">${t}</div></div>`;
   const cu=d.cap?(Date.now()-new Date(d.cap.replace(' ','T')+':00+07:00').getTime())/36e5:1e9;
   const pill=o=>o.qh>0?`<span class="no">quá hạn ${o.qh} ngày</span>`:o.han?`<span class="mut">còn ${-o.qh} ngày</span>`:'';
-  const goi=d.goiY.filter(x=>x.tk===tk).map(x=>`<div class="card" style="background:#FEF3C7;border-color:#F59E0B"><b>Có thể trùng:</b> ${thu?'HĐ bán':'HĐ NCC'} <b>${esc(thu?x.hd:'số '+x.hdSo)}</b> của ${esc(x.hdTen)} · ${fmtN(x.hdTien)} đ (ngày ${esc(dmy(x.hdNgay))}) khớp khoản chưa HĐ “${esc(x.nd)}” · ${fmtN(x.tien)} đ (${esc(dmy(x.ngay))}).
-     <div class="btns"><button class="pri" data-act="cn-ghep" data-id="${esc(x.id)}" data-hd="${esc(x.hd)}">Đúng, ghép vào khoản này</button><button data-act="cn-kghep" data-id="${esc(x.id)}" data-hd="${esc(x.hd)}">Không phải</button></div></div>`).join('');
+  const goi=d.goiY.filter(x=>x.tk===tk).map(x=>`<div class="card" style="background:#FEF3C7;border-color:#F59E0B"><b>Có thể đã có hoá đơn:</b> ${esc(x.nd)} (${esc(dmy(x.ngay))}, còn ${fmtN(x.tien)} đ chưa HĐ) khớp <b>${esc(String(x.hdSo).replace(/^HĐ/,'HĐ '))}</b> của ${esc(x.dt)} ngày ${esc(dmy(x.hdNgay))}, tiền hàng còn chưa ghép ${fmtN(x.hdRoom)} đ${x.ly?' · '+esc(x.ly):''}.
+     <div class="btns"><button class="pri" data-act="cn-ghep" data-id="${esc(x.id)}" data-hd="${esc(x.hd)}" data-v="${x.goi}">Đúng, ghép ${fmtN(x.goi)} đ</button><button data-act="cn-gform" data-id="${esc(x.id)}">Ghép số khác</button><button data-act="cn-kghep" data-id="${esc(x.id)}" data-hd="${esc(x.hd)}">Không phải</button></div></div>`).join('');
+  const tenC=(d.ten||[]).filter(x=>x.tk===tk).map(x=>`<div class="card" style="background:#EFF6FF;border-color:#3B82F6"><b>${thu?'Khách':'NCC'} “${esc(x.goc)}”</b> (${x.n} khoản) chưa khớp tên trên App Tổng nên chưa đưa lên sổ.
+     <div class="btns" style="align-items:center"><select id="cn-tn-${esc(cnK(x.goc))}" style="flex:1;min-width:160px"><option value="">Chọn tên trên App Tổng…</option>${(d.dts[tk]||[]).map(n=>`<option>${esc(n)}</option>`).join('')}<option value="${esc(x.goc)}">＋ ${thu?'Khách':'NCC'} mới, giữ tên “${esc(x.goc)}”</option></select><button class="pri" data-act="cn-ten" data-goc="${esc(x.goc)}">Lưu</button></div></div>`).join('');
   const grp=dt=>{const its=g[dt].slice().sort((a,b)=>a.ngay<b.ngay?-1:1),o=!!C.op[tk+dt],sl=C.sel[tk+dt]||{},ck=its.filter(x=>sl[cnK(x.key)]),ckT=sum(ck);
     return `<div class="card" style="padding:0;overflow:hidden"><button data-act="cn-op" data-dt="${esc(dt)}" style="display:flex;width:100%;gap:8px;align-items:center;padding:12px;min-height:52px;border:0;background:none;text-align:left;font:inherit">
       <span>${o?'▾':'▸'}</span><b style="flex:1">${esc(dt)}</b>${its.some(x=>x.qh>0)?'<span class="no">quá hạn</span>':''}<b>${fmtN(sum(its))}</b></button>
-      ${o?its.map(x=>`<label class="row" style="padding:8px 12px;gap:10px;align-items:center;${x.qh>0?'border-left:4px solid #DC2626':''}"><input type="checkbox" data-act="cn-ck" data-dt="${esc(dt)}" data-k="${esc(x.key)}" ${sl[cnK(x.key)]?'checked':''} style="width:22px;height:22px;flex:none">
-        <div class="t"><div class="n">${esc(cnSoT(x))}${x.chuaHd&&x.ghep?' <span class="mut">→ đã ghép HĐ NCC '+esc(String(x.ghep).split('|').pop())+'</span>':''}</div><div class="s">${esc(dmy(x.ngay))}${x.han?' · hạn '+esc(dmy(x.han)):''} · ${pill(x)}${x.dg&&x.dg!==dt?'<br>'+esc(String(x.dg).slice(0,70)):''}${x.moi?' · <span class="mut">chờ App Tổng nhận</span>':''}</div></div>
-        <div style="text-align:right"><b>${fmtN(x.con)}</b>${x.tien-x.con>=1?`<div class="mut" style="font-size:12px">/ ${fmtN(x.tien)}</div>`:''}${x.tay?`<div><button class="chip" data-act="cn-xoa" data-id="${esc(x.tay)}" title="Xoá khoản nhập nhầm">🗑</button>${x.ghep?`<button class="chip" data-act="cn-boghep" data-id="${esc(x.tay)}">bỏ ghép</button>`:''}</div>`:''}</div></label>`).join('')+
+      ${o?its.map(x=>{const off=!!x.thieu||!x.ok,H=x.kind==='hd'?(d.hds||[]).find(h=>h.id===x.id):null;return `<label class="row" style="padding:8px 12px;gap:10px;align-items:center;${x.qh>0?'border-left:4px solid #DC2626':''}"><input type="checkbox" data-act="cn-ck" data-dt="${esc(dt)}" data-k="${esc(x.key)}" ${sl[cnK(x.key)]?'checked':''} ${off?'disabled':''} style="width:22px;height:22px;flex:none">
+        <div class="t"><div class="n">${esc(cnSoT(x))}${x.ghepHang?' <span class="mut">· đã có HĐ '+fmtN(x.ghepHang)+' đ</span>':''}</div><div class="s">${esc(dmy(x.ngay))}${x.han?' · hạn '+esc(dmy(x.han)):''} · ${pill(x)}${x.dg&&x.dg!==dt?'<br>'+esc(String(x.dg).slice(0,90)):''}${x.thieu?`<br><span class="no">⚠ thiếu giá: ${esc(x.thieu)}</span> <button class="chip" data-act="go" data-t="gv" data-m="1">💲 Nhập giá</button>`:''}${!x.ok?'<br><span class="no">Tên chưa khớp App Tổng</span>':''}${x.moi&&!off?' · <span class="mut">chờ App Tổng nhận</span>':''}${H&&H.ghep.length?'<br>Đã ghép: '+H.ghep.map(g=>esc(String(g.nd).slice(0,40))+' '+fmtN(g.hang)+` <button class="chip" data-act="cn-boghep" data-id="${esc(g.id)}">bỏ</button>`).join(' · '):''}</div></div>
+        <div style="text-align:right"><b>${x.thieu&&!x.tien?'?':fmtN(x.con)}</b>${x.tien-x.con>=1?`<div class="mut" style="font-size:12px">/ ${fmtN(x.tien)}</div>`:''}<div>${x.chuaHd&&x.nguon!=='dh'&&x.tien>0?`<button class="chip" data-act="cn-gform" data-id="${esc(x.id)}">🔗 Ghép HĐ</button>`:''}${x.tay?`<button class="chip" data-act="cn-xoa" data-id="${esc(x.tay)}" title="Xoá khoản nhập nhầm">🗑</button>`:''}</div></div></label>`}).join('')+
       `<div class="btns" style="padding:8px 12px;background:#f8fafc;margin:0;align-items:center"><span class="mut" style="flex:1">${ck.length?`Đã chọn ${ck.length} khoản: <b>${fmtN(ckT)}</b>`:`Tick khoản ${thu?'khách':'mình'} đã thanh toán`}</span>
         ${ck.length?`<button class="pri" data-act="cn-pay" data-dt="${esc(dt)}">✓ Đã ${thu?'thu':'trả'} ${ck.length} khoản</button>`:''}<button data-act="cn-pay" data-dt="${esc(dt)}" data-m="part">${thu?'Thu':'Trả'} 1 phần</button></div>`:''}</div>`};
-  const hd=!thu&&d.hdnOnly.length?`<div class="card"><b>HĐ NCC từ XML chưa có trên sổ App Tổng (${d.hdnOnly.length})</b><div class="mut" style="font-size:13px">Ghi trả ở đây chỉ cập nhật app336. Nếu hoá đơn này là của một khoản “chưa HĐ” ở trên thì ghép để không tính hai lần.</div>
-     ${d.hdnOnly.map(h=>`<div class="row"><div class="t"><div class="n">${esc(h.ncc)} · HĐ ${esc(h.so)}${h.xml!=='1'?' <span class="no">⚠ thiếu XML</span>':''}</div><div class="s">${esc(dmy(h.ngay))} · hạn ${esc(dmy(h.han))} · còn <b>${fmtN(h.con)}</b> / ${fmtN(h.tong)}</div></div><button class="chip" data-act="cn-hdn" data-id="${esc(h.id)}">💵 Ghi trả</button></div>`).join('')}</div>`:'';
   const ls=d.lichSu.filter(x=>x.tk===tk).slice(0,15);
   return backBtn+`<div class="card"><h2>💸 Công nợ</h2><div class="btns">${seg('131','⬇ Thu nợ khách')}${seg('331','⬆ Trả nợ NCC')}</div>
     <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center;margin-top:8px">${kpi(fmtN(sum(L)),thu?'phải thu':'phải trả')}${kpi(fmtN(sum(qh)),'quá hạn ('+qh.length+')',qh.length?'#B91C1C':'')}${kpi(fmtN(sum(sap)),'đến hạn 7 ngày',sap.length?'#C2410C':'')}</div>
     <div class="mut" style="font-size:12px;margin-top:6px">${d.cap?'Danh sách nợ lấy từ App Tổng lúc '+esc(d.cap)+(cu>24?' · <span class="no">đã cũ, mở App Tổng để cập nhật</span>':'')+'. Tiền ghi ở đây được trừ ngay.':'<span class="no">Chưa có danh sách nợ từ App Tổng.</span> Mở App Tổng (bấm 🔄 app336) một lần để lấy về.'}${d.khoa?' App Tổng đã khoá sổ đến '+esc(dmy(d.khoa))+'.':''}</div></div>
-    ${goi}
+    ${tenC}${goi}
     <div class="btns"><button class="pri" data-act="cn-them">＋ Thêm khoản chưa có hoá đơn</button><button data-act="cn-tai">↻ Tải lại</button></div>
     ${dts.length?dts.map(grp).join(''):`<div class="card mut">Không còn khoản ${thu?'phải thu':'phải trả'} nào.</div>`}
-    ${hd}
     ${ls.length?`<div class="card"><b>Đã ghi gần đây</b>${ls.map(x=>`<div class="row" style="${x.huy?'opacity:.5':''}"><div class="t"><div class="n">${esc(x.dt)} · <b>${fmtN(x.tien)}</b> · ${esc(d.ht[x.ht]||x.ht)}</div><div class="s">${esc(dmy(x.ngay))} · ${esc(x.tra.map(t=>String(t[0]).startsWith('a336:')?'khoản chưa HĐ':t[0]).join(', '))} · ${esc(x.by||'')}${x.gc?' · '+esc(x.gc):''} · ${x.huy?'đã hoàn tác':x.ct?'App Tổng: '+esc(x.ct):'chờ App Tổng nhận'}</div></div>${x.huy?'':`<button class="chip" data-act="cn-huy" data-id="${esc(x.id)}">↩ Hoàn tác</button>`}</div>`).join('')}</div>`:''}
     <div class="btns"><button data-act="more-lock">🔒 Khoá</button></div>`}
 function cnPayForm(dt,part){const C=S.cn,d=C.d,tk=C.tk,thu=tk==='131',its=d.items.filter(o=>o.tk===tk&&o.dt===dt),sl=C.sel[tk+dt]||{},ck=its.filter(x=>sl[cnK(x.key)]);
@@ -1993,7 +1992,7 @@ function cnPrev(){const el=$('cn-prev');if(!el||!S.cn.pay)return;const thu=S.cn.
   const loai=thu?(ck?'BC':'PT'):(ck?'BN':'PC'),tkt=ck?'1121':'1111';
   el.innerHTML=`<b>Sẽ ghi sang App Tổng</b> (chứng từ ${loai}): ${thu?'Nợ '+tkt+' / Có 131':'Nợ 331 / Có '+tkt} · <b>${fmtN(tien)}</b> đ · ${esc(S.cn.pay.dt)}${!thu&&!ck&&tien>=5e6?'<div class="no" style="margin-top:4px">⚠ Trả tiền mặt từ 5 triệu: hoá đơn VAT không được khấu trừ thuế. Nên chuyển khoản.</div>':''}`}
 function cnThemForm(){const C=S.cn,d=C.d,tk=C.tk,thu=tk==='131';
-  sheet(`<h2>＋ Khoản ${thu?'phải thu':'phải trả'} chưa có hoá đơn</h2><div class="mut">Lưu trong app336, không cần XML, hiện nhãn “chưa HĐ”. Khi hoá đơn về, app hỏi để ghép, không tính hai lần.${thu?' Bán sản phẩm thì nên lập Đơn hàng (🧾 HĐ bán ra › Bán chưa HĐ) để trừ kho, đơn đó tự hiện ở đây.':''}</div>
+  sheet(`<h2>＋ Khoản ${thu?'phải thu':'phải trả'} chưa có hoá đơn</h2><div class="mut">Dùng cho khoản khác (vận chuyển, dịch vụ…). Phiếu nhập NVL và Đơn hàng bán đã TỰ thành khoản “chưa HĐ”, không cần thêm ở đây. Khi hoá đơn về, app hỏi để ghép, không tính hai lần.</div>
   <label>${thu?'Khách hàng':'Nhà cung cấp'}</label><input id="cn-dt" list="cn-dtl" placeholder="Chọn hoặc gõ tên"><datalist id="cn-dtl">${(d.dts[tk]||[]).map(x=>`<option value="${esc(x)}">`).join('')}</datalist>
   <label>Nội dung</label><input id="cn-nd" placeholder="${thu?'vd Bán 50 hộp GB XANH':'vd Nẹp nhựa PN2612-004'}">
   <label>Loại</label><select id="cn-du">${Object.entries(d.du[tk]).map(([k,t])=>`<option value="${k}">${esc(t)} (${k})</option>`).join('')}</select>
@@ -2001,11 +2000,13 @@ function cnThemForm(){const C=S.cn,d=C.d,tk=C.tk,thu=tk==='131';
   <label>Số tiền</label><input id="cn-st" inputmode="numeric">
   <label>Hạn thanh toán</label><select id="cn-han"><option value="0">0 ngày</option><option value="15">15 ngày</option><option value="30" selected>30 ngày</option><option value="x">Tự nhập…</option></select><input id="cn-hanx" inputmode="numeric" placeholder="số ngày" style="display:none">
   <div class="btns"><button class="pri" data-act="cn-them-go">Lưu khoản</button><button data-act="close">Đóng</button></div>`)}
-function cnHdnForm(id){const h=S.cn.d.hdnOnly.find(x=>x.id===id);if(!h)return;
-  sheet(`<h2>💵 Ghi trả · HĐ ${esc(h.so)}</h2><div class="mut">${esc(h.ncc)} · còn ${fmtN(h.con)}. Chỉ cập nhật app336 (hoá đơn này chưa có trên sổ App Tổng).</div>
-  <label>Số tiền trả</label><input id="cn-ht-t" inputmode="numeric" value="${fmtN(h.con)}"><label>Hình thức</label><select id="cn-ht-h"><option>CK</option><option>TM</option></select>
-  <label>Ngày trả</label><input id="cn-ht-n" type="date" value="${esc(S.cn.d.today)}"><label>Ghi chú</label><input id="cn-ht-g">
-  <div class="btns"><button class="pri" data-act="cn-hdn-go" data-id="${esc(id)}">Lưu</button><button data-act="close">Đóng</button></div>`)}
+function cnGhepForm(id){const d=S.cn.d,x=d.items.find(o=>o.id===id);if(!x)return;const H=(d.hds||[]).filter(h=>h.tk===x.tk&&h.dt===x.dt&&h.room>0);
+  if(!H.length){toast('Chưa có hoá đơn nào của '+x.dt+' còn phần chưa ghép. Hoá đơn XML về thì tự hiện.');return}
+  sheet(`<h2>🔗 Ghép hoá đơn</h2><div class="mut">${esc(x.dg)} · còn ${fmtN(x.tien)} đ chưa có HĐ. Hoá đơn có thể chỉ gồm một phần phiếu, hoặc gộp nhiều phiếu: nhập tiền hàng (chưa VAT) của khoản này có trên hoá đơn.</div>
+  <label>Hoá đơn</label><select id="cn-g-hd">${H.map(h=>`<option value="${esc(h.id)}" data-r="${h.room}">${esc(String(h.so).replace(/^HĐ/,'HĐ '))} · ${esc(dmy(h.ngay))} · tiền hàng ${fmtN(h.hang)}, còn chưa ghép ${fmtN(h.room)}</option>`).join('')}</select>
+  <label>Tiền hàng của khoản này trên hoá đơn</label><input id="cn-g-v" inputmode="numeric" value="${fmtN(Math.min(x.tien,H[0].room))}">
+  <div class="mut" style="font-size:13px">Phần còn lại của phiếu vẫn để “chưa HĐ”. Tiền đã trả cho phiếu vượt phần còn lại sẽ tự chuyển sang hoá đơn, không tính hai lần.</div>
+  <div class="btns"><button class="pri" data-act="cn-ghep-go" data-id="${esc(id)}">Ghép</button><button data-act="close">Đóng</button></div>`)}
 document.addEventListener('input',e=>{if(e.target&&(e.target.id==='cn-tien'||e.target.id==='cn-ht'))cnPrev()});
 document.addEventListener('change',e=>{const t=e.target;if(!t)return;if(t.id==='cn-ht')cnPrev();if(t.id==='cn-han'){const x=$('cn-hanx');if(x)x.style.display=t.value==='x'?'':'none'}
   if(t.dataset&&t.dataset.act==='cn-ck'){const C=S.cn,k=C.tk+t.dataset.dt;C.sel[k]=C.sel[k]||{};C.sel[k][cnK(t.dataset.k)]=t.checked;S.moreAt=Date.now();render()}});
@@ -2022,11 +2023,12 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-act^
   if(a==='cn-them-go'){const h=v('cn-han'),han=h==='x'?nb(v('cn-hanx')):h;
     const r=await cnCall('tcCnThem',{tk:C.tk,dt:v('cn-dt'),nd:v('cn-nd'),tkDu:v('cn-du'),ngay:v('cn-ng'),tien:nb(v('cn-st')),hanNgay:han});
     if(r&&r.res){closeSheet();C.op[C.tk+v('cn-dt')]=true;toast('Đã lưu khoản chưa HĐ.');render()}return}
+  if(a==='cn-gform'){cnGhepForm(b.dataset.id);return}
+  if(a==='cn-ghep-go'){const r=await cnCall('tcCnGhep',{id:b.dataset.id,hd:v('cn-g-hd'),hang:nb(v('cn-g-v'))});if(r&&r.res){closeSheet();toast('Đã ghép hoá đơn, không tính hai lần.');render()}return}
+  if(a==='cn-ten'){const g=b.dataset.goc,t=v('cn-tn-'+cnK(g));if(!t){toast('Chọn tên trên App Tổng.');return}const r=await cnCall('tcCnTen',{tk:C.tk,goc:g,ten:t});if(r&&r.res){toast('Đã khớp tên “'+g+'” → “'+t+'”.');render()}return}
   if(a==='cn-xoa'||a==='cn-huy'||a==='cn-boghep'){if(b.dataset.ok!=='1'){b.dataset.ok='1';b.textContent=a==='cn-huy'?'Bấm lần nữa để hoàn tác':a==='cn-xoa'?'Bấm lần nữa để xoá':'Bấm lần nữa để bỏ ghép';return}
     const r=await cnCall(a==='cn-huy'?'tcCnHuy':a==='cn-xoa'?'tcCnXoa':'tcCnBoGhep',{id:b.dataset.id});if(r&&r.res){toast(a==='cn-huy'?'Đã hoàn tác.':a==='cn-xoa'?'Đã xoá khoản.':'Đã bỏ ghép.');render()}return}
-  if(a==='cn-ghep'||a==='cn-kghep'){const r=await cnCall(a==='cn-ghep'?'tcCnGhep':'tcCnKhongGhep',{id:b.dataset.id,hd:b.dataset.hd});if(r&&r.res){toast(a==='cn-ghep'?'Đã ghép, không tính hai lần.':'Đã ghi nhận, không hỏi lại cặp này.');render()}return}
-  if(a==='cn-hdn'){cnHdnForm(b.dataset.id);return}
-  if(a==='cn-hdn-go'){const r=await tcCall('tcTra',{id:b.dataset.id,tien:nb(v('cn-ht-t')),ht:v('cn-ht-h'),ngay:v('cn-ht-n'),note:v('cn-ht-g')});if(r){closeSheet();await cnCall('tcCnLoad',{});toast('Đã ghi trả.');render()}return}
+  if(a==='cn-ghep'||a==='cn-kghep'){const r=await cnCall(a==='cn-ghep'?'tcCnGhep':'tcCnKhongGhep',{id:b.dataset.id,hd:b.dataset.hd,hang:b.dataset.v});if(r&&r.res){toast(a==='cn-ghep'?'Đã ghép, không tính hai lần.':'Đã ghi nhận, không hỏi lại cặp này.');render()}return}
 });
 
 function rMore(){
@@ -2338,35 +2340,44 @@ const chotLogged=o=>{const key='Giao AK · PO '+o.po+' · đợt '+o.dot,can=new
 const roiBase0=()=>{const B=(S.roi&&S.roi.base)||{};let m=null;Object.keys(B).forEach(k=>{const b=B[k];if(b&&b[2]&&(!m||b[2]<m[2]))m=b});return m};
 const chotOld=o=>{const L=o.lines||[];return L.length&&L.every(l=>{const b=roiBase(l.tp)||roiBase0();return b&&o.date<=b[2]})};
 const akDone=()=>S.ak?(S.ak.chot||[]).filter(o=>!chotLogged(o)&&!chotOld(o)&&akSkG().indexOf(akKey(o))<0):[];
-/* ---- 🛎 Cần đặt NVL: nhóm nào tồn < ngưỡng (ngưỡng C.P ghi tay, 12/12/2026). Sửa số ở đây hoặc trong file Word ngưỡng đặt hàng rồi gửi Claude cập nhật. Tồn = kiện có tem còn trong kho + hàng rời. ---- */
+/* ---- 🛎 Cần đặt NVL: nhóm nào tồn < ngưỡng. v91 (14/12/2026): ngưỡng dùng = số lớn hơn giữa ngưỡng C.P ghi tay và ngưỡng theo mức dùng
+   (lượng xuất vào SX + đóng hộp 28 ngày gần nhất / số ngày × (ngày chờ NCC giao + ND_DP ngày dự phòng)). Cột 5 = số ngày chờ NCC giao (tạm 7, A báo số thật thì sửa).
+   Tồn = kiện có tem còn trong kho + hàng rời. Hộp chia đúng 4 loại theo quy định 13/12: AP4L (gồm mã cũ H.AP4L TRANG/XAM), AK4L TRANG, AK4L XAM, THAN. ---- */
+const ND_DP=3,ND_N=28;
 const NGUONG=[
- ['Lót trắng',250,'kg',['TLOT15*30-1','TLOT15*30-2','TLot1520-1']],
- ['Lót xanh',250,'kg',['XLOT15*30-1','XLOT16*30-2','XL15*20-1']],
- ['Lót đen',150,'kg',['DLOT15.5*30-1','ĐL15*20-1']],
- ['Mặt ngoài trắng',300,'kg',['TMN15.5*35-1','T15*30-1','T15*30-2']],
- ['Mặt ngoài xanh',250,'kg',['XMN15.5*35-1','X15*30-2']],
- ['Mặt trong trắng',400,'kg',['TMT17.5*25-1','T17*25-2','T17*25-3']],
- ['Hộp AP4L chung',3000,'cái',['H.AP4L XANH']],
- ['Hộp AK trắng',3000,'cái',['H.AK4L TRANG','H.AP4L TRANG']],
- ['Hộp AK xám',1000,'cái',['H.AK4L XAM','H.AP4L XAM']],
- ['Hộp AP than',500,'cái',['H.AP4L THAN']],
- ['Hộp KFK',500,'cái',['H.KFKID']],
- ['Viền',100,'kg',['VIEN2*30-2']],
- ['Bao in',40,'kg',['B.OPP IN AP']],
- ['Thun',200,'kg',['THUN.TRANG','THUN.DEN']],
- ['Nẹp nhựa',200,'kg',['NEP.N AMI','NEP.N KIET']]];
+ ['Lót trắng',250,'kg',['TLOT15*30-1','TLOT15*30-2','TLot1520-1'],7],
+ ['Lót xanh',250,'kg',['XLOT15*30-1','XLOT16*30-2','XL15*20-1'],7],
+ ['Lót đen',150,'kg',['DLOT15.5*30-1','ĐL15*20-1'],7],
+ ['Mặt ngoài trắng',300,'kg',['TMN15.5*35-1','T15*30-1','T15*30-2'],7],
+ ['Mặt ngoài xanh',250,'kg',['XMN15.5*35-1','X15*30-2'],7],
+ ['Mặt trong trắng',400,'kg',['TMT17.5*25-1','T17*25-2','T17*25-3'],7],
+ ['Hộp AP4L chung',3000,'cái',['H.AP4L XANH','H.AP4L TRANG','H.AP4L XAM'],7],
+ ['Hộp AK trắng',3000,'cái',['H.AK4L TRANG'],7],
+ ['Hộp AK xám',1000,'cái',['H.AK4L XAM'],7],
+ ['Hộp AP than',500,'cái',['H.AP4L THAN'],7],
+ ['Hộp KFK',500,'cái',['H.KFKID'],7],
+ ['Viền',100,'kg',['VIEN2*30-2'],7],
+ ['Bao in',40,'kg',['B.OPP IN AP'],7],
+ ['Thun',200,'kg',['THUN.TRANG','THUN.DEN'],7],
+ ['Nẹp nhựa',200,'kg',['NEP.N AMI','NEP.N KIET'],7]];
 function nvTon(codes){let t=0;codes.forEach(c=>{t+=S.dc.filter(x=>x.status==='kho'&&x.item===c).reduce((a,x)=>a+(+x.qty||0),0);const r=roiTon(c);if(r!==null)t+=r});return Math.round(t*100)/100}
 const nvDG=()=>S.nvdat||{};
-function nvDat(){if(!roiOk()||!S.dc)return[];const m=nvDG();return NGUONG.map(g=>{const ton=nvTon(g[3]),x={ten:g[0],ng:g[1],dv:g[2],codes:g[3],ton:ton};x.dat=ton<g[1]&&m[g[0]]?m[g[0]]:null;return x}).sort((a,b)=>(a.ton/a.ng)-(b.ton/b.ng))}
+/* mức dùng: xuất vào SX (kiện + hàng rời) + đóng hộp + dùng hết trong kho − trả về kho; dòng huỷ có số âm nên tự bù trừ */
+const ND_K={xuat:1,rxuat:1,het:1,tra:-1};
+function nvWin(){const t=S.today,L=S.kls||[];let f=null;L.forEach(l=>{if(l.date&&(!f||l.date<f))f=l.date});let st=dAdd(t,-(ND_N-1));if(f&&f>st)st=f;
+  const n=Math.max(1,Math.round((Date.parse(t+'T12:00:00')-Date.parse(st+'T12:00:00'))/864e5)+1);return{st,n}}
+function nvDung(codes,W){const cs=new Set(codes);let s=0;(S.kls||[]).forEach(l=>{const k=ND_K[l.act];if(!k||!cs.has(l.item)||l.date<W.st||l.date>S.today)return;s+=k*(+l.qty||0)});return Math.max(0,s)/W.n}
+function nvDat(){if(!roiOk()||!S.dc)return[];const m=nvDG(),W=nvWin();return NGUONG.map(g=>{const ton=nvTon(g[3]),dung=nvDung(g[3],W),cho=g[4]||7,ngD=Math.ceil(dung*(cho+ND_DP)),ng=Math.max(g[1],ngD);
+  const x={ten:g[0],ng:ng,ngCP:g[1],ngD:ngD,dung:dung,cho:cho,nNgay:W.n,du:dung>0?Math.floor(ton/dung):null,dv:g[2],codes:g[3],ton:ton};x.dat=ton<ng&&m[g[0]]?m[g[0]]:null;return x}).sort((a,b)=>(a.ton/a.ng)-(b.ton/b.ng))}
 function nvBan(){if(!canKho())return '';const t=nvDat().filter(x=>x.ton<x.ng),moi=t.filter(x=>!x.dat);
   if(moi.length)return `<button class="alert blink" data-act="kho-tab" data-v="nd">🔔 CẦN ĐẶT NVL NGAY: ${moi.length} nhóm dưới ngưỡng (${moi.map(x=>esc(x.ten)).join(', ')}). Bấm để xử lý</button>`;
   return t.length?`<button class="alert info" data-act="kho-tab" data-v="nd">🛎 ${t.length} nhóm NVL dưới ngưỡng, đã đặt hàng (${t.map(x=>esc(x.ten)).join(', ')}). Bấm để xem</button>`:''}
-function nvText(){const t=nvDat().filter(x=>x.ton<x.ng&&!x.dat);return 'Cần đặt NVL ngày '+dmy(S.today)+':\n'+t.map(x=>'- '+x.ten+': tồn '+fmtQ(x.ton)+' '+x.dv+', ngưỡng '+fmtQ(x.ng)+', thiếu '+fmtQ(x.ng-x.ton)+' '+x.dv).join('\n')}
+function nvText(){const t=nvDat().filter(x=>x.ton<x.ng&&!x.dat);return 'Cần đặt NVL ngày '+dmy(S.today)+':\n'+t.map(x=>'- '+x.ten+': tồn '+fmtQ(x.ton)+' '+x.dv+(x.dung>0?' (đủ dùng ~'+x.du+' ngày)':'')+', ngưỡng '+fmtQ(x.ng)+', thiếu '+fmtQ(x.ng-x.ton)+' '+x.dv).join('\n')}
 function rNd(){
   if(!roiOk())return noRoi;
   const L=nvDat(),thieu=L.filter(x=>x.ton<x.ng),moi=thieu.filter(x=>!x.dat);
-  return `<div class="card"><h2>🛎 NVL cần đặt</h2><div class="mut">Ngưỡng do C.P ghi tay: tồn xuống dưới ngưỡng là cần đặt hàng về. Tồn = kiện có tem còn trong kho + hàng rời. Đặt xong bấm <b>Đã đặt hàng</b> để tắt nhấp nháy; hàng về đủ ngưỡng thì tự hết.</div><div style="font-size:22px;font-weight:800;margin-top:6px">${moi.length?'🔔 '+moi.length+' nhóm cần đặt ngay':thieu.length?'🛎 '+thieu.length+' nhóm đã đặt, chờ hàng về':'✅ Chưa nhóm nào dưới ngưỡng'}</div>${moi.length?`<div class="btns"><button class="pri" data-act="rx-nd-copy">📋 Chép danh sách cần đặt (gửi NCC / Zalo)</button></div>`:''}</div>`+
-  L.map(x=>{const d=x.ng-x.ton,bad=d>0;return `<div class="card" style="${bad?'border-left:4px solid var(--bad)':''}"><div style="display:flex;justify-content:space-between;gap:8px"><b>${esc(x.ten)}</b><span class="st ${bad?'tra':'duyet'}">${bad?(x.dat?'🛎 Đã đặt':'⚠ Cần đặt'):'✅ Đủ'}</span></div><div>Tồn <b>${fmtQ(x.ton)}</b> ${x.dv} · ngưỡng ${fmtQ(x.ng)} ${x.dv}${bad?` · <b style="color:var(--bad-t)">thiếu ${fmtQ(d)} ${x.dv}</b>`:''}</div><div class="mut">${x.codes.map(c=>esc(c)+': '+fmtQ(nvTon([c]))).join(' · ')}</div>${bad?(x.dat?`<div class="mut">Đã đặt ngày ${esc(dmy(x.dat.d))}</div><div class="btns"><button data-act="rx-nd-huy" data-t="${esc(x.ten)}">↩ Bỏ đánh dấu đã đặt</button></div>`:`<div class="btns"><button class="pri" data-act="rx-nd-dat" data-t="${esc(x.ten)}">✅ Đã đặt hàng</button></div>`):''}</div>`}).join('')}
+  return `<div class="card"><h2>🛎 NVL cần đặt</h2><div class="mut">Ngưỡng = số lớn hơn giữa ngưỡng C.P ghi tay và ngưỡng theo mức dùng (lượng xuất vào SX / đóng hộp ${ND_N} ngày gần nhất, nhân với số ngày chờ NCC giao + ${ND_DP} ngày dự phòng). Tồn = kiện có tem còn trong kho + hàng rời; NVL đã xuất vào xưởng tính là đã dùng, cuối tháng kiểm kê chốt lại. Đặt xong bấm <b>Đã đặt hàng</b> để tắt nhấp nháy; hàng về đủ ngưỡng thì tự hết.</div><div style="font-size:22px;font-weight:800;margin-top:6px">${moi.length?'🔔 '+moi.length+' nhóm cần đặt ngay':thieu.length?'🛎 '+thieu.length+' nhóm đã đặt, chờ hàng về':'✅ Chưa nhóm nào dưới ngưỡng'}</div>${moi.length?`<div class="btns"><button class="pri" data-act="rx-nd-copy">📋 Chép danh sách cần đặt (gửi NCC / Zalo)</button></div>`:''}</div>`+
+  L.map(x=>{const d=x.ng-x.ton,bad=d>0;return `<div class="card" style="${bad?'border-left:4px solid var(--bad)':''}"><div style="display:flex;justify-content:space-between;gap:8px"><b>${esc(x.ten)}</b><span class="st ${bad?'tra':'duyet'}">${bad?(x.dat?'🛎 Đã đặt':'⚠ Cần đặt'):'✅ Đủ'}</span></div><div>Tồn <b>${fmtQ(x.ton)}</b> ${x.dv} · ngưỡng ${fmtQ(x.ng)} ${x.dv}${bad?` · <b style="color:var(--bad-t)">thiếu ${fmtQ(d)} ${x.dv}</b>`:''}</div><div>${x.dung>0?`Dùng ~<b>${fmtQ(Math.round(x.dung*100)/100)}</b> ${x.dv}/ngày · đủ dùng khoảng <b style="${x.du<x.cho?'color:var(--bad-t)':''}">${x.du} ngày</b>`:'<span class="mut">Chưa có lượng xuất trong '+x.nNgay+' ngày gần nhất</span>'}</div><div class="mut">Ngưỡng C.P ${fmtQ(x.ngCP)} · theo mức dùng ${fmtQ(x.ngD)} (chờ NCC ${x.cho} + ${ND_DP} ngày dự phòng, số liệu ${x.nNgay} ngày)</div><div class="mut">${x.codes.map(c=>esc(c)+': '+fmtQ(nvTon([c]))).join(' · ')}</div>${bad?(x.dat?`<div class="mut">Đã đặt ngày ${esc(dmy(x.dat.d))}</div><div class="btns"><button data-act="rx-nd-huy" data-t="${esc(x.ten)}">↩ Bỏ đánh dấu đã đặt</button></div>`:`<div class="btns"><button class="pri" data-act="rx-nd-dat" data-t="${esc(x.ten)}">✅ Đã đặt hàng</button></div>`):''}</div>`}).join('')}
 function akBan(){akQuiet();const a=akDone();return a.length&&canKho()?`<button class="alert warn" data-act="kho-tab" data-v="ak">🚚 donAK đã Chốt giao ${a.length} đợt chưa trừ kho TP (${a.map(o=>esc(o.kho+' đợt '+o.dot)).join(', ')}). Bấm để xem và xác nhận</button>`:''}
 function akPlan(){const A=S.ak,av={},bv={},per={},bper={},out=[],sum={};
   const kq=m=>kmBy(m)||{};

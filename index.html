@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Xưởng 336 – index.html v94 (14/12: giữ mục đang mở + vị trí cuộn khi app tự vẽ lại; Kiểm đơn AK chỉ vẽ lại khi đơn đổi) / v64c (12/12: dấu Đã đặt NVL lưu máy chủ – cần KhoTP 4.9u; báo đã cập nhật; ô Máy dừng khớp thẻ chuyền; dòng máy dừng ghi đã dừng bao lâu) / v64ui (12/12: giao diện mẫu B Xanh dương kỹ thuật – Inter, SVG, thanh KPI, menu dưới; logic giữ nguyên) / v63d (12/12: công đoạn 5b – kế hoạch, sản lượng, dừng máy, đổi hàng, duyệt, hoàn tác ghi thẳng Supabase khi đã chuyển) / v63c (12/12: 🔔 cảnh báo đặt NVL nhấp nháy cả trang chủ, nút Đã đặt hàng, chép danh sách cần đặt) / v63b (12/12: gộp 🛎 Đặt NVL – cảnh báo đặt NVL theo ngưỡng C.P – lên nền v63) / v63 (11/12: chấm công ghi thẳng Supabase khi đã chuyển gốc – công đoạn 5a) / v62 (11/12: ĐỌC SỐ TỪ SUPABASE – công tắc trong 👤, mặc định Google Sheets; gộp v59e + v60 tình trạng bộ đếm ESP32) / v59e (11/12: thanh báo mã âm ghi rõ tên mã, số âm và lý do) / v59d (11/12: đợt AK chốt trước kiểm kê gốc không hỏi trừ lại, kể cả mã chưa có dòng kiểm kê như KFK) / v4.9h (🚚 Giao hàng: An Khang theo donAK + khách khác) / v4.9g (🔁 Đổi hàng · tăng tốc: kiểm kê tải riêng, chống bấm 2 lần) / v4.9f (máy dừng: bỏ cảnh báo và việc nhập tay, chỉ hiện mốc dừng–chạy lại + lý do của bộ đếm; bỏ ô máy nhận khi xuất NVL; 📦 Đóng hộp: nút riêng cho kho/tổ trưởng nhập TP đã đóng hộp trong ngày; ＋ Nhập TP thủ công chỉ Giám đốc) / v4.9e (ẩn nút theo vai trò: công nhân không thấy Kho/Kho TP/Kho BTP/Nhật ký) / v4.9d (nút 📷 Chụp ảnh riêng, bỏ chữ Claude ở màn gửi ảnh) / v4.9b (07/12/2026): 📂 nhập packing list Excel/CSV ngay trên app, tự nhớ mã. v4.9: 📥 Nhập NVL (chứng từ NCC → Claude đọc → duyệt → tem QR từng kiện). v4.8: 📷 gửi ảnh phiếu xuất / kiểm kê → Claude đọc 17:40 → duyệt trong app. v4.7b: 🛒 Kiểm đơn An Khang (đọc app donAK, chỉ đọc). v4.7: 🏷 Kho TP, 🧺 Kho BTP (tồn = kiểm kê + nhập/xuất sau đó), 🏭 Xuất kho vào SX (phiếu từ ảnh Zalo → CSV, trừ kiện FIFO / tồn rời); máy chủ ở tệp KhoTP.gs. v4.6: 💰 Lương (chỉ Giám đốc; tệp Luong.gs). v4.4: nối phiếu nhập với App Tổng. v4.1: mã chung theo app Tổng, BTP:<mã TP>, mã nhân viên, hao hụt chỉ Giám đốc. v4.0: Kho đợt 2. v3.x: OEE, nút Máy. v2.x: chấm công tại xưởng, bộ đếm ESP32. -->
+<!-- Xưởng 336 – index.html v95 (14/12: 🚚 Nhận hàng nhanh – chụp phiếu giao + bảng cân, Claude đọc ảnh, app so số bằng code, 1 nút lưu và in tem; cần NhanHang.gs + khoá CLAUDE_KEY) / v94 (14/12: giữ mục đang mở + vị trí cuộn khi app tự vẽ lại; Kiểm đơn AK chỉ vẽ lại khi đơn đổi) / v64c (12/12: dấu Đã đặt NVL lưu máy chủ – cần KhoTP 4.9u; báo đã cập nhật; ô Máy dừng khớp thẻ chuyền; dòng máy dừng ghi đã dừng bao lâu) / v64ui (12/12: giao diện mẫu B Xanh dương kỹ thuật – Inter, SVG, thanh KPI, menu dưới; logic giữ nguyên) / v63d (12/12: công đoạn 5b – kế hoạch, sản lượng, dừng máy, đổi hàng, duyệt, hoàn tác ghi thẳng Supabase khi đã chuyển) / v63c (12/12: 🔔 cảnh báo đặt NVL nhấp nháy cả trang chủ, nút Đã đặt hàng, chép danh sách cần đặt) / v63b (12/12: gộp 🛎 Đặt NVL – cảnh báo đặt NVL theo ngưỡng C.P – lên nền v63) / v63 (11/12: chấm công ghi thẳng Supabase khi đã chuyển gốc – công đoạn 5a) / v62 (11/12: ĐỌC SỐ TỪ SUPABASE – công tắc trong 👤, mặc định Google Sheets; gộp v59e + v60 tình trạng bộ đếm ESP32) / v59e (11/12: thanh báo mã âm ghi rõ tên mã, số âm và lý do) / v59d (11/12: đợt AK chốt trước kiểm kê gốc không hỏi trừ lại, kể cả mã chưa có dòng kiểm kê như KFK) / v4.9h (🚚 Giao hàng: An Khang theo donAK + khách khác) / v4.9g (🔁 Đổi hàng · tăng tốc: kiểm kê tải riêng, chống bấm 2 lần) / v4.9f (máy dừng: bỏ cảnh báo và việc nhập tay, chỉ hiện mốc dừng–chạy lại + lý do của bộ đếm; bỏ ô máy nhận khi xuất NVL; 📦 Đóng hộp: nút riêng cho kho/tổ trưởng nhập TP đã đóng hộp trong ngày; ＋ Nhập TP thủ công chỉ Giám đốc) / v4.9e (ẩn nút theo vai trò: công nhân không thấy Kho/Kho TP/Kho BTP/Nhật ký) / v4.9d (nút 📷 Chụp ảnh riêng, bỏ chữ Claude ở màn gửi ảnh) / v4.9b (07/12/2026): 📂 nhập packing list Excel/CSV ngay trên app, tự nhớ mã. v4.9: 📥 Nhập NVL (chứng từ NCC → Claude đọc → duyệt → tem QR từng kiện). v4.8: 📷 gửi ảnh phiếu xuất / kiểm kê → Claude đọc 17:40 → duyệt trong app. v4.7b: 🛒 Kiểm đơn An Khang (đọc app donAK, chỉ đọc). v4.7: 🏷 Kho TP, 🧺 Kho BTP (tồn = kiểm kê + nhập/xuất sau đó), 🏭 Xuất kho vào SX (phiếu từ ảnh Zalo → CSV, trừ kiện FIFO / tồn rời); máy chủ ở tệp KhoTP.gs. v4.6: 💰 Lương (chỉ Giám đốc; tệp Luong.gs). v4.4: nối phiếu nhập với App Tổng. v4.1: mã chung theo app Tổng, BTP:<mã TP>, mã nhân viên, hao hụt chỉ Giám đốc. v4.0: Kho đợt 2. v3.x: OEE, nút Máy. v2.x: chấm công tại xưởng, bộ đếm ESP32. -->
 <html lang="vi">
 <head>
 <meta charset="utf-8">
@@ -185,13 +185,13 @@ function hideSplash(){const s=$('splash');if(s)s.remove()}
 
 /* ---------- gọi máy chủ ---------- */
 let busyN=0;function busy(d){busyN=Math.max(0,busyN+d);$('reload').classList.toggle('busy',!!busyN)}
-const READ_A={ndGet:1,ver:1,who:1,load:1,ping:1,hh:1,lgLoad:1,akLoad:1,anhGet:1,supaPhien:1,supaIot:1,hb:1,hbList:1,ksGet:1,tcHh:1,tcGv:1,tcBhLoad:1,tcDhLoad:1,tcCnLoad:1};
+const READ_A={nhDoc:1,ndGet:1,ver:1,who:1,load:1,ping:1,hh:1,lgLoad:1,akLoad:1,anhGet:1,supaPhien:1,supaIot:1,hb:1,hbList:1,ksGet:1,tcHh:1,tcGv:1,tcBhLoad:1,tcDhLoad:1,tcCnLoad:1};
 function callOnce(action,p,noSb){if(!READ_A[action])p=Object.assign({_lite:1,_part:1},p||{});
   if(!noSb&&SB.direct(action,p)){const d=SB.DIRECT[action]||['dc','app_act',action];return SB.rpc(d[1],d[2]?{a:d[2],p:p||{}}:{p:p||{}}).then(res=>{if(/^(kkSave|kdSave|kdChot)$/.test(action)){S.kkAt=0;setTimeout(kkEnsure,300)}return res&&res.dup?{lite:1,res:{dup:1}}:{lite:1,res}}).catch(e=>{const m=String(e.message);if(m==='OFF'){SB.own={};return callOnce(action,p,1)}if(m==='SHEETS')return callOnce(action,p,1);throw e})}
   return new Promise((ok,no)=>{
   if(!GAS){
     if(!/^https:\/\/script\.google\.com\/.+\/exec$/.test(API)){no(new Error('Chưa khai báo địa chỉ máy chủ trong tệp config.js.'));return}
-    const ac=window.AbortController?new AbortController():null,tm=ac?setTimeout(()=>ac.abort(),35000):0;
+    const ac=window.AbortController?new AbortController():null,tm=ac?setTimeout(()=>ac.abort(),action==='nhDoc'?90000:35000):0;
     fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({token,action,p:p||{}}),signal:ac?ac.signal:undefined})
       .then(r=>r.json()).then(r=>{clearTimeout(tm);if(r&&r.ok)ok(r.data);else no(new Error((r&&r.err)||'Lỗi máy chủ'))},()=>{clearTimeout(tm);no(new Error('Không kết nối được máy chủ. Kiểm tra mạng.'))});
     return;
@@ -1314,7 +1314,7 @@ function rCd(){const s=S.site;return backBtn+`<div class="card"><h2>📍 Vị tr
   <div class="btns"><button class="pri" data-act="site-set">📍 Lấy vị trí hiện tại</button></div></div>
   <div class="card"><h2>📡 Bộ đếm ESP32</h2><div class="mut">Máy có bộ đếm gửi số thẳng vào app bằng khoá thiết bị. Tạo khoá: trong Apps Script chạy hàm <b>taoKhoaThietBi</b>, chép khoá trong Nhật ký thực thi vào firmware. Không dán khoá vào chat.</div></div>
   <div class="card"><h2>🗂 Danh mục</h2><div class="mut">Mã hàng theo app Tổng (cột code), mã kế toán KTO ở cột mkt, mã cũ ở cột alias. Sửa trực tiếp trong Google Sheet: NVL, SanPham (perCarton = số cái/thùng), MaKiem, DinhMuc, NhanVien, DoiTac, May; sửa xong bấm ↻ trong app. Trang CuaRa là cửa ra cho App Tổng (Claude đọc lúc 17h40), không sửa tay trừ cột trangThai.</div></div>`}
-const APPV='v94';
+const APPV='v95';
 let SWV='…';
 function verTxt(){return `index.html ${APPV} · KhoTP.gs ${S.khov?S.khov:'chưa nối (chưa dán KhoTP mới?)'} · sw.js ${SWV}`}
 function verLoad(){try{fetch('sw.js',{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const V = '([^']+)'/);SWV=m?m[1]:'?'}).catch(()=>{})}catch(e){}}
@@ -2282,7 +2282,7 @@ function rNh(){
   if(!roiOk())return noRoi;
   const a=S.pn.slice().sort((p,q)=>(q.date+q.ts>p.date+p.ts?1:-1)).slice(0,8);
   return `<div class="card"><h2>📥 Nhập NVL vào kho</h2><div class="mut"><b>Có file packing list (Excel / CSV):</b> bấm 📂, app đọc ngay, chọn mã NVL (lần sau tự nhớ) → Lưu → in tem QR từng kiện.<br><b>Chỉ có ảnh / PDF:</b> bấm 📷 gửi, đọc lúc 17:40 rồi báo duyệt.</div></div>`+
-  acBanner('nhap')+(canKho()?'<button class="big" data-act="rx-pl-new">📂 Nhập từ packing list (Excel / CSV)</button><button class="big ghost" data-act="rx-an-new" data-l="nhap">📷 Chỉ có ảnh / PDF: gửi để đọc</button><button class="big ghost" data-act="pf-open" data-m="moi">🧾 Nhập tay (dán cột cân)</button>'+(chu()?'<button class="big ghost" data-act="nv-list">🗂 Sửa / thêm / ẩn mã NVL</button>':'')+(chu()?'<button class="big ghost" data-act="pf-open" data-m="san">📥 NCC đã dán tem sẵn (CSV)</button>':''):'')+
+  acBanner('nhap')+(canKho()?'<button class="big" data-act="nh-new">🚚 Nhận hàng nhanh: chụp ảnh phiếu + bảng cân</button><button class="big ghost" data-act="rx-pl-new">📂 Nhập từ packing list (Excel / CSV)</button><button class="big ghost" data-act="rx-an-new" data-l="nhap">📷 Chỉ có ảnh / PDF: gửi để đọc</button><button class="big ghost" data-act="pf-open" data-m="moi">🧾 Nhập tay (dán cột cân)</button>'+(chu()?'<button class="big ghost" data-act="nv-list">🗂 Sửa / thêm / ẩn mã NVL</button>':'')+(chu()?'<button class="big ghost" data-act="pf-open" data-m="san">📥 NCC đã dán tem sẵn (CSV)</button>':''):'')+
   (Q.length?`<button class="alert warn" data-act="kho-tab" data-v="in">🖨 Còn ${Q.length} tem chờ in – bấm để in</button>`:'')+acList('nhap',()=>(a.length?`<div class="card"><h2>Phiếu nhập gần đây</h2>${a.map(p=>`<div class="row" data-act="pn-open" data-id="${esc(p.id)}"><div class="t"><div class="n">${esc(p.id)} · ${esc(p.ncc||'')}</div><div class="s">${dmy(p.date)} · ${esc(p.nhanKien)} kiện · ${fmtQ(p.nhanKg)}${p.so?' · '+esc(p.so):''}</div></div><span class="st ${p.status==='cho'?'cho':p.status==='huy'?'tra':'duyet'}">${PNST[p.status]||esc(p.status)}</span></div>`).join('')}</div>`:''))}
 /* mở phiếu nhập từ bản nháp Claude */
 function acNhap(x){const d=acJ(x),L=(d.lines||[]).map(l=>({id:kNorm(l.id||''),item:(nvlFind(l.item||l.ma)||{}).code||'',raw:String(l.item||l.ma||''),qty:+String(l.qty).replace(',','.')||0,note:l.note||''})).filter(l=>l.qty>0);
@@ -2345,6 +2345,55 @@ document.addEventListener('change',async e=>{const i=e.target.id;if(!S.pl||(i!==
     S.pl.fileData=await new Promise(ok=>{if(f.size>8e6){ok(null);return}const r=new FileReader();r.onload=()=>{const T={csv:'text/csv',xlsx:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',xls:'application/vnd.ms-excel'},x=(f.name.match(/\.(\w+)$/)||[])[1]||'';ok({data:String(r.result).replace(/^data:[^;]*;/,'data:'+(T[x.toLowerCase()]||'text/csv')+';'),name:f.name})};r.onerror=()=>ok(null);r.readAsDataURL(f)});
     plForm();toast('Đọc được '+rows.length+' kiện.')}catch(err){toast('Không đọc được file: '+(err.message||err))}});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act="rx-pl-new"],[data-act="rx-pl-save"]');if(!b)return;if(b.dataset.act==='rx-pl-new'){if(canKho())plNew()}else plSave()});
+/* ---- 🚚 v95: NHẬN HÀNG NHANH – chụp phiếu giao + bảng cân → Claude chép số (máy chủ NhanHang.gs) → app so bằng code → lưu và in tem ---- */
+function nhSo(kg,ph,tongTay){const r2=x=>Math.round(x*100)/100,sum=a=>r2(a.reduce((s,x)=>s+x,0)),tb=sum(kg),tp=tongTay>0?tongTay:(ph&&ph.tongKg)||0;
+  const o={n:kg.length,tongBang:tb,tongPhieu:tp,lech:tp?r2(tb-tp):null,khopTong:tp?Math.abs(tb-tp)<0.05:null,thua:[],thieu:[],khopKien:null,coLuoi:false};
+  const lk=(ph&&ph.kienKg)||[];
+  if(lk.length){o.coLuoi=true;const c={};kg.forEach(x=>{const k=x.toFixed(1);c[k]=(c[k]||0)+1});lk.forEach(x=>{const k=x.toFixed(1);if(c[k])c[k]--;else o.thieu.push(x)});
+    Object.keys(c).forEach(k=>{for(let i=0;i<c[k];i++)o.thua.push(+k)});o.khopKien=!o.thua.length&&!o.thieu.length}
+  o.khop=o.khopTong===true&&o.khopKien!==false;return o}
+function nhParseKg(t){return String(t||'').split(/[\s;]+/).map(x=>Number(x.replace(',','.'))).filter(x=>x>0&&x<2000)}
+function nhDate(d){const m=/^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{4})$/.exec(String(d||'').trim());return m?m[3]+'-'+pad(+m[2])+'-'+pad(+m[1]):''}
+function nhNew(){if(!canKho())return;S.nh={imgs:{phieu:[],bang:[]},r:null};nhForm()}
+function nhForm(){const N=S.nh,n=N.imgs.phieu.length+N.imgs.bang.length,
+  ch=(id,k,lb)=>`<label>${lb}</label><label class="chip" style="display:inline-block;padding:12px 16px;cursor:pointer">📷 ${N.imgs[k].length?N.imgs[k].length+' ảnh – thêm':'Chụp / chọn ảnh'}<input id="${id}" type="file" accept="image/*" multiple style="display:none"></label>`;
+  sheet(`<h2>🚚 Nhận hàng nhanh</h2><div class="mut">Chụp ảnh rõ, đủ khung. App đọc số trong 10–20 giây, so với phiếu, rồi in tem. Mỗi ô tối đa 2 ảnh.</div>
+  ${ch('nh-p','phieu','1. Phiếu giao của NCC')}${ch('nh-b','bang','2. Bảng cân / màn Excel kg từng kiện')}
+  <div class="btns"><button class="pri" data-act="nh-read" ${n?'':'disabled'}>🔍 Đọc và so số</button><button data-act="close">Đóng</button></div>
+  <div class="mut" style="margin-top:8px">Không có mạng hoặc ảnh khó đọc: <button class="chip" data-act="pf-open" data-m="moi">🧾 Nhập tay (dán cột cân)</button></div>`)}
+function nhGather(){const N=S.nh;if(!N||!$('nh-kg'))return;N.ncc=$('nh-ncc').value.trim();N.so=$('nh-so').value.trim();N.date=$('nh-d').value||N.date;N.code=$('nh-m').value;N.tong=Number(String($('nh-tong').value||'').replace(',','.'))||0;N.kg=nhParseKg($('nh-kg').value)}
+async function nhRead(){const N=S.nh,imgs=[];['phieu','bang'].forEach(k=>N.imgs[k].forEach(d=>imgs.push({k,data:d})));if(!imgs.length)return;
+  sheet('<h2>🚚 Đang đọc ảnh…</h2><div class="mut">Khoảng 10–20 giây, giữ nguyên màn hình này.</div>');
+  try{const r=await call('nhDoc',{imgs});N.r=r;const ph=r.phieu||{},bg=r.bang||{};
+    N.kg=(bg.kg&&bg.kg.length)?bg.kg.slice():(ph.kienKg||[]).slice();N.nguon=(bg.kg&&bg.kg.length)?'bảng cân':'bảng cân trên phiếu';
+    N.ncc=ph.ncc||'';N.so=ph.so||'';N.date=nhDate(ph.ngay)||S.today;N.tong=ph.tongKg||0;
+    N.t=(bg.tieuDe||ph.hang||'').trim();const g=t=>t?plGuess(t.replace(/,/g,'.'),N.ncc)||plGuess(t,N.ncc):'';N.code=g(bg.tieuDe)||g(ph.hang)||'';nhKq()}
+  catch(e){fail(e);nhForm()}}
+function nhKq(){const N=S.nh,r=N.r,ph=r.phieu||{},o=nhSo(N.kg,ph,N.tong),fm=x=>x.map(v=>fmtQ(v)).join(', ');
+  const ln=(ok,tx)=>`<div class="${ok===true?'':ok===false?'alert warn':'mut'}" style="margin:6px 0">${ok===true?'✅ ':ok===false?'⚠️ ':''}${tx}</div>`;
+  let cmp=ln(null,`Đọc từ ${N.nguon}: <b>${o.n} kiện · ${fmtQ(o.tongBang)} kg</b>`);
+  cmp+=o.tongPhieu?ln(o.khopTong,`Tổng trên phiếu NCC: <b>${fmtQ(o.tongPhieu)} kg</b>${ph.soCuon?' ('+ph.soCuon+' '+esc(ph.donVi||'')+')':''}${o.khopTong?' – khớp':' – lệch '+fmtQ(o.lech)+' kg'}`):ln(false,'Chưa đọc được tổng kg trên phiếu. Gõ vào ô bên dưới để so.');
+  if(ph.loiKg)cmp+=ln(null,`Phiếu ghi lõi ${fmtQ(ph.loiKg)} kg${ph.tongSauLoiKg?' (sau trừ lõi '+fmtQ(ph.tongSauLoiKg)+' kg)':''}. App nhập theo kg gộp lõi như bảng cân.`);
+  if(o.coLuoi)cmp+=o.khopKien?ln(true,`Từng kiện khớp với bảng cân in trên phiếu (${ph.kienKg.length} số)`):ln(false,`Từng kiện KHÁC bảng cân in trên phiếu.${o.thua.length?'<br>Bảng của bạn có mà phiếu không: <b>'+fm(o.thua)+'</b>':''}${o.thieu.length?'<br>Phiếu có mà bảng của bạn không: <b>'+fm(o.thieu)+'</b>':''}<br>Kiểm nhãn trên kiện rồi sửa số bên dưới nếu cần.`);
+  const cb=(r.canhBao||[]).map(x=>`<div class="alert warn">${esc(x)}</div>`).join(''),miss=!N.code||!N.kg.length;
+  sheet(`<h2>🚚 Kết quả đọc ảnh</h2>${cb}<div class="card">${cmp}</div>
+  <label>Nhà cung cấp</label><input id="nh-ncc" list="nh-nl" value="${esc(N.ncc)}">${nccList('nh-nl')}
+  <div style="display:flex;gap:8px"><div style="flex:1"><label>Số phiếu</label><input id="nh-so" value="${esc(N.so)}"></div><div style="flex:1"><label>Ngày nhận</label><input id="nh-d" type="date" value="${esc(N.date)}"></div></div>
+  <label>Mã NVL ${N.t?'<span class="mut">· ảnh ghi: '+esc(N.t)+'</span>':''}</label>${nvlSel('nh-m',N.code,false)}
+  <label>Tổng kg trên phiếu (sửa nếu đọc sai)</label><input id="nh-tong" inputmode="decimal" value="${N.tong||''}">
+  <label>Kg từng kiện (mỗi dòng 1 kiện, sửa được)</label><textarea id="nh-kg" rows="8">${N.kg.join('\n')}</textarea>
+  ${!N.code?'<div class="alert warn">Chọn mã NVL để lưu.</div>':''}
+  <div class="btns"><button data-act="nh-tinh">↻ Tính lại</button><button class="pri" data-act="nh-save" ${miss?'disabled':''}>${o.khop?'✅ Lưu '+o.n+' kiện và in tem':'Lưu '+o.n+' kiện theo số này và in tem'}</button><button data-act="nh-back">Chụp lại</button></div>
+  <div class="mut">${r.giay?'Đọc trong '+r.giay+'s · ':''}Lưu xong, app tạo ${o.n} tem QR và mở hàng đợi in như thường.</div>`)}
+async function nhSave(){nhGather();const N=S.nh;if(!N||!N.code||!N.kg.length)return;const o=nhSo(N.kg,(N.r||{}).phieu,N.tong);
+  if(!o.khop&&!confirm('Số chưa khớp phiếu NCC. Vẫn lưu '+o.n+' kiện theo số đang hiện?'))return;
+  const t=N.t||'Hàng nhận '+N.date,P={date:N.date,ncc:N.ncc,so:N.so,rows:N.kg.map(q=>({t,qty:q,note:''})),map:{},fname:'ảnh phiếu '+(N.so||N.date),photos:N.imgs.phieu.concat(N.imgs.bang).map((d,i)=>({data:d,name:'nhan-hang-'+(i+1)+'.jpg'})),fileData:null};
+  P.map[t]=N.code;S.pl=P;S.nh=null;closeSheet();await plSave()}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-act^="nh-"]');if(!b)return;const a=b.dataset.act;
+  if(a==='nh-new')nhNew();else if(!S.nh)return;else if(a==='nh-read')nhRead();else if(a==='nh-tinh'){nhGather();nhKq()}else if(a==='nh-save')nhSave();else if(a==='nh-back')nhForm()});
+document.addEventListener('change',async e=>{const i=e.target.id;if(!S.nh||(i!=='nh-p'&&i!=='nh-b'))return;const fs=[...(e.target.files||[])];if(!fs.length)return;const k=i==='nh-p'?'phieu':'bang';
+  toast('Đang xử lý ảnh…');const a=await Promise.all(fs.map(f=>imgSmall(f).catch(()=>null)));S.nh.imgs[k]=S.nh.imgs[k].concat(a.filter(Boolean)).slice(0,2);nhForm()});
+
 /* ---- 🛒 kiểm đơn An Khang (đọc app donAK, chỉ đọc) ---- */
 /* v94: chỉ vẽ lại Kiểm đơn AK khi đơn thật sự đổi (bỏ qua giờ đọc) */
 const akSig=a=>{try{return JSON.stringify(Object.assign({},a||{},{at:0}))}catch(e){return ''}};

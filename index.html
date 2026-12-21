@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Xưởng 336 – index.html v103b (21/12: bắt cả đơn donAK bấm Đã giao đủ mà không chốt · mỗi loại banner một màu + nhãn chữ; banner xanh lá báo đơn AK đã lập phiếu xuất (có số HĐ) mà chưa trừ kho TP, bấm Hàng đã đi để trừ – mỗi PO/đợt chỉ trừ 1 lần, donAK chốt sau cũng không trừ trùng; nhắc đơn AK quá hạn giao chưa lập phiếu; banner Đơn AK hiện cả trang chủ – cần KhoTP.gs 4.9y). v102 (15/12: 📋 Dán ảnh – giữ ảnh trong Zalo › Sao chép, bấm Dán ảnh ở Gửi chứng từ, Nhận hàng nhanh, Nhập hộp, Nhập từ packing list). v101 (15/12: chỗ chọn mã SẢN XUẤT (Kế hoạch, Nhập sản lượng, BTP máy, Đổi hàng) chỉ còn 18 BTP A chốt + KFKid + GB4L; mã cũ vẫn giữ trong kho). v100 (15/12: 📦 Nhập hộp / thùng / bao từ ảnh phiếu, không tem – ⚡ đọc ngay hoặc 📥 gửi chờ đọc 11:30/17:40; 💲 Giá nhập: mục Chờ giá, ✅ Lấy giá HĐ / ✏️ Nhập giá khác, giá hàng rời). v99 (15/12: 🚚 Nhận hàng nhanh nhận phiếu NHIỀU MÃ – mỗi mặt hàng 1 khung, mã/kg/tem riêng, so riêng từng dòng phiếu, lưu 1 phiếu nhập). v98 (14/12: SỬA Đóng hộp mở nhầm màn Bán chưa HĐ – đổi phần Đơn hàng/Bán chưa HĐ sang tiền tố bd; trả lại màn 👤 Người dùng (bị Đặt NVL đè từ v59f); tải lỗi thì hiện Thử lại, không gọi máy chủ vòng lặp (Tài chính, Công nợ, Giá vốn, Định mức, HĐ bán ra, Đơn hàng, Lương); bảng tiền tố + lưới an toàn khung đỏ khi màn sai) / v97 (14/12: nút 🚚 Nhận hàng nhanh ngay trang chủ (thủ kho / tổ trưởng / chủ) / v96 (14/12: 🖨 In từng đợt (mặc định 15 tem / lần, đổi được) trong Hàng chờ in – có nút từng đợt: máy bàn, Bluetooth, PDF) / v95 (14/12: 🚚 Nhận hàng nhanh – chụp phiếu giao + bảng cân, Claude đọc ảnh, app so số bằng code, 1 nút lưu và in tem; cần NhanHang.gs + khoá CLAUDE_KEY) / v94 (14/12: giữ mục đang mở + vị trí cuộn khi app tự vẽ lại; Kiểm đơn AK chỉ vẽ lại khi đơn đổi) / v64c (12/12: dấu Đã đặt NVL lưu máy chủ – cần KhoTP 4.9u; báo đã cập nhật; ô Máy dừng khớp thẻ chuyền; dòng máy dừng ghi đã dừng bao lâu) / v64ui (12/12: giao diện mẫu B Xanh dương kỹ thuật – Inter, SVG, thanh KPI, menu dưới; logic giữ nguyên) / v63d (12/12: công đoạn 5b – kế hoạch, sản lượng, dừng máy, đổi hàng, duyệt, hoàn tác ghi thẳng Supabase khi đã chuyển) / v63c (12/12: 🔔 cảnh báo đặt NVL nhấp nháy cả trang chủ, nút Đã đặt hàng, chép danh sách cần đặt) / v63b (12/12: gộp 🛎 Đặt NVL – cảnh báo đặt NVL theo ngưỡng C.P – lên nền v63) / v63 (11/12: chấm công ghi thẳng Supabase khi đã chuyển gốc – công đoạn 5a) / v62 (11/12: ĐỌC SỐ TỪ SUPABASE – công tắc trong 👤, mặc định Google Sheets; gộp v59e + v60 tình trạng bộ đếm ESP32) / v59e (11/12: thanh báo mã âm ghi rõ tên mã, số âm và lý do) / v59d (11/12: đợt AK chốt trước kiểm kê gốc không hỏi trừ lại, kể cả mã chưa có dòng kiểm kê như KFK) / v4.9h (🚚 Giao hàng: An Khang theo donAK + khách khác) / v4.9g (🔁 Đổi hàng · tăng tốc: kiểm kê tải riêng, chống bấm 2 lần) / v4.9f (máy dừng: bỏ cảnh báo và việc nhập tay, chỉ hiện mốc dừng–chạy lại + lý do của bộ đếm; bỏ ô máy nhận khi xuất NVL; 📦 Đóng hộp: nút riêng cho kho/tổ trưởng nhập TP đã đóng hộp trong ngày; ＋ Nhập TP thủ công chỉ Giám đốc) / v4.9e (ẩn nút theo vai trò: công nhân không thấy Kho/Kho TP/Kho BTP/Nhật ký) / v4.9d (nút 📷 Chụp ảnh riêng, bỏ chữ Claude ở màn gửi ảnh) / v4.9b (07/12/2026): 📂 nhập packing list Excel/CSV ngay trên app, tự nhớ mã. v4.9: 📥 Nhập NVL (chứng từ NCC → Claude đọc → duyệt → tem QR từng kiện). v4.8: 📷 gửi ảnh phiếu xuất / kiểm kê → Claude đọc 17:40 → duyệt trong app. v4.7b: 🛒 Kiểm đơn An Khang (đọc app donAK, chỉ đọc). v4.7: 🏷 Kho TP, 🧺 Kho BTP (tồn = kiểm kê + nhập/xuất sau đó), 🏭 Xuất kho vào SX (phiếu từ ảnh Zalo → CSV, trừ kiện FIFO / tồn rời); máy chủ ở tệp KhoTP.gs. v4.6: 💰 Lương (chỉ Giám đốc; tệp Luong.gs). v4.4: nối phiếu nhập với App Tổng. v4.1: mã chung theo app Tổng, BTP:<mã TP>, mã nhân viên, hao hụt chỉ Giám đốc. v4.0: Kho đợt 2. v3.x: OEE, nút Máy. v2.x: chấm công tại xưởng, bộ đếm ESP32. -->
+<!-- Xưởng 336 – index.html v105 (21/12: 📊 Tình trạng NVL trong Khác (A, C.P): tồn sổ, đang âm, nhu cầu 7 ngày theo kế hoạch + đơn AK + mức dùng, thiếu, dưới ngưỡng, số lượng còn trên hoá đơn NCC; ✏️ Sửa mức cảnh báo NVL (chỉ A, C.P, có lý do, lưu lịch sử) – cần KhoTP.gs 5.0 + TaiChinh.gs 2.1). v104 (21/12: thẻ HÔM NAY SẢN XUẤT trên trang chủ lấy từ Kế hoạch (mọi người thấy, cả chuyền chưa chạy); Tình trạng ngày thêm 📦 Chỉ đóng hộp (kèm mã + số hộp, đã đóng bao nhiêu) và 🔧 Bảo trì máy; banner cam to đầu trang). v103b (21/12: bắt cả đơn donAK bấm Đã giao đủ mà không chốt · mỗi loại banner một màu + nhãn chữ; banner xanh lá báo đơn AK đã lập phiếu xuất (có số HĐ) mà chưa trừ kho TP, bấm Hàng đã đi để trừ – mỗi PO/đợt chỉ trừ 1 lần, donAK chốt sau cũng không trừ trùng; nhắc đơn AK quá hạn giao chưa lập phiếu; banner Đơn AK hiện cả trang chủ – cần KhoTP.gs 4.9y). v102 (15/12: 📋 Dán ảnh – giữ ảnh trong Zalo › Sao chép, bấm Dán ảnh ở Gửi chứng từ, Nhận hàng nhanh, Nhập hộp, Nhập từ packing list). v101 (15/12: chỗ chọn mã SẢN XUẤT (Kế hoạch, Nhập sản lượng, BTP máy, Đổi hàng) chỉ còn 18 BTP A chốt + KFKid + GB4L; mã cũ vẫn giữ trong kho). v100 (15/12: 📦 Nhập hộp / thùng / bao từ ảnh phiếu, không tem – ⚡ đọc ngay hoặc 📥 gửi chờ đọc 11:30/17:40; 💲 Giá nhập: mục Chờ giá, ✅ Lấy giá HĐ / ✏️ Nhập giá khác, giá hàng rời). v99 (15/12: 🚚 Nhận hàng nhanh nhận phiếu NHIỀU MÃ – mỗi mặt hàng 1 khung, mã/kg/tem riêng, so riêng từng dòng phiếu, lưu 1 phiếu nhập). v98 (14/12: SỬA Đóng hộp mở nhầm màn Bán chưa HĐ – đổi phần Đơn hàng/Bán chưa HĐ sang tiền tố bd; trả lại màn 👤 Người dùng (bị Đặt NVL đè từ v59f); tải lỗi thì hiện Thử lại, không gọi máy chủ vòng lặp (Tài chính, Công nợ, Giá vốn, Định mức, HĐ bán ra, Đơn hàng, Lương); bảng tiền tố + lưới an toàn khung đỏ khi màn sai) / v97 (14/12: nút 🚚 Nhận hàng nhanh ngay trang chủ (thủ kho / tổ trưởng / chủ) / v96 (14/12: 🖨 In từng đợt (mặc định 15 tem / lần, đổi được) trong Hàng chờ in – có nút từng đợt: máy bàn, Bluetooth, PDF) / v95 (14/12: 🚚 Nhận hàng nhanh – chụp phiếu giao + bảng cân, Claude đọc ảnh, app so số bằng code, 1 nút lưu và in tem; cần NhanHang.gs + khoá CLAUDE_KEY) / v94 (14/12: giữ mục đang mở + vị trí cuộn khi app tự vẽ lại; Kiểm đơn AK chỉ vẽ lại khi đơn đổi) / v64c (12/12: dấu Đã đặt NVL lưu máy chủ – cần KhoTP 4.9u; báo đã cập nhật; ô Máy dừng khớp thẻ chuyền; dòng máy dừng ghi đã dừng bao lâu) / v64ui (12/12: giao diện mẫu B Xanh dương kỹ thuật – Inter, SVG, thanh KPI, menu dưới; logic giữ nguyên) / v63d (12/12: công đoạn 5b – kế hoạch, sản lượng, dừng máy, đổi hàng, duyệt, hoàn tác ghi thẳng Supabase khi đã chuyển) / v63c (12/12: 🔔 cảnh báo đặt NVL nhấp nháy cả trang chủ, nút Đã đặt hàng, chép danh sách cần đặt) / v63b (12/12: gộp 🛎 Đặt NVL – cảnh báo đặt NVL theo ngưỡng C.P – lên nền v63) / v63 (11/12: chấm công ghi thẳng Supabase khi đã chuyển gốc – công đoạn 5a) / v62 (11/12: ĐỌC SỐ TỪ SUPABASE – công tắc trong 👤, mặc định Google Sheets; gộp v59e + v60 tình trạng bộ đếm ESP32) / v59e (11/12: thanh báo mã âm ghi rõ tên mã, số âm và lý do) / v59d (11/12: đợt AK chốt trước kiểm kê gốc không hỏi trừ lại, kể cả mã chưa có dòng kiểm kê như KFK) / v4.9h (🚚 Giao hàng: An Khang theo donAK + khách khác) / v4.9g (🔁 Đổi hàng · tăng tốc: kiểm kê tải riêng, chống bấm 2 lần) / v4.9f (máy dừng: bỏ cảnh báo và việc nhập tay, chỉ hiện mốc dừng–chạy lại + lý do của bộ đếm; bỏ ô máy nhận khi xuất NVL; 📦 Đóng hộp: nút riêng cho kho/tổ trưởng nhập TP đã đóng hộp trong ngày; ＋ Nhập TP thủ công chỉ Giám đốc) / v4.9e (ẩn nút theo vai trò: công nhân không thấy Kho/Kho TP/Kho BTP/Nhật ký) / v4.9d (nút 📷 Chụp ảnh riêng, bỏ chữ Claude ở màn gửi ảnh) / v4.9b (07/12/2026): 📂 nhập packing list Excel/CSV ngay trên app, tự nhớ mã. v4.9: 📥 Nhập NVL (chứng từ NCC → Claude đọc → duyệt → tem QR từng kiện). v4.8: 📷 gửi ảnh phiếu xuất / kiểm kê → Claude đọc 17:40 → duyệt trong app. v4.7b: 🛒 Kiểm đơn An Khang (đọc app donAK, chỉ đọc). v4.7: 🏷 Kho TP, 🧺 Kho BTP (tồn = kiểm kê + nhập/xuất sau đó), 🏭 Xuất kho vào SX (phiếu từ ảnh Zalo → CSV, trừ kiện FIFO / tồn rời); máy chủ ở tệp KhoTP.gs. v4.6: 💰 Lương (chỉ Giám đốc; tệp Luong.gs). v4.4: nối phiếu nhập với App Tổng. v4.1: mã chung theo app Tổng, BTP:<mã TP>, mã nhân viên, hao hụt chỉ Giám đốc. v4.0: Kho đợt 2. v3.x: OEE, nút Máy. v2.x: chấm công tại xưởng, bộ đếm ESP32. -->
 <html lang="vi">
 <head>
 <meta charset="utf-8">
@@ -62,6 +62,13 @@ button.alert{position:relative;padding-right:34px}button.alert::after{content:"�
 .alert.bad{background:var(--al-bad);color:var(--al-bad-t);border-color:var(--bad)}.alert.warn{background:var(--al-warn);color:var(--al-warn-t);border-color:var(--hi)}.alert.info{background:var(--soft);color:var(--ink);border-color:var(--acc)}
 @keyframes nvblink{0%,100%{box-shadow:0 0 0 0 rgba(220,38,38,.6)}50%{box-shadow:0 0 0 8px rgba(220,38,38,0)}}.alert.blink{background:var(--bad);color:#fff;border-color:#991B1B;animation:nvblink 1.2s infinite}
 .alert.flash{outline:3px solid var(--bad);outline-offset:2px}
+.khh{border:2px solid var(--acc);border-radius:12px;background:var(--card);margin:0 0 10px;overflow:hidden}
+.khh .hd{background:var(--hdr);color:var(--hdr-ink);padding:9px 12px;font-weight:800;font-size:17px;display:flex;justify-content:space-between;align-items:center}
+.khh .r{display:flex;gap:10px;align-items:center;padding:9px 12px;border-top:1px solid var(--line);min-height:48px}.khh .r:first-of-type{border-top:0}
+.khh .lg{min-width:44px;text-align:center;background:var(--ibg);color:var(--ink);border-radius:8px;padding:5px 4px;font-weight:800;font-size:14px}
+.khh .t{flex:1}.khh .t b{font-size:16.5px}.khh .sm{font-size:13.5px;color:var(--mut)}
+.khh .on{font-size:12px;font-weight:700;border-radius:99px;padding:3px 8px;white-space:nowrap;background:var(--st-ok);color:var(--st-ok-t)}.khh .off{font-size:12px;font-weight:700;border-radius:99px;padding:3px 8px;white-space:nowrap;background:var(--soft);color:var(--mut)}
+.dhl{background:#fff;color:#0B1F44;border-radius:10px;margin-top:8px}.dhl .r{display:flex;justify-content:space-between;align-items:center;padding:8px 10px;border-top:1px solid #E2E8F0;font-weight:600}.dhl .r:first-child{border-top:0}
 .alert .tg{display:block;font-size:11.5px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;opacity:.92;margin-bottom:1px}
 /* v103: mỗi loại banner một màu (A duyệt 21/12) – chấm công tím, sản xuất xanh dương, NVL đỏ, giao hàng/kho TP xanh lá, chứng từ/in tem xanh ngọc, chờ duyệt vàng nâu, kiểm kho hồng, kế hoạch ngày cam đặc */
 .alert.t-cc{background:#F5F3FF;color:#5B21B6;border-color:#7C3AED}.alert.t-sx{background:#EFF6FF;color:#1E40AF;border-color:#2563EB}
@@ -150,6 +157,8 @@ details summary{cursor:pointer;color:var(--ink);font-weight:600;padding:10px 0;m
    sp  Sản phẩm                 nv  Nhân viên                 hh  Hao hụt               ld  Tải lại khi lỗi
    nr  Nhập hộp / thùng / bao từ ảnh (v100, không tem)   pst  Dán ảnh từ bộ nhớ tạm (v102)
    sx  Danh sách mã sản xuất SX_BTP / sxOpts (v101)
+   ttn Tình trạng NVL (v105)   ng  Sửa mức cảnh báo NVL (v105)
+   khh Thẻ Hôm nay sản xuất + chế độ ngày Chỉ đóng hộp / Bảo trì (v104)
    bn  Màu banner theo loại việc, bnTg (v103)   ak  Kiểm đơn AK: akSoan đã lập phiếu chưa trừ, akTre quá hạn (v103), gh-aks
    ================================================================================= */
 const $=id=>document.getElementById(id);
@@ -174,8 +183,12 @@ const hmOf=ts=>{const d=new Date(+ts);return pad(d.getHours())+':'+pad(d.getMinu
 const ql=()=>!!S.me&&(S.me.role==='chu'||S.me.role==='totruong');
 const chu=()=>!!S.me&&S.me.role==='chu';
 const roleTxt=r=>r==='chu'?'':(ROLE[r]||'');
-const dayInfo=d=>plan(d,'*');
-const DAYK={NGHI:'😴 Nghỉ cả xưởng',DON:'🧹 Chỉ dọn dẹp xưởng (không sản xuất)'};
+/* v104: chế độ ngày. Máy chủ (Supabase x_act) chỉ nhận NGHI / DON cho dòng '*', nên 📦 Chỉ đóng hộp và 🔧 Bảo trì lưu là DON + thẻ đầu ghi chú
+   "[DH] AK4L-TRANG=2000,AK4L-XAM=1500 | ghi chú" / "[BT] ghi chú". dayInfo trả về sp ảo DH / BT và danh sách đóng hộp dh=[[mã,số hộp]]. */
+function dayInfo(d){const p=plan(d,'*');if(!p)return null;const m=p.sp==='DON'&&String(p.note||'').match(/^\[(DH|BT)\]\s*/);if(!m)return p;
+  let r=String(p.note).slice(m[0].length),dh=[];if(m[1]==='DH'){const i=r.indexOf(' | '),a=i<0?r:r.slice(0,i);if(/=/.test(a)){dh=a.split(',').map(x=>x.split('=')).filter(x=>x[0]).map(x=>[x[0].trim(),+x[1]||0]);r=i<0?'':r.slice(i+3)}}
+  return Object.assign({},p,{sp:m[1],note:r,dh})}
+const DAYK={NGHI:'😴 Nghỉ cả xưởng',DON:'🧹 Chỉ dọn dẹp xưởng (không sản xuất)',DH:'📦 Hôm nay KHÔNG chạy máy – CHỈ ĐÓNG HỘP',BT:'🔧 Bảo trì / sửa máy (không sản xuất)'};
 const uName=id=>(S.users.find(u=>u.id===id)||{}).name||id;
 const spOf=c=>S.sp.find(x=>x.code===c)||null;
 const spName=c=>{const s=spOf(c);return s?s.name:(c||'(chưa chọn mã)')};
@@ -209,7 +222,7 @@ function hideSplash(){const s=$('splash');if(s)s.remove()}
 
 /* ---------- gọi máy chủ ---------- */
 let busyN=0;function busy(d){busyN=Math.max(0,busyN+d);$('reload').classList.toggle('busy',!!busyN)}
-const READ_A={nhDoc:1,ndGet:1,ver:1,who:1,load:1,ping:1,hh:1,lgLoad:1,akLoad:1,anhGet:1,supaPhien:1,supaIot:1,hb:1,hbList:1,ksGet:1,tcHh:1,tcGv:1,tcBhLoad:1,tcDhLoad:1,tcCnLoad:1};
+const READ_A={tcTtn:1,nhDoc:1,ndGet:1,ver:1,who:1,load:1,ping:1,hh:1,lgLoad:1,akLoad:1,anhGet:1,supaPhien:1,supaIot:1,hb:1,hbList:1,ksGet:1,tcHh:1,tcGv:1,tcBhLoad:1,tcDhLoad:1,tcCnLoad:1};
 function callOnce(action,p,noSb){if(!READ_A[action])p=Object.assign({_lite:1,_part:1},p||{});
   if(!noSb&&SB.direct(action,p)){const d=SB.DIRECT[action]||['dc','app_act',action];return SB.rpc(d[1],d[2]?{a:d[2],p:p||{}}:{p:p||{}}).then(res=>{if(/^(kkSave|kdSave|kdChot)$/.test(action)){S.kkAt=0;setTimeout(kkEnsure,300)}return res&&res.dup?{lite:1,res:{dup:1}}:{lite:1,res}}).catch(e=>{const m=String(e.message);if(m==='OFF'){SB.own={};return callOnce(action,p,1)}if(m==='SHEETS')return callOnce(action,p,1);throw e})}
   return new Promise((ok,no)=>{
@@ -359,7 +372,7 @@ async function sbLoad(){
     site:S.site!==undefined?S.site:(snap?snap.site:null),roi:sbRoi(kd,kk,klsAll,pxAll,t),
     ac:sbRows('ac',r=>r.id).filter(x=>x.date>=sbAdd(t,-60)||x.status==='cho'||x.status==='doc'),khov:S.khov,iotst:S.iotst,src:'supa'};
   d.ver=SB.pv||S.ver;SB.pv=null;SB.XV=xv;SB.save();SB.last=new Date().toLocaleTimeString('vi-VN');SB.err='';
-  SB.iot();callOnce('ndGet',{}).then(r=>{if(r&&r.nvdat&&S.me){S.nvdat=r.nvdat;if(!sheetOpen())render()}}).catch(()=>{});return d}
+  SB.iot();callOnce('ndGet',{}).then(r=>{if(r&&r.nvdat&&S.me){S.nvdat=r.nvdat;if(r.ng){S.ng=r.ng;S.nglog=r.nglog||[]}if(!sheetOpen())render()}}).catch(()=>{});return d}
 /* so sánh 2 nguồn (chỉ để kiểm tra): cùng lúc tải từ Sheets và Supabase, so từng phần */
 async function sbSoSanh(){
   const a=await callOnce('load',{}),b=await sbLoad(),out=[];
@@ -372,7 +385,7 @@ async function sbSoSanh(){
   const rt=(a.roi&&a.roi.ton)||{},rs=(b.roi&&b.roi.ton)||{},lech=[];new Set(Object.keys(rt).concat(Object.keys(rs))).forEach(m=>{if(Math.abs((+rt[m]||0)-(+rs[m]||0))>0.0005)lech.push(m+': '+(rt[m]||0)+' ≠ '+(rs[m]||0))});
   out.push({k:'roi (tồn hàng rời)',nx:Object.keys(rt).length,ny:Object.keys(rs).length,ok:!lech.length,why:lech.slice(0,5).join(' · ')});
   return out}
-const AK=['me','users','may','sp','kh','sl','dm','cc','vt','nvl','nvlx','dc','kls','pn','kd','kk','dg','kmh','dmuc','nhom','nv','dt','logs','lydo','site','allUsers','roi','ac','khov','iotst','nvdat'];
+const AK=['me','users','may','sp','kh','sl','dm','cc','vt','nvl','nvlx','dc','kls','pn','kd','kk','dg','kmh','dmuc','nhom','nv','dt','logs','lydo','site','allUsers','roi','ac','khov','iotst','nvdat','ng','nglog'];
 /* v59: lưu xong máy chủ gửi kèm đúng phần vừa đổi → ghép vào, vẽ lại ngay, khỏi đợi tải lại toàn bộ */
 function applyPart(d){
   const same=!!S.ver&&d.vPrev===S.ver;
@@ -451,7 +464,7 @@ function uiNav(){
   if(k)a.push(['chart','Sản lượng','go','sl'],['kho','Kho NVL','kho-tab','ds']);else a.push(['clock','Chấm công','go','cc']);
   if(chu())a.push(['grid','Khác','go','more']);else if(k)a.push(['clock','Chấm công','go','cc']);
   const cur=S.tab==='kho'?'kho:'+S.kv:S.tab;
-  n.innerHTML=a.slice(0,5).map(([i,l,act,t])=>{const on=act==='kho-tab'?S.tab==='kho':cur===t||(t==='more'&&['nk','lg','nd','cd','more'].includes(S.tab))||(t==='sl'&&S.tab==='sl');
+  n.innerHTML=a.slice(0,5).map(([i,l,act,t])=>{const on=act==='kho-tab'?S.tab==='kho':cur===t||(t==='more'&&['nk','lg','nd','cd','more','ttn'].includes(S.tab))||(t==='sl'&&S.tab==='sl');
     const bd=t==='ds'&&S.dc.some(x=>x.miss)?`<i>${S.dc.filter(x=>x.miss).length}</i>`:'';
     return `<button data-act="${act}" ${act==='kho-tab'?'data-v':'data-t'}="${t}" class="${on?'on':''}" ${on?'aria-current="page"':''}>${UI_IC[i]}${bd}<span>${l}</span></button>`}).join('');
   /* ô trên trang chủ trùng với menu dưới → ẩn, không lặp nút */
@@ -480,7 +493,7 @@ function render(){
   if(!S.me){$('ttl').textContent='Xưởng 336';m.innerHTML=renderLogin();uiNav();return}
   $('ttl').textContent='Xưởng 336';
   renderOn();
-  const f={home:rHome,kho:rKho,kh:rKh,sl:rSl,dm:rMay,may:rMay,cc:rCc,duyet:rMay,nk:rNk,nd:rNguoiDung,cd:rCd,lg:rLg,more:rMore,tc:rTc,dmm:rDmm,gv:rGv,bh:rBh,cn:rCn}[S.tab]||rHome;
+  const f={home:rHome,kho:rKho,kh:rKh,sl:rSl,dm:rMay,may:rMay,cc:rCc,duyet:rMay,nk:rNk,nd:rNguoiDung,cd:rCd,lg:rLg,more:rMore,ttn:rTtn,tc:rTc,dmm:rDmm,gv:rGv,bh:rBh,cn:rCn}[S.tab]||rHome;
   /* v94: giữ mục đang mở (<details>) và vị trí cuộn khi app tự vẽ lại cùng một màn */
   const vw=S.tab+'|'+(S.kv||''),same=RV.vw===vw,ds=same?dtState(m):null,sy=window.scrollY;
   m.innerHTML=f();manGuard(m);
@@ -489,7 +502,7 @@ function render(){
   uiNav();
 }
 /* v98 – lưới an toàn: màn vẽ ra phải đúng tiêu đề và không có chữ undefined/NaN. Sai thì hiện khung đỏ, không im lặng hiện nhầm màn. */
-const MAN_TD={'kho|dh':'Đóng hộp','kho|nd':'NVL cần đặt','kho|gh':'Giao hàng thành phẩm','kho|tp':'Kho thành phẩm','kho|btp':'Kho BTP','kho|xs':'Xuất NVL cho sản xuất','kho|ak':'Kiểm đơn An Khang','kho|nh':'Nhập NVL','kho|in':'Hàng chờ in','nd|':'Thêm người','bh|':'HĐ bán ra','gv|':'Giá vốn NVL'};
+const MAN_TD={'ttn|':'Tình trạng NVL','kho|dh':'Đóng hộp','kho|nd':'NVL cần đặt','kho|gh':'Giao hàng thành phẩm','kho|tp':'Kho thành phẩm','kho|btp':'Kho BTP','kho|xs':'Xuất NVL cho sản xuất','kho|ak':'Kiểm đơn An Khang','kho|nh':'Nhập NVL','kho|in':'Hàng chờ in','nd|':'Thêm người','bh|':'HĐ bán ra','gv|':'Giá vốn NVL'};
 function manGuard(m){const k=S.tab+'|'+(S.tab==='kho'?(S.kv||''):''),t=m.textContent||'',td=MAN_TD[k];
   const lo=/undefined|NaN|\[object Object\]/.test(t)?'có chữ lỗi':(td&&!t.includes(td)&&!/Đang tải|Đang tính|Không tải được|chỉ dành cho|Máy chủ chưa có|Chỉ Giám đốc/.test(t))?'sai màn, thiếu "'+td+'"':'';
   if(!lo)return;m.insertAdjacentHTML('afterbegin',`<div class="card" style="border:2px solid #DC2626;background:#FEF2F2;color:#991B1B">⚠ Màn này đang lỗi (${esc(lo)} · mã ${esc(k)} · ${APPV}). Chụp màn hình gửi Claude để sửa.</div>`);try{console.warn('manGuard',k,lo)}catch(e){}}
@@ -517,12 +530,13 @@ function rHome(){
   if(canKho())al.push(nvBan(),akBan());
   const di=dayInfo(t),nghi=di&&di.sp==='NGHI',ls=lines().filter(l=>slAt(t,l).length); /* v4.9j: trang chính chỉ hiện chuyền đang chạy; chuyền không chạy xem trong Kế hoạch */
   return `<div class="hello"><b>Chào ${esc(me.name)}</b> <span class="mut">${roleTxt(me.role)?'· '+esc(roleTxt(me.role))+' ':''}· ${esc(dLabel(t))}</span><div class="mut" style="font-size:13px">Số liệu lúc <span class="num">${S.at?hmOf(S.at):'…'}</span> · bấm ↻ để cập nhật</div></div>
+  ${khhCard(t,di)}
   ${canKho()?'<div style="display:flex;gap:8px;margin:4px 0 10px"><button class="big" data-act="nh-new" style="flex:1;margin:0">🚚 Nhận vải / lọc<div style="font-size:13px;font-weight:400">phiếu + bảng cân, in tem</div></button><button class="big" data-act="nr-new" style="flex:1;margin:0">📦 Nhập hộp / thùng<div style="font-size:13px;font-weight:400">chụp phiếu, không tem</div></button></div>':''}
   ${uiKpi(t,ls,al)}
   ${onStrip()}${ksCard()}
-  ${di?`<div class="alert info t-dh">${bnTg('Kế hoạch hôm nay')}${esc(DAYK[di.sp]||'')}${di.note?' · '+esc(di.note):''}${di.sp==='DON'?'<br>Vẫn chấm công như bình thường.':''}</div>`:''}<div id="ui-al">${al.join('')}</div>
+  <div id="ui-al">${al.join('')}</div>
   <h2 style="font-size:18px;margin:4px 2px 8px">Sản xuất hôm nay</h2>
-  ${ls.length?ls.map(l=>lineCard(t,l,'')).join(''):(di?'':`<div class="card mut">Chưa có chuyền nào đang chạy. Chuyền không chạy xem trong 📋 Kế hoạch.</div>`)}
+  ${ls.length?ls.map(l=>lineCard(t,l,'')).join(''):(di||(S.kh||[]).some(x=>x.date===t&&x.line!=='*'&&x.sp)?'':`<div class="card mut">Chưa có chuyền nào đang chạy. Chuyền không chạy xem trong 📋 Kế hoạch.</div>`)}
   <div class="tiles">
     <button class="tile" data-act="go" data-t="cc"><b><svg class="ic" viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></b>Chấm công</button>
     ${canKho()?'<button class="tile" data-act="kho-tab" data-v="nh"><b><svg class="ic" viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v11"/><path d="m7 10 5 5 5-5"/><path d="M4 20h16"/></svg></b>Nhập NVL</button>':''}
@@ -537,6 +551,69 @@ function rHome(){
   </div>
   `;
 }
+
+/* ---- v104 (A 21/12): HÔM NAY SẢN XUẤT – lấy từ 📋 Kế hoạch, mọi vai trò đều thấy, hiện cả chuyền chưa chạy; ngày Nghỉ / Dọn / Chỉ đóng hộp / Bảo trì = băng cam to – tiền tố khh ---- */
+const khhTp=()=>{const a=(S.kmh||[]).filter(k=>k.nhom==='TP').map(k=>k.ma);return a.length?a.sort():['AP4L-XANH','AP4L-TRANG','AP4L-XAM','AP4L-THAN','AK4L-TRANG','AK4L-XAM','KFK']};
+const khhDong=(t,ma)=>(S.kls||[]).filter(l=>!l.dc&&l.act==='rnhap'&&l.item===ma&&l.date===t&&/^Đóng hộp/.test(l.note||'')).reduce((a,l)=>a+(+l.qty||0),0);
+function khhCard(t,di){
+  if(di){const dh=di.sp==='DH'?(di.dh||[]):[];
+    return `<div class="alert t-dh" style="font-size:19px;line-height:1.3">${bnTg('Kế hoạch hôm nay')}${esc(DAYK[di.sp]||'')}${di.note?`<div style="font-size:15px;font-weight:600;margin-top:4px">${esc(di.note)}</div>`:''}<div style="font-size:14px;font-weight:600;margin-top:4px">Mọi người vẫn bấm VÀO CA như thường.</div>${dh.length?`<div class="dhl">${dh.map(([m,q])=>{const d=khhDong(t,m);return `<div class="r"><span>${esc(m)}</span><span style="text-align:right"><span class="num">${q?fmtN(q)+' hộp':'—'}</span><br><small style="color:${d?'#047857':'#4B5B78'}">${d?'Đã đóng '+fmtN(d):'Chưa đóng'}</small></span></div>`}).join('')}</div>`:''}${canKho()&&di.sp==='DH'?'<button class="big" data-act="kho-tab" data-v="dh" style="margin:10px 0 0;background:#fff;color:#9A3412">📦 Mở màn Đóng hộp</button>':''}</div>`}
+  const P=(S.kh||[]).filter(x=>x.date===t&&x.line!=='*'&&x.sp).sort((a,b)=>String(a.line).localeCompare(String(b.line),'vi',{numeric:true}));
+  if(!P.length)return `<div class="khh"><div class="hd"><span>📋 HÔM NAY SẢN XUẤT</span></div><div class="r"><div class="t sm">Chưa có kế hoạch sản xuất hôm nay.</div>${ql()?'<button class="chip" data-act="go" data-t="kh">Lập kế hoạch</button>':''}</div></div>`;
+  return `<div class="khh"><div class="hd" data-act="go" data-t="kh" style="cursor:pointer"><span>📋 HÔM NAY SẢN XUẤT</span><span style="font-size:13px;font-weight:600">${P.length} chuyền ›</span></div>${P.map(p=>{const run=slAt(t,p.line).length>0,ws=(p.workers||'').split(',').filter(Boolean).map(uName);
+    return `<div class="r"><div class="lg">C${esc(lnm(p.line))}</div><div class="t"><b>${esc(sxNm(p.sp))}</b><div class="sm">Mục tiêu <span class="num">${esc(p.target||0)}</span> thùng${ws.length?' · '+ws.map(esc).join(', '):''}${p.note?' · '+esc(p.note):''}</div></div><span class="${run?'on':'off'}">${run?'Đang chạy':'Chưa chạy'}</span></div>`}).join('')}</div>`}
+
+/* ---- v105 (A duyệt 21/12): 📊 TÌNH TRẠNG NVL – trong Khác, chỉ A và C.P. Dùng số đã có, không đếm lại – tiền tố ttn ----
+   Tồn sổ = kiện có tem trong kho + hàng rời (như 🛎 Đặt NVL). Nhu cầu 7 ngày (hôm nay → +6):
+     vải / thun / nẹp…: kế hoạch chuyền (mục tiêu thùng × định mức 📐 theo mã) + ngày làm việc CHƯA lập kế hoạch × mức dùng/ngày 28 ngày;
+     hộp / thùng: số lớn hơn giữa (đóng hộp cần cho đơn AK chưa giao mà TP không đủ + ngày Chỉ đóng hộp) và mức dùng/ngày × 7.
+   Hoá đơn NCC (TaiChinh 2.1): SL trên HĐ đã ghép mã từ ngày kiểm kê gốc; còn trên HĐ ≈ min(tồn sổ, SL HĐ) (giả định hàng dùng trước là hàng cũ – chờ A xác nhận). */
+const TTN_PACK={'AP4L-XANH':['H.AP4L XANH','TH.AP4L'],'AP4L-TRANG':['H.AP4L XANH','TH.AP4L'],'AP4L-XAM':['H.AP4L XANH','TH.AP4L'],'AP4L-THAN':['H.AP4L THAN','TH.AP4L'],'AK4L-TRANG':['H.AK4L TRANG','TH.AP4L'],'AK4L-XAM':['H.AK4L XAM','TH.AP4L'],'AK4L-XANH':['H.AP4L XANH','TH.AP4L'],'KFK':['H.KFKID','TH.KF94 KIDS'],'APKID3L':['H.APKIDS','TH.APKIDS3L'],'GB4L-XANH':['H.GBP4L','TH.GBP4L'],'GB4L-TRANG':['H.GBP4L','TH.GBP4L'],'GB4L-XAM':['H.GBP4L','TH.GBP4L']};
+const TTN_N=7;
+function ttnLoad(){const T=S.ttn;if(T.ld)return;T.ld=1;callOnce('tcTtn',{},true).then(r=>{T.d=r&&r.ttn?r.ttn:null;T.ld=T.d?0:'err';T.at=Date.now();render()}).catch(()=>{T.ld='err';render()})}
+function ttnTinh(){const t=S.today,W=nvWin(),D=S.ttn.d,days=[...Array(TTN_N)].map((_,i)=>dAdd(t,i)),need={},src={};
+  const add=(c,q,why)=>{if(!(q>0))return;need[c]=(need[c]||0)+q;(src[c]=src[c]||new Set()).add(why)};
+  /* 1) kế hoạch chuyền × định mức (bỏ hộp / thùng: trừ lúc đóng hộp) */
+  const dm={};((D&&D.dmm)||[]).forEach(x=>{(dm[x.sp]=dm[x.sp]||[]).push(x)});const coKh=new Set();
+  (S.kh||[]).forEach(p=>{if(days.indexOf(p.date)<0||p.line==='*'||!p.sp||!(+p.target>0))return;coKh.add(p.date);(dm[p.sp]||[]).forEach(x=>{if(/^(H|TH)\./.test(x.ma))return;add(x.ma,(+p.target)*(+x.q||0),'kế hoạch')})});
+  const lamViec=days.filter(d=>new Date(d+'T12:00:00').getDay()!==0&&!dayInfo(d)),thieuKh=lamViec.filter(d=>!coKh.has(d)).length;
+  /* 2) đóng hộp: đơn AK chưa giao (phần TP không đủ) + ngày Chỉ đóng hộp → hộp, thùng */
+  const tpCan={};((S.ak&&S.ak.orders)||[]).filter(o=>!o.xong&&!akLogged(o)).forEach(o=>o.lines.forEach(l=>{const k=kmBy(l.tp);tpCan[l.tp]=(tpCan[l.tp]||0)+l.thung*(+(k||{}).he2||50)}));
+  const dhCan={};days.forEach(d=>{const di=dayInfo(d);if(di&&di.sp==='DH')(di.dh||[]).forEach(([m,q])=>{if(d===t)q=Math.max(0,q-khhDong(t,m));dhCan[m]=(dhCan[m]||0)+(+q||0)})});
+  const hopCan={};Object.keys(Object.assign({},tpCan,dhCan)).forEach(m=>{const thieuTP=Math.max(0,(tpCan[m]||0)-Math.max(0,roiTon(m)||0)),h=Math.max(thieuTP,dhCan[m]||0),pk=TTN_PACK[m];if(!pk||!(h>0))return;const per=+(kmBy(m)||{}).he2||50;
+    hopCan[pk[0]]=(hopCan[pk[0]]||0)+h;hopCan[pk[1]]=(hopCan[pk[1]]||0)+Math.ceil(h/per)});
+  const hd={};((D&&D.hd)||[]).forEach(g=>g.codes.forEach(c=>{hd[c]=g}));
+  const nh={},dg=nvDG();NGUONG.map(ngEff).forEach(g=>g[3].forEach(c=>{nh[c]=g}));const nvd={};nvDat().forEach(x=>{nvd[x.ten]=x});
+  const L=S.nvl.filter(n=>n.active!=='0').map(n=>{const c=n.code,k=S.dc.filter(x=>x.status==='kho'&&x.item===c).reduce((a,x)=>a+(+x.qty||0),0),r=roiTon(c),ton=Math.round((k+(r||0))*100)/100,dung=nvDung([c],W);
+    const hop=/^(H|TH)\./.test(c);let can,cach;
+    if(hop){const a=hopCan[c]||0,b=dung*TTN_N;can=Math.max(a,b);cach=a>=b&&a>0?'đóng hộp cho đơn AK / ngày Chỉ đóng hộp':'mức dùng 28 ngày × 7'}
+    else{const a=need[c]||0,b=dung*thieuKh;can=a+b;cach=(a>0?'kế hoạch chuyền':'')+(a>0&&b>0?' + ':'')+(b>0?thieuKh+' ngày chưa có kế hoạch × mức dùng':'')}
+    can=Math.round(can*100)/100;const g=nh[c],gx=g?nvd[g[0]]:null,h=hd[c];
+    const x={c,n:n.name,u:n.unit,ton,am:ton<0||(r!==null&&r<0),roi:r,dung,can,cach,thieu:Math.max(0,Math.round((can-ton)*100)/100),g:g?g[0]:'',duoi:gx?gx.ton<gx.ng:false,ng:gx?gx.ng:null,hd:h||null};
+    if(h){const gt=h.codes.reduce((a,cc)=>a+((S.dc.filter(z=>z.status==='kho'&&z.item===cc).reduce((s,z)=>s+(+z.qty||0),0))+(roiTon(cc)||0)),0);x.hdCon=Math.max(0,Math.min(gt,h.sl));x.hdNhom=h.codes.length>1;x.hdTon=gt}
+    x.vd=x.am||x.thieu>0||x.duoi;return x}).filter(x=>x.ton!==0||x.can>0||x.dung>0||x.hd);
+  return {L,thieuKh,from:D?D.from:''}}
+function rTtn(){
+  if(!chu())return backBtn+'<div class="card mut">Mục này chỉ dành cho giám đốc.</div>';
+  if(!moreOk())return rMore();
+  if(!roiOk())return backBtn+noRoi;
+  const T=S.ttn||(S.ttn={f:'vd'});if(!T.d&&!T.ld)setTimeout(ttnLoad,0);akQuiet();
+  const R=ttnTinh(),L=R.L,n=k=>L.filter(x=>x[k]).length,nh=L.filter(x=>x.hd&&x.hdTon>x.hdCon+0.001).length;
+  const F=T.f||'vd',show=L.filter(x=>F==='all'?1:F==='vd'?x.vd:F==='am'?x.am:F==='thieu'?x.thieu>0:F==='duoi'?x.duoi:F==='hd'?(x.hd&&x.hdTon>x.hdCon+0.001):1).sort((a,b)=>(b.am-a.am)||(b.thieu>0)-(a.thieu>0)||(b.duoi-a.duoi)||a.c.localeCompare(b.c));
+  const k=(v,l,c,f)=>`<button class="kpi ${F===f?'on':''}" data-act="ttn-f" data-f="${f}" style="${F===f?'outline:2px solid var(--acc)':''}"><b class="num" style="${v&&c?'color:'+c:''}">${v}</b><span>${l}</span></button>`;
+  const row=x=>`<div class="card" style="border-left:5px solid ${x.am?'#DC2626':x.thieu>0?'#EA580C':x.duoi?'#DC2626':'#059669'}"><div style="display:flex;justify-content:space-between;gap:8px"><b>${esc(x.n)}</b><span class="num" style="${x.ton<0?'color:var(--bad-t)':''}">${fmtQ(x.ton)} ${esc(x.u)}</span></div>
+    <div class="mut" style="font-size:12.5px">${esc(x.c)}${x.g?' · nhóm '+esc(x.g):''}${x.roi!==null&&x.roi<0?' · hàng rời '+fmtQ(x.roi):''}</div>
+    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-top:6px;font-size:12px" class="mut"><div><b class="num" style="display:block;font-size:15px;color:var(--ink)">${fmtQ(x.ton)}</b>Tồn sổ</div><div><b class="num" style="display:block;font-size:15px;color:var(--ink)">${fmtQ(Math.round(x.can))}</b>Cần ${TTN_N} ngày</div><div><b class="num" style="display:block;font-size:15px;color:${x.thieu>0?'#C2410C':'#047857'}">${x.thieu>0?'−'+fmtQ(Math.round(x.thieu)):'đủ'}</b>Thiếu</div><div><b class="num" style="display:block;font-size:15px;color:var(--ink)">${x.ng!==null?fmtQ(x.ng):'—'}</b>Ngưỡng</div></div>
+    ${x.hd?`<div style="margin-top:6px;font-size:13px">🧾 HĐ NCC từ ${esc(dmy(R.from))}: <b class="num">${fmtQ(Math.round(x.hd.sl*100)/100)}</b> ${esc(x.hd.dvt)} (${x.hd.n} dòng) · còn trên HĐ ≈ <b class="num">${fmtQ(Math.round(x.hdCon))}</b>${x.hdTon>x.hdCon+0.001?` · <b style="color:#92400E">tồn chưa có HĐ ≈ ${fmtQ(Math.round(x.hdTon-x.hdCon))}</b>`:''}${x.hdNhom?' <span class="mut">(HĐ ghi chung '+esc(x.hd.codes.join(', '))+')</span>':''}</div>`:''}
+    <div style="margin-top:4px">${x.am?'<span class="st tra">ĐANG ÂM</span> ':''}${x.thieu>0?'<span class="st tra">THIẾU CHO 7 NGÀY</span> ':''}${x.duoi?'<span class="st tra">DƯỚI NGƯỠNG</span> ':''}${!x.vd?'<span class="st duyet">ĐỦ</span>':''}</div>
+    ${x.can>0?`<div class="mut" style="font-size:12px;margin-top:2px">Cần tính theo: ${esc(x.cach)}</div>`:''}</div>`;
+  return backBtn+`<div class="card"><h2>📊 Tình trạng NVL</h2><div class="mut" style="font-size:13px">Số trong app lúc ${esc(S.at?hmOf(S.at):'…')}. Nhu cầu ${TTN_N} ngày = kế hoạch chuyền × định mức${R.thieuKh?' + '+R.thieuKh+' ngày làm việc chưa lập kế hoạch × mức dùng 28 ngày':''}; hộp / thùng = đóng hộp cho đơn AK chưa giao + ngày Chỉ đóng hộp, hoặc mức dùng nếu lớn hơn. Còn trên HĐ = số nhỏ hơn giữa tồn sổ và SL trên HĐ NCC từ ngày kiểm kê gốc (<b>cách hiểu của em, A xác nhận giúp</b>).</div>
+    ${T.ld==='err'?'<div class="alert warn" style="margin-top:6px">Chưa tải được định mức / hoá đơn (cần TaiChinh.gs 2.1). Các cột khác vẫn đúng. <button class="chip" data-act="ttn-re">↻ Thử lại</button></div>':T.ld?'<div class="mut" style="margin-top:6px">Đang tải định mức và hoá đơn NCC…</div>':''}</div>
+  <div class="kpis" style="grid-template-columns:repeat(5,1fr)">${k(n('am'),'Đang âm','#B91C1C','am')}${k(L.filter(x=>x.thieu>0).length,'Thiếu 7 ngày','#C2410C','thieu')}${k(n('duoi'),'Dưới ngưỡng','#B91C1C','duoi')}${k(nh,'Tồn chưa HĐ','#92400E','hd')}${k(n('vd'),'Có vấn đề','','vd')}</div>
+  <div class="chips" style="margin:0 0 10px"><button data-act="ttn-f" data-f="vd" class="${F==='vd'?'on':''}">Có vấn đề (${n('vd')})</button><button data-act="ttn-f" data-f="all" class="${F==='all'?'on':''}">Tất cả (${L.length})</button></div>
+  ${show.length?show.map(row).join(''):'<div class="card mut">Không có mã nào trong mục này.</div>'}`}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-act^="ttn-"]');if(!b)return;const T=S.ttn||(S.ttn={});
+  if(b.dataset.act==='ttn-f'){T.f=b.dataset.f;render()}if(b.dataset.act==='ttn-re'){T.ld=0;ttnLoad()}});
 
 /* ---------- KHO ---------- */
 const canKho=()=>!!S.me&&S.me.role!=='congnhan';
@@ -1099,9 +1176,10 @@ function rKh(){
 }
 function dayForm(){const di=dayInfo(S.d);
   sheet(`<h2>Tình trạng ngày</h2><div class="mut">${esc(dLabel(S.d))}</div>
-  <label>Hôm nay</label><select id="y-k"><option value="">✅ Làm việc bình thường</option><option value="NGHI" ${di&&di.sp==='NGHI'?'selected':''}>${DAYK.NGHI}</option><option value="DON" ${di&&di.sp==='DON'?'selected':''}>${DAYK.DON}</option></select>
-  <label>Ghi chú</label><input id="y-n" value="${esc(di?di.note:'')}" placeholder="vd: Nghỉ lễ / Dọn xưởng, sắp xếp kho">
-  <div class="mut">Nghỉ: app không nhắc “chưa vào ca”. Chỉ dọn dẹp: không cần kế hoạch chuyền, mọi người vẫn bấm chấm công như thường.</div>
+  <label>Hôm nay</label><select id="y-k"><option value="">✅ Làm việc bình thường</option><option value="NGHI" ${di&&di.sp==='NGHI'?'selected':''}>${DAYK.NGHI}</option><option value="DON" ${di&&di.sp==='DON'?'selected':''}>${DAYK.DON}</option><option value="DH" ${di&&di.sp==='DH'?'selected':''}>📦 Chỉ đóng hộp (không chạy máy)</option><option value="BT" ${di&&di.sp==='BT'?'selected':''}>${DAYK.BT}</option></select>
+  <div id="y-dh" ${di&&di.sp==='DH'?'':'hidden'}><label>Mã cần đóng hộp + số hộp (bỏ trống số nếu chưa biết)</label>${[0,1,2,3].map(i=>{const v=(di&&di.dh&&di.dh[i])||['',''];return `<div style="display:flex;gap:8px;margin-bottom:6px"><select id="y-m${i}" style="flex:2"><option value="">— Mã —</option>${khhTp().map(m=>`<option ${m===v[0]?'selected':''}>${esc(m)}</option>`).join('')}</select><input id="y-q${i}" inputmode="numeric" placeholder="số hộp" value="${v[1]||''}" style="flex:1"></div>`}).join('')}</div>
+  <label>Ghi chú</label><input id="y-n" value="${esc(di?di.note:'')}" placeholder="vd: Đóng BTP trắng trước, xám sau / Nghỉ lễ">
+  <div class="mut">Nghỉ: app không nhắc “chưa vào ca”. Chỉ dọn dẹp / Chỉ đóng hộp / Bảo trì: không cần kế hoạch chuyền, mọi người vẫn bấm chấm công như thường; trang chủ hiện băng cam to cho mọi người.</div>
   <div class="btns"><button class="pri" data-act="day-save">Lưu</button><button data-act="close">Đóng</button></div>`);
 }
 /* v101 (A chốt 15/12): chỗ chọn mã SẢN XUẤT chỉ hiện các BTP này. [mã trong kho, tên hiện, nhóm].
@@ -1362,7 +1440,7 @@ function rCd(){const s=S.site;return backBtn+`<div class="card"><h2>📍 Vị tr
   <div class="btns"><button class="pri" data-act="site-set">📍 Lấy vị trí hiện tại</button></div></div>
   <div class="card"><h2>📡 Bộ đếm ESP32</h2><div class="mut">Máy có bộ đếm gửi số thẳng vào app bằng khoá thiết bị. Tạo khoá: trong Apps Script chạy hàm <b>taoKhoaThietBi</b>, chép khoá trong Nhật ký thực thi vào firmware. Không dán khoá vào chat.</div></div>
   <div class="card"><h2>🗂 Danh mục</h2><div class="mut">Mã hàng theo app Tổng (cột code), mã kế toán KTO ở cột mkt, mã cũ ở cột alias. Sửa trực tiếp trong Google Sheet: NVL, SanPham (perCarton = số cái/thùng), MaKiem, DinhMuc, NhanVien, DoiTac, May; sửa xong bấm ↻ trong app. Trang CuaRa là cửa ra cho App Tổng (Claude đọc lúc 17h40), không sửa tay trừ cột trangThai.</div></div>`}
-const APPV='v103b';
+const APPV='v105';
 let SWV='…';
 function verTxt(){return `index.html ${APPV} · KhoTP.gs ${S.khov?S.khov:'chưa nối (chưa dán KhoTP mới?)'} · sw.js ${SWV}`}
 function verLoad(){try{fetch('sw.js',{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const V = '([^']+)'/);SWV=m?m[1]:'?'}).catch(()=>{})}catch(e){}}
@@ -2119,6 +2197,7 @@ function rMore(){
   if(!moreOk())return backBtn+`<div class="card"><h2>🔒 Chức năng khác</h2><div class="mut">Nhập mã (PIN) của bạn để mở.</div><input id="more-pin" type="password" inputmode="numeric" autocomplete="off" placeholder="Mã PIN" style="font-size:22px;text-align:center;margin-top:8px"><div class="btns"><button class="pri" data-act="more-pin">Mở</button></div></div>`;
   return backBtn+`<h2 style="font-size:18px;margin:4px 2px 8px">Chức năng khác</h2><div class="tiles">
     ${chu()?'<button class="tile" data-m="1" data-act="go" data-t="nk"><b><svg class="ic" viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg></b>Nhật ký</button>':''}
+    ${chu()?'<button class="tile" data-m="1" data-act="go" data-t="ttn"><b style="font-size:26px">📊</b>Tình trạng NVL</button>':''}
     ${chu()?'<button class="tile" data-m="1" data-act="go" data-t="tc"><b style="font-size:26px">💰</b>Tài chính</button><button class="tile" data-m="1" data-act="go" data-t="cn"><b style="font-size:26px">💸</b>Công nợ</button><button class="tile" data-m="1" data-act="go" data-t="dmm"><b style="font-size:26px">📐</b>Định mức</button><button class="tile" data-m="1" data-act="go" data-t="gv"><b style="font-size:26px">💲</b>Giá vốn</button><button class="tile" data-m="1" data-act="go" data-t="bh"><b style="font-size:26px">🧾</b>HĐ bán ra</button><button class="tile" data-m="1" data-act="go" data-t="lg"><b><svg class="ic" viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="6" width="20" height="14" rx="2"/><path d="M2 10h20"/><path d="M16 15h2"/></svg></b>Lương</button><button class="tile" data-m="1" data-act="go" data-t="nd"><b><svg class="ic" viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="4"/><path d="M2 21v-1a6 6 0 0 1 12 0v1"/><path d="M16 4a4 4 0 0 1 0 8M22 21v-1a6 6 0 0 0-4-5.6"/></svg></b>Người dùng</button><button class="tile" data-m="1" data-act="go" data-t="cd"><b><svg class="ic" viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.9 4.9 7 7M17 17l2.1 2.1M2 12h3M19 12h3M4.9 19.1 7 17M17 7l2.1-2.1"/></svg></b>Cài đặt</button>':''}
   </div><div class="btns"><button data-act="more-lock">🔒 Khoá lại</button></div>`}
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-act="more-pin"],[data-act="more-lock"]');if(!b)return;
@@ -2638,6 +2717,21 @@ const NGUONG=[
  ['Bao in',40,'kg',['B.OPP IN AP'],7],
  ['Thun',200,'kg',['THUN.TRANG','THUN.DEN'],7],
  ['Nẹp nhựa',200,'kg',['NEP.N AMI','NEP.N KIET'],7]];
+/* v105: mức cảnh báo A / C.P sửa trên app (KhoTP 5.0, X336_NGUONG) đè lên số C.P ghi trong code */
+const ngEff=g=>{const o=(S.ng||{})[g[0]];return o?[g[0],+o.ng,g[2],g[3],+o.cho]:g};
+function ngForm(){if(!chu())return;const L=NGUONG.map(ngEff);
+  sheet(`<h2>✏️ Sửa mức cảnh báo NVL</h2><div class="mut">Chỉ A và C.P sửa được. <b>Báo khi dưới</b> = mức tồn tối thiểu (app vẫn tự nâng nếu mức dùng thực tế cần nhiều hơn). <b>Chờ NCC</b> = số ngày từ lúc đặt tới lúc hàng về.</div>
+  <div class="card" style="padding:8px 10px">${L.map((g,i)=>{const o=(S.ng||{})[g[0]];return `<div style="display:grid;grid-template-columns:1fr 96px 64px;gap:8px;align-items:center;padding:6px 0;border-top:${i?'1px solid var(--line)':'0'}"><div><b>${esc(g[0])}</b><div class="mut" style="font-size:12px">${esc(g[3].join(', '))} · ${esc(g[2])}${o?' · sửa bởi '+esc(o.u):''}</div></div><input id="ng-v${i}" inputmode="numeric" value="${g[1]}" aria-label="Báo khi dưới" style="text-align:right"><input id="ng-c${i}" inputmode="numeric" value="${g[4]||7}" aria-label="Chờ NCC (ngày)" style="text-align:right"></div>`}).join('')}
+  <div class="mut" style="font-size:12px;text-align:right">cột 2: báo khi dưới · cột 3: chờ NCC (ngày)</div></div>
+  <label>Lý do sửa (bắt buộc)</label><input id="ng-ly" placeholder="vd: AK chạy nhiều, NCC giao chậm">
+  <div class="btns"><button class="pri" data-act="ng-save">Lưu</button><button data-act="close">Đóng</button></div>
+  ${(S.nglog||[]).length?`<div class="card"><h2>Lịch sử sửa</h2>${S.nglog.slice(0,15).map(x=>`<div class="mut" style="font-size:13px;border-left:3px solid var(--line);padding-left:8px;margin:6px 0"><b style="color:var(--ink)">${esc(x.u)}</b> · ${esc(when(x.ts))} · ${esc(x.ten)}: ${fmtQ(x.truoc[0])} → <b>${fmtQ(x.sau[0])}</b>, chờ ${x.truoc[1]} → ${x.sau[1]} ngày · “${esc(x.ly)}”</div>`).join('')}</div>`:''}`)}
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-act^="ng-"]');if(!b)return;const a=b.dataset.act;
+  if(a==='ng-open'){ngForm();return}
+  if(a==='ng-save'){if(!chu())return;const ly=$('ng-ly').value.trim();if(!ly){toast('Nhập lý do sửa.');return}
+    const L=NGUONG.map(ngEff),items=[];L.forEach((g,i)=>{const v=numVN($('ng-v'+i).value),c=numVN($('ng-c'+i).value);if(!(v>=0)||!(c>=0)){return}if(v!==g[1]||c!==(g[4]||7))items.push({ten:g[0],ng:v,cho:c,ng0:g[1],cho0:g[4]||7})});
+    if(!items.length){toast('Chưa sửa số nào.');return}
+    busy(1);try{const r=await callOnce('ngSet',{_rid:Date.now().toString(36)+Math.random().toString(36).slice(2,8),items,ly});if(r&&r.ng){S.ng=r.ng;S.nglog=r.nglog||[];if(r.ver)S.ver=r.ver}closeSheet();toast('✓ Đã lưu '+items.length+' mức cảnh báo (mọi máy đều thấy).');render()}catch(err){fail(err)}finally{busy(-1)}}});
 function nvTon(codes){let t=0;codes.forEach(c=>{t+=S.dc.filter(x=>x.status==='kho'&&x.item===c).reduce((a,x)=>a+(+x.qty||0),0);const r=roiTon(c);if(r!==null)t+=r});return Math.round(t*100)/100}
 const nvDG=()=>S.nvdat||{};
 /* mức dùng: xuất vào SX (kiện + hàng rời) + đóng hộp + dùng hết trong kho − trả về kho; dòng huỷ có số âm nên tự bù trừ */
@@ -2645,7 +2739,7 @@ const ND_K={xuat:1,rxuat:1,het:1,tra:-1};
 function nvWin(){const t=S.today,L=S.kls||[];let f=null;L.forEach(l=>{if(l.date&&(!f||l.date<f))f=l.date});let st=dAdd(t,-(ND_N-1));if(f&&f>st)st=f;
   const n=Math.max(1,Math.round((Date.parse(t+'T12:00:00')-Date.parse(st+'T12:00:00'))/864e5)+1);return{st,n}}
 function nvDung(codes,W){const cs=new Set(codes);let s=0;(S.kls||[]).forEach(l=>{const k=ND_K[l.act];if(!k||!cs.has(l.item)||l.date<W.st||l.date>S.today)return;s+=k*(+l.qty||0)});return Math.max(0,s)/W.n}
-function nvDat(){if(!roiOk()||!S.dc)return[];const m=nvDG(),W=nvWin();return NGUONG.map(g=>{const ton=nvTon(g[3]),dung=nvDung(g[3],W),cho=g[4]||7,ngD=Math.ceil(dung*(cho+ND_DP)),ng=Math.max(g[1],ngD);
+function nvDat(){if(!roiOk()||!S.dc)return[];const m=nvDG(),W=nvWin();return NGUONG.map(g0=>{const g=ngEff(g0),ton=nvTon(g[3]),dung=nvDung(g[3],W),cho=g[4]||7,ngD=Math.ceil(dung*(cho+ND_DP)),ng=Math.max(g[1],ngD);
   const x={ten:g[0],ng:ng,ngCP:g[1],ngD:ngD,dung:dung,cho:cho,nNgay:W.n,du:dung>0?Math.floor(ton/dung):null,dv:g[2],codes:g[3],ton:ton};x.dat=ton<ng&&m[g[0]]?m[g[0]]:null;return x}).sort((a,b)=>(a.ton/a.ng)-(b.ton/b.ng))}
 function nvBan(){if(!canKho())return '';const t=nvDat().filter(x=>x.ton<x.ng),moi=t.filter(x=>!x.dat);
   if(moi.length)return `<button class="alert blink" data-act="kho-tab" data-v="nd">${bnTg('NVL cần đặt ngay')}🔔 CẦN ĐẶT NVL NGAY: ${moi.length} nhóm dưới ngưỡng (${moi.map(x=>esc(x.ten)).join(', ')}). Bấm để xử lý</button>`;
@@ -2654,7 +2748,7 @@ function nvText(){const t=nvDat().filter(x=>x.ton<x.ng&&!x.dat);return 'Cần đ
 function rNd(){
   if(!roiOk())return noRoi;
   const L=nvDat(),thieu=L.filter(x=>x.ton<x.ng),moi=thieu.filter(x=>!x.dat);
-  return `<div class="card"><h2>🛎 NVL cần đặt</h2><div class="mut">Ngưỡng = số lớn hơn giữa ngưỡng C.P ghi tay và ngưỡng theo mức dùng (lượng xuất vào SX / đóng hộp ${ND_N} ngày gần nhất, nhân với số ngày chờ NCC giao + ${ND_DP} ngày dự phòng). Tồn = kiện có tem còn trong kho + hàng rời; NVL đã xuất vào xưởng tính là đã dùng, cuối tháng kiểm kê chốt lại. Đặt xong bấm <b>Đã đặt hàng</b> để tắt nhấp nháy; hàng về đủ ngưỡng thì tự hết.</div><div style="font-size:22px;font-weight:800;margin-top:6px">${moi.length?'🔔 '+moi.length+' nhóm cần đặt ngay':thieu.length?'🛎 '+thieu.length+' nhóm đã đặt, chờ hàng về':'✅ Chưa nhóm nào dưới ngưỡng'}</div>${moi.length?`<div class="btns"><button class="pri" data-act="rx-nd-copy">📋 Chép danh sách cần đặt (gửi NCC / Zalo)</button></div>`:''}</div>`+
+  return (chu()?'<div class="btns" style="margin:0 0 8px"><button data-act="ng-open">✏️ Sửa mức cảnh báo</button></div>':'')+`<div class="card"><h2>🛎 NVL cần đặt</h2><div class="mut">Ngưỡng = số lớn hơn giữa ngưỡng C.P ghi tay và ngưỡng theo mức dùng (lượng xuất vào SX / đóng hộp ${ND_N} ngày gần nhất, nhân với số ngày chờ NCC giao + ${ND_DP} ngày dự phòng). Tồn = kiện có tem còn trong kho + hàng rời; NVL đã xuất vào xưởng tính là đã dùng, cuối tháng kiểm kê chốt lại. Đặt xong bấm <b>Đã đặt hàng</b> để tắt nhấp nháy; hàng về đủ ngưỡng thì tự hết.</div><div style="font-size:22px;font-weight:800;margin-top:6px">${moi.length?'🔔 '+moi.length+' nhóm cần đặt ngay':thieu.length?'🛎 '+thieu.length+' nhóm đã đặt, chờ hàng về':'✅ Chưa nhóm nào dưới ngưỡng'}</div>${moi.length?`<div class="btns"><button class="pri" data-act="rx-nd-copy">📋 Chép danh sách cần đặt (gửi NCC / Zalo)</button></div>`:''}</div>`+
   L.map(x=>{const d=x.ng-x.ton,bad=d>0;return `<div class="card" style="${bad?'border-left:4px solid var(--bad)':''}"><div style="display:flex;justify-content:space-between;gap:8px"><b>${esc(x.ten)}</b><span class="st ${bad?'tra':'duyet'}">${bad?(x.dat?'🛎 Đã đặt':'⚠ Cần đặt'):'✅ Đủ'}</span></div><div>Tồn <b>${fmtQ(x.ton)}</b> ${x.dv} · ngưỡng ${fmtQ(x.ng)} ${x.dv}${bad?` · <b style="color:var(--bad-t)">thiếu ${fmtQ(d)} ${x.dv}</b>`:''}</div><div>${x.dung>0?`Dùng ~<b>${fmtQ(Math.round(x.dung*100)/100)}</b> ${x.dv}/ngày · đủ dùng khoảng <b style="${x.du<x.cho?'color:var(--bad-t)':''}">${x.du} ngày</b>`:'<span class="mut">Chưa có lượng xuất trong '+x.nNgay+' ngày gần nhất</span>'}</div><div class="mut">Ngưỡng C.P ${fmtQ(x.ngCP)} · theo mức dùng ${fmtQ(x.ngD)} (chờ NCC ${x.cho} + ${ND_DP} ngày dự phòng, số liệu ${x.nNgay} ngày)</div><div class="mut">${x.codes.map(c=>esc(c)+': '+fmtQ(nvTon([c]))).join(' · ')}</div>${bad?(x.dat?`<div class="mut">Đã đặt ngày ${esc(dmy(x.dat.d))}</div><div class="btns"><button data-act="rx-nd-huy" data-t="${esc(x.ten)}">↩ Bỏ đánh dấu đã đặt</button></div>`:`<div class="btns"><button class="pri" data-act="rx-nd-dat" data-t="${esc(x.ten)}">✅ Đã đặt hàng</button></div>`):''}</div>`}).join('')}
 /* v103 (A duyệt 21/12): đơn 14/12 đã in phiếu xuất (HĐ 157/156) nhưng donAK không ghi "Chốt đợt giao" nên kho TP không bị trừ.
    Từ nay app tự phát hiện: đơn có số HĐ + kết quả soạn (KhoTP.gs 4.9y đọc) mà chưa trừ trong app → banner xanh lá, bấm "Hàng đã đi" để trừ.
@@ -2700,6 +2794,7 @@ function rAk(){
     <table style="margin-top:6px">${o.L.map(l=>`<tr><td>${esc(l.ma)}<div class="mut">${esc(l.tp)}</div></td><td>${fmtN(l.thung)} thùng</td><td>${!l.thieu?'<span class="ok">đủ</span>':`<span class="no">thiếu ${esc(hopThung(l.tp,l.thieu))}</span>${l.bu?'<div class="mut">BTP đóng bù '+fmtN(l.bu)+' hộp</div>':''}`}</td></tr>`).join('')||'<tr><tr><td class="mut">Không đọc được dòng hàng (đã giao hết hoặc Sheet đơn khác mẫu).</td></tr>'}</table>${canKho()?`<div class="btns"><button class="pri" data-act="gh-ak" data-po="${esc(o.po)}">🚚 Xuất giao đơn này</button></div>`:''}</div>`).join(''))+
   '</details>'+((S.ak.orders||[]).filter(o=>!o.xong&&akLogged(o)).map(o=>`<div class="card"><b>${esc(o.kho)}</b> <span class="st duyet">✅ Đã xuất trong app</span><div class="mut">PO ${esc(o.po)} · đợt ${(+o.dot||0)+1} · chờ donAK cập nhật “đã giao”</div></div>`).join(''))}
 document.addEventListener('change',e=>{const i=e.target.id;
+  if(i==='y-k'&&$('y-dh')){$('y-dh').hidden=e.target.value!=='DH';return}
   if(i==='xf-file'){const f=e.target.files&&e.target.files[0];if(f)f.text().then(t=>{$('xf-txt').value=t.replace(/^﻿/,'');xsAdd()}).catch(()=>toast('Không đọc được file.'));return}
   
   if(i==='rf-m'&&S.rf){rxRead();rxFormR()}});
@@ -2771,7 +2866,10 @@ document.addEventListener('click',async e=>{
     case 'day-edit':dayForm();break;
     case 'day-save':{const k=$('y-k').value,di=dayInfo(S.d);
       if(!k){if(di)actU('khDel',{id:di.id},'Đã đặt lại: làm việc bình thường.');else closeSheet();break}
-      actU('khSave',{kh:{date:S.d,line:'*',sp:k,note:$('y-n').value}},'Đã lưu tình trạng ngày.');break}
+      let sp=k,nt=$('y-n').value.trim();
+      if(k==='DH'||k==='BT'){let a='';if(k==='DH')a=[0,1,2,3].map(i=>[$('y-m'+i).value,$('y-q'+i).value.replace(/\D/g,'')]).filter(x=>x[0]).map(x=>x[0]+'='+(x[1]||0)).join(',');
+        nt=('['+k+'] '+(a?a+(nt?' | '+nt:''):nt)).trim();sp='DON';if(nt.length>200){toast('Ghi chú dài quá, bớt chữ.');break}}
+      actU('khSave',{kh:{date:S.d,line:'*',sp:sp,note:nt}},'Đã lưu tình trạng ngày.');break}
     case 'kh-save':{const w=[...document.querySelectorAll('.k-w:checked')].map(x=>x.value).join(',');
       actU('khSave',{kh:{date:S.d,line:D.l,sp:$('k-sp').value,target:$('k-tg').value||0,workers:w,note:$('k-note').value}},'Đã lưu kế hoạch chuyền '+lnm(D.l)+'.');break}
     case 'kh-del':if(twice(b,'kh'+D.id))actU('khDel',{id:D.id},'Đã xoá kế hoạch.');break;

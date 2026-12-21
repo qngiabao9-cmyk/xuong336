@@ -1,7 +1,7 @@
 // Khung PWA: giữ sẵn khung app để mở nhanh. Dữ liệu luôn lấy trực tiếp từ máy chủ.
 // sw2 (10/12): mạng chậm quá 1,5 giây thì mở ngay bản khung đã lưu trong máy, bản mới tải nền cho lần mở sau.
 // v98 (14/12): đổi tên V theo phiên bản app để điện thoại bỏ khung cũ (v97 lỗi Đóng hộp). Mỗi lần giao bản: đổi V cùng APPV.
-const V = 'x336-v103b';
+const V='x336-v105';
 const WAIT = 1500;
 self.addEventListener('install', e => { self.skipWaiting(); });
 self.addEventListener('activate', e => {

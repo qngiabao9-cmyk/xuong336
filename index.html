@@ -506,7 +506,7 @@ function render(){
 /* v98 – lưới an toàn: màn vẽ ra phải đúng tiêu đề và không có chữ undefined/NaN. Sai thì hiện khung đỏ, không im lặng hiện nhầm màn. */
 const MAN_TD={'hdc|':'Hoá đơn chờ duyệt','ttn|':'Tình trạng NVL','kho|dh':'Đóng hộp','kho|nd':'NVL cần đặt','kho|gh':'Giao hàng thành phẩm','kho|tp':'Kho thành phẩm','kho|btp':'Kho BTP','kho|xs':'Xuất NVL cho sản xuất','kho|ak':'Kiểm đơn An Khang','kho|nh':'Nhập NVL','kho|in':'Hàng chờ in','nd|':'Thêm người','bh|':'HĐ bán ra','gv|':'Giá vốn NVL'};
 function manGuard(m){const k=S.tab+'|'+(S.tab==='kho'?(S.kv||''):''),t=m.textContent||'',td=MAN_TD[k];
-  const lo=/undefined|NaN|\[object Object\]/.test(t)?'có chữ lỗi':(td&&!t.includes(td)&&!/Đang tải|Đang tính|Không tải được|chỉ dành cho|Máy chủ chưa có|Chỉ Giám đốc/.test(t))?'sai màn, thiếu "'+td+'"':'';
+  const lo=/undefined|NaN|\[object Object\]/.test(t)?'có chữ lỗi':(td&&!m.querySelector('#more-pin')&&!t.includes(td)&&!/Đang tải|Đang tính|Không tải được|chỉ dành cho|Máy chủ chưa có|Chỉ Giám đốc/.test(t))?'sai màn, thiếu "'+td+'"':'';
   if(!lo)return;m.insertAdjacentHTML('afterbegin',`<div class="card" style="border:2px solid #DC2626;background:#FEF2F2;color:#991B1B">⚠ Màn này đang lỗi (${esc(lo)} · mã ${esc(k)} · ${APPV}). Chụp màn hình gửi Claude để sửa.</div>`);try{console.warn('manGuard',k,lo)}catch(e){}}
 const RV={vw:''};
 function dtKeys(m){const c={};return [...m.querySelectorAll('details')].map(d=>{const sm=d.querySelector('summary');const b=((sm&&sm.textContent)||'').replace(/[\d.,]+/g,'#').trim();c[b]=(c[b]||0)+1;return [d,b+'@'+c[b]]})}
@@ -1474,7 +1474,7 @@ function rCd(){const s=S.site;return backBtn+`<div class="card"><h2>📍 Vị tr
   <div class="btns"><button class="pri" data-act="site-set">📍 Lấy vị trí hiện tại</button></div></div>
   <div class="card"><h2>📡 Bộ đếm ESP32</h2><div class="mut">Máy có bộ đếm gửi số thẳng vào app bằng khoá thiết bị. Tạo khoá: trong Apps Script chạy hàm <b>taoKhoaThietBi</b>, chép khoá trong Nhật ký thực thi vào firmware. Không dán khoá vào chat.</div></div>
   <div class="card"><h2>🗂 Danh mục</h2><div class="mut">Mã hàng theo app Tổng (cột code), mã kế toán KTO ở cột mkt, mã cũ ở cột alias. Sửa trực tiếp trong Google Sheet: NVL, SanPham (perCarton = số cái/thùng), MaKiem, DinhMuc, NhanVien, DoiTac, May; sửa xong bấm ↻ trong app. Trang CuaRa là cửa ra cho App Tổng (Claude đọc lúc 17h40), không sửa tay trừ cột trangThai.</div></div>`}
-const APPV='v111';
+const APPV='v112';
 let SWV='…';
 function verTxt(){return `index.html ${APPV} · KhoTP.gs ${S.khov?S.khov:'chưa nối (chưa dán KhoTP mới?)'} · sw.js ${SWV}`}
 function verLoad(){try{fetch('sw.js',{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const V = '([^']+)'/);SWV=m?m[1]:'?'}).catch(()=>{})}catch(e){}}

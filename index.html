@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Xưởng 336 – index.html v111 (22/12: Hoá đơn chờ duyệt có thêm mục Bán ra, cần TaiChinh v2.5; v110: chữ về email tổng kết tuần, cần TaiChinh v2.4; v109: Hoá đơn chờ duyệt – hoá đơn NCC XML lạ R1–R9 phải A / C.P duyệt mới vào sổ, chạy thử trước, dải báo trên trang chủ; hoá đơn cũ trước 01/12/2026 = Hồ sơ cũ, không cộng Phải trả; cần TaiChinh.gs 2.3). v108 (22/12: trạng thái máy chung 1 luật mtt cho Trang chủ, Kế hoạch, Máy, Sản lượng: bộ đếm im quá 10 phút thì không còn báo Đang chạy / Đang dừng nữa; cuối ca = Đã nghỉ · số cuối HH:MM, trong ca = Mất tín hiệu). v107 (21/12: trang chủ chỉ còn 1 thẻ HÔM NAY SẢN XUẤT, mỗi chuyền có sản lượng ngay dưới: thùng / mục tiêu, thanh tiến độ, số cái, phút dừng, máy đang dừng; bấm vào mở màn Máy; bỏ khối "Sản xuất hôm nay" bên dưới). v106 (21/12: 📊 Tình trạng NVL làm gọn theo ý A: mỗi nhóm KTO chỉ còn tồn kho lúc xem + SL trên HĐ NCC + SL nhập kho → chênh = NCC cần xuất thêm HĐ / HĐ nhiều hơn hàng; hộp AP4L + AK4L + mã cũ gộp 1 dòng như KTO; bỏ nhu cầu 7 ngày – cần TaiChinh.gs 2.2). v105 (21/12: 📊 Tình trạng NVL trong Khác (A, C.P): tồn sổ, đang âm, nhu cầu 7 ngày theo kế hoạch + đơn AK + mức dùng, thiếu, dưới ngưỡng, số lượng còn trên hoá đơn NCC; ✏️ Sửa mức cảnh báo NVL (chỉ A, C.P, có lý do, lưu lịch sử) – cần KhoTP.gs 5.0 + TaiChinh.gs 2.1). v104 (21/12: thẻ HÔM NAY SẢN XUẤT trên trang chủ lấy từ Kế hoạch (mọi người thấy, cả chuyền chưa chạy); Tình trạng ngày thêm 📦 Chỉ đóng hộp (kèm mã + số hộp, đã đóng bao nhiêu) và 🔧 Bảo trì máy; banner cam to đầu trang). v103b (21/12: bắt cả đơn donAK bấm Đã giao đủ mà không chốt · mỗi loại banner một màu + nhãn chữ; banner xanh lá báo đơn AK đã lập phiếu xuất (có số HĐ) mà chưa trừ kho TP, bấm Hàng đã đi để trừ – mỗi PO/đợt chỉ trừ 1 lần, donAK chốt sau cũng không trừ trùng; nhắc đơn AK quá hạn giao chưa lập phiếu; banner Đơn AK hiện cả trang chủ – cần KhoTP.gs 4.9y). v102 (15/12: 📋 Dán ảnh – giữ ảnh trong Zalo › Sao chép, bấm Dán ảnh ở Gửi chứng từ, Nhận hàng nhanh, Nhập hộp, Nhập từ packing list). v101 (15/12: chỗ chọn mã SẢN XUẤT (Kế hoạch, Nhập sản lượng, BTP máy, Đổi hàng) chỉ còn 18 BTP A chốt + KFKid + GB4L; mã cũ vẫn giữ trong kho). v100 (15/12: 📦 Nhập hộp / thùng / bao từ ảnh phiếu, không tem – ⚡ đọc ngay hoặc 📥 gửi chờ đọc 11:30/17:40; 💲 Giá nhập: mục Chờ giá, ✅ Lấy giá HĐ / ✏️ Nhập giá khác, giá hàng rời). v99 (15/12: 🚚 Nhận hàng nhanh nhận phiếu NHIỀU MÃ – mỗi mặt hàng 1 khung, mã/kg/tem riêng, so riêng từng dòng phiếu, lưu 1 phiếu nhập). v98 (14/12: SỬA Đóng hộp mở nhầm màn Bán chưa HĐ – đổi phần Đơn hàng/Bán chưa HĐ sang tiền tố bd; trả lại màn 👤 Người dùng (bị Đặt NVL đè từ v59f); tải lỗi thì hiện Thử lại, không gọi máy chủ vòng lặp (Tài chính, Công nợ, Giá vốn, Định mức, HĐ bán ra, Đơn hàng, Lương); bảng tiền tố + lưới an toàn khung đỏ khi màn sai) / v97 (14/12: nút 🚚 Nhận hàng nhanh ngay trang chủ (thủ kho / tổ trưởng / chủ) / v96 (14/12: 🖨 In từng đợt (mặc định 15 tem / lần, đổi được) trong Hàng chờ in – có nút từng đợt: máy bàn, Bluetooth, PDF) / v95 (14/12: 🚚 Nhận hàng nhanh – chụp phiếu giao + bảng cân, Claude đọc ảnh, app so số bằng code, 1 nút lưu và in tem; cần NhanHang.gs + khoá CLAUDE_KEY) / v94 (14/12: giữ mục đang mở + vị trí cuộn khi app tự vẽ lại; Kiểm đơn AK chỉ vẽ lại khi đơn đổi) / v64c (12/12: dấu Đã đặt NVL lưu máy chủ – cần KhoTP 4.9u; báo đã cập nhật; ô Máy dừng khớp thẻ chuyền; dòng máy dừng ghi đã dừng bao lâu) / v64ui (12/12: giao diện mẫu B Xanh dương kỹ thuật – Inter, SVG, thanh KPI, menu dưới; logic giữ nguyên) / v63d (12/12: công đoạn 5b – kế hoạch, sản lượng, dừng máy, đổi hàng, duyệt, hoàn tác ghi thẳng Supabase khi đã chuyển) / v63c (12/12: 🔔 cảnh báo đặt NVL nhấp nháy cả trang chủ, nút Đã đặt hàng, chép danh sách cần đặt) / v63b (12/12: gộp 🛎 Đặt NVL – cảnh báo đặt NVL theo ngưỡng C.P – lên nền v63) / v63 (11/12: chấm công ghi thẳng Supabase khi đã chuyển gốc – công đoạn 5a) / v62 (11/12: ĐỌC SỐ TỪ SUPABASE – công tắc trong 👤, mặc định Google Sheets; gộp v59e + v60 tình trạng bộ đếm ESP32) / v59e (11/12: thanh báo mã âm ghi rõ tên mã, số âm và lý do) / v59d (11/12: đợt AK chốt trước kiểm kê gốc không hỏi trừ lại, kể cả mã chưa có dòng kiểm kê như KFK) / v4.9h (🚚 Giao hàng: An Khang theo donAK + khách khác) / v4.9g (🔁 Đổi hàng · tăng tốc: kiểm kê tải riêng, chống bấm 2 lần) / v4.9f (máy dừng: bỏ cảnh báo và việc nhập tay, chỉ hiện mốc dừng–chạy lại + lý do của bộ đếm; bỏ ô máy nhận khi xuất NVL; 📦 Đóng hộp: nút riêng cho kho/tổ trưởng nhập TP đã đóng hộp trong ngày; ＋ Nhập TP thủ công chỉ Giám đốc) / v4.9e (ẩn nút theo vai trò: công nhân không thấy Kho/Kho TP/Kho BTP/Nhật ký) / v4.9d (nút 📷 Chụp ảnh riêng, bỏ chữ Claude ở màn gửi ảnh) / v4.9b (07/12/2026): 📂 nhập packing list Excel/CSV ngay trên app, tự nhớ mã. v4.9: 📥 Nhập NVL (chứng từ NCC → Claude đọc → duyệt → tem QR từng kiện). v4.8: 📷 gửi ảnh phiếu xuất / kiểm kê → Claude đọc 17:40 → duyệt trong app. v4.7b: 🛒 Kiểm đơn An Khang (đọc app donAK, chỉ đọc). v4.7: 🏷 Kho TP, 🧺 Kho BTP (tồn = kiểm kê + nhập/xuất sau đó), 🏭 Xuất kho vào SX (phiếu từ ảnh Zalo → CSV, trừ kiện FIFO / tồn rời); máy chủ ở tệp KhoTP.gs. v4.6: 💰 Lương (chỉ Giám đốc; tệp Luong.gs). v4.4: nối phiếu nhập với App Tổng. v4.1: mã chung theo app Tổng, BTP:<mã TP>, mã nhân viên, hao hụt chỉ Giám đốc. v4.0: Kho đợt 2. v3.x: OEE, nút Máy. v2.x: chấm công tại xưởng, bộ đếm ESP32. -->
+<!-- Xưởng 336 – index.html v113 (24/12: Kiểm tồn thực tế, cần SQL 09; 22/12: Hoá đơn chờ duyệt có thêm mục Bán ra, cần TaiChinh v2.5; v110: chữ về email tổng kết tuần, cần TaiChinh v2.4; v109: Hoá đơn chờ duyệt – hoá đơn NCC XML lạ R1–R9 phải A / C.P duyệt mới vào sổ, chạy thử trước, dải báo trên trang chủ; hoá đơn cũ trước 01/12/2026 = Hồ sơ cũ, không cộng Phải trả; cần TaiChinh.gs 2.3). v108 (22/12: trạng thái máy chung 1 luật mtt cho Trang chủ, Kế hoạch, Máy, Sản lượng: bộ đếm im quá 10 phút thì không còn báo Đang chạy / Đang dừng nữa; cuối ca = Đã nghỉ · số cuối HH:MM, trong ca = Mất tín hiệu). v107 (21/12: trang chủ chỉ còn 1 thẻ HÔM NAY SẢN XUẤT, mỗi chuyền có sản lượng ngay dưới: thùng / mục tiêu, thanh tiến độ, số cái, phút dừng, máy đang dừng; bấm vào mở màn Máy; bỏ khối "Sản xuất hôm nay" bên dưới). v106 (21/12: 📊 Tình trạng NVL làm gọn theo ý A: mỗi nhóm KTO chỉ còn tồn kho lúc xem + SL trên HĐ NCC + SL nhập kho → chênh = NCC cần xuất thêm HĐ / HĐ nhiều hơn hàng; hộp AP4L + AK4L + mã cũ gộp 1 dòng như KTO; bỏ nhu cầu 7 ngày – cần TaiChinh.gs 2.2). v105 (21/12: 📊 Tình trạng NVL trong Khác (A, C.P): tồn sổ, đang âm, nhu cầu 7 ngày theo kế hoạch + đơn AK + mức dùng, thiếu, dưới ngưỡng, số lượng còn trên hoá đơn NCC; ✏️ Sửa mức cảnh báo NVL (chỉ A, C.P, có lý do, lưu lịch sử) – cần KhoTP.gs 5.0 + TaiChinh.gs 2.1). v104 (21/12: thẻ HÔM NAY SẢN XUẤT trên trang chủ lấy từ Kế hoạch (mọi người thấy, cả chuyền chưa chạy); Tình trạng ngày thêm 📦 Chỉ đóng hộp (kèm mã + số hộp, đã đóng bao nhiêu) và 🔧 Bảo trì máy; banner cam to đầu trang). v103b (21/12: bắt cả đơn donAK bấm Đã giao đủ mà không chốt · mỗi loại banner một màu + nhãn chữ; banner xanh lá báo đơn AK đã lập phiếu xuất (có số HĐ) mà chưa trừ kho TP, bấm Hàng đã đi để trừ – mỗi PO/đợt chỉ trừ 1 lần, donAK chốt sau cũng không trừ trùng; nhắc đơn AK quá hạn giao chưa lập phiếu; banner Đơn AK hiện cả trang chủ – cần KhoTP.gs 4.9y). v102 (15/12: 📋 Dán ảnh – giữ ảnh trong Zalo › Sao chép, bấm Dán ảnh ở Gửi chứng từ, Nhận hàng nhanh, Nhập hộp, Nhập từ packing list). v101 (15/12: chỗ chọn mã SẢN XUẤT (Kế hoạch, Nhập sản lượng, BTP máy, Đổi hàng) chỉ còn 18 BTP A chốt + KFKid + GB4L; mã cũ vẫn giữ trong kho). v100 (15/12: 📦 Nhập hộp / thùng / bao từ ảnh phiếu, không tem – ⚡ đọc ngay hoặc 📥 gửi chờ đọc 11:30/17:40; 💲 Giá nhập: mục Chờ giá, ✅ Lấy giá HĐ / ✏️ Nhập giá khác, giá hàng rời). v99 (15/12: 🚚 Nhận hàng nhanh nhận phiếu NHIỀU MÃ – mỗi mặt hàng 1 khung, mã/kg/tem riêng, so riêng từng dòng phiếu, lưu 1 phiếu nhập). v98 (14/12: SỬA Đóng hộp mở nhầm màn Bán chưa HĐ – đổi phần Đơn hàng/Bán chưa HĐ sang tiền tố bd; trả lại màn 👤 Người dùng (bị Đặt NVL đè từ v59f); tải lỗi thì hiện Thử lại, không gọi máy chủ vòng lặp (Tài chính, Công nợ, Giá vốn, Định mức, HĐ bán ra, Đơn hàng, Lương); bảng tiền tố + lưới an toàn khung đỏ khi màn sai) / v97 (14/12: nút 🚚 Nhận hàng nhanh ngay trang chủ (thủ kho / tổ trưởng / chủ) / v96 (14/12: 🖨 In từng đợt (mặc định 15 tem / lần, đổi được) trong Hàng chờ in – có nút từng đợt: máy bàn, Bluetooth, PDF) / v95 (14/12: 🚚 Nhận hàng nhanh – chụp phiếu giao + bảng cân, Claude đọc ảnh, app so số bằng code, 1 nút lưu và in tem; cần NhanHang.gs + khoá CLAUDE_KEY) / v94 (14/12: giữ mục đang mở + vị trí cuộn khi app tự vẽ lại; Kiểm đơn AK chỉ vẽ lại khi đơn đổi) / v64c (12/12: dấu Đã đặt NVL lưu máy chủ – cần KhoTP 4.9u; báo đã cập nhật; ô Máy dừng khớp thẻ chuyền; dòng máy dừng ghi đã dừng bao lâu) / v64ui (12/12: giao diện mẫu B Xanh dương kỹ thuật – Inter, SVG, thanh KPI, menu dưới; logic giữ nguyên) / v63d (12/12: công đoạn 5b – kế hoạch, sản lượng, dừng máy, đổi hàng, duyệt, hoàn tác ghi thẳng Supabase khi đã chuyển) / v63c (12/12: 🔔 cảnh báo đặt NVL nhấp nháy cả trang chủ, nút Đã đặt hàng, chép danh sách cần đặt) / v63b (12/12: gộp 🛎 Đặt NVL – cảnh báo đặt NVL theo ngưỡng C.P – lên nền v63) / v63 (11/12: chấm công ghi thẳng Supabase khi đã chuyển gốc – công đoạn 5a) / v62 (11/12: ĐỌC SỐ TỪ SUPABASE – công tắc trong 👤, mặc định Google Sheets; gộp v59e + v60 tình trạng bộ đếm ESP32) / v59e (11/12: thanh báo mã âm ghi rõ tên mã, số âm và lý do) / v59d (11/12: đợt AK chốt trước kiểm kê gốc không hỏi trừ lại, kể cả mã chưa có dòng kiểm kê như KFK) / v4.9h (🚚 Giao hàng: An Khang theo donAK + khách khác) / v4.9g (🔁 Đổi hàng · tăng tốc: kiểm kê tải riêng, chống bấm 2 lần) / v4.9f (máy dừng: bỏ cảnh báo và việc nhập tay, chỉ hiện mốc dừng–chạy lại + lý do của bộ đếm; bỏ ô máy nhận khi xuất NVL; 📦 Đóng hộp: nút riêng cho kho/tổ trưởng nhập TP đã đóng hộp trong ngày; ＋ Nhập TP thủ công chỉ Giám đốc) / v4.9e (ẩn nút theo vai trò: công nhân không thấy Kho/Kho TP/Kho BTP/Nhật ký) / v4.9d (nút 📷 Chụp ảnh riêng, bỏ chữ Claude ở màn gửi ảnh) / v4.9b (07/12/2026): 📂 nhập packing list Excel/CSV ngay trên app, tự nhớ mã. v4.9: 📥 Nhập NVL (chứng từ NCC → Claude đọc → duyệt → tem QR từng kiện). v4.8: 📷 gửi ảnh phiếu xuất / kiểm kê → Claude đọc 17:40 → duyệt trong app. v4.7b: 🛒 Kiểm đơn An Khang (đọc app donAK, chỉ đọc). v4.7: 🏷 Kho TP, 🧺 Kho BTP (tồn = kiểm kê + nhập/xuất sau đó), 🏭 Xuất kho vào SX (phiếu từ ảnh Zalo → CSV, trừ kiện FIFO / tồn rời); máy chủ ở tệp KhoTP.gs. v4.6: 💰 Lương (chỉ Giám đốc; tệp Luong.gs). v4.4: nối phiếu nhập với App Tổng. v4.1: mã chung theo app Tổng, BTP:<mã TP>, mã nhân viên, hao hụt chỉ Giám đốc. v4.0: Kho đợt 2. v3.x: OEE, nút Máy. v2.x: chấm công tại xưởng, bộ đếm ESP32. -->
 <html lang="vi">
 <head>
 <meta charset="utf-8">
@@ -162,6 +162,7 @@ details summary{cursor:pointer;color:var(--ink);font-weight:600;padding:10px 0;m
    khh Thẻ Hôm nay sản xuất + chế độ ngày Chỉ đóng hộp / Bảo trì (v104)
    mtt Trạng thái máy: đang chạy / dừng / đã nghỉ / mất tín hiệu, dùng chung mọi màn (v108)
    hdc Hoá đơn NCC chờ duyệt R1–R9 (v109)
+   kt  Kiểm tồn thực tế (v113, SQL 09; thay phần mở đợt / chốt đợt cũ kd, km)
    bn  Màu banner theo loại việc, bnTg (v103)   ak  Kiểm đơn AK: akSoan đã lập phiếu chưa trừ, akTre quá hạn (v103), gh-aks
    ================================================================================= */
 const $=id=>document.getElementById(id);
@@ -504,7 +505,7 @@ function render(){
   uiNav();
 }
 /* v98 – lưới an toàn: màn vẽ ra phải đúng tiêu đề và không có chữ undefined/NaN. Sai thì hiện khung đỏ, không im lặng hiện nhầm màn. */
-const MAN_TD={'hdc|':'Hoá đơn chờ duyệt','ttn|':'Tình trạng NVL','kho|dh':'Đóng hộp','kho|nd':'NVL cần đặt','kho|gh':'Giao hàng thành phẩm','kho|tp':'Kho thành phẩm','kho|btp':'Kho BTP','kho|xs':'Xuất NVL cho sản xuất','kho|ak':'Kiểm đơn An Khang','kho|nh':'Nhập NVL','kho|in':'Hàng chờ in','nd|':'Thêm người','bh|':'HĐ bán ra','gv|':'Giá vốn NVL'};
+const MAN_TD={'hdc|':'Hoá đơn chờ duyệt','ttn|':'Tình trạng NVL','kho|dh':'Đóng hộp','kho|nd':'NVL cần đặt','kho|gh':'Giao hàng thành phẩm','kho|tp':'Kho thành phẩm','kho|btp':'Kho BTP','kho|xs':'Xuất NVL cho sản xuất','kho|ak':'Kiểm đơn An Khang','kho|nh':'Nhập NVL','kho|in':'Hàng chờ in','kho|kk':'iểm ','nd|':'Thêm người','bh|':'HĐ bán ra','gv|':'Giá vốn NVL'};
 function manGuard(m){const k=S.tab+'|'+(S.tab==='kho'?(S.kv||''):''),t=m.textContent||'',td=MAN_TD[k];
   const lo=/undefined|NaN|\[object Object\]/.test(t)?'có chữ lỗi':(td&&!m.querySelector('#more-pin')&&!t.includes(td)&&!/Đang tải|Đang tính|Không tải được|chỉ dành cho|Máy chủ chưa có|Chỉ Giám đốc/.test(t))?'sai màn, thiếu "'+td+'"':'';
   if(!lo)return;m.insertAdjacentHTML('afterbegin',`<div class="card" style="border:2px solid #DC2626;background:#FEF2F2;color:#991B1B">⚠ Màn này đang lỗi (${esc(lo)} · mã ${esc(k)} · ${APPV}). Chụp màn hình gửi Claude để sửa.</div>`);try{console.warn('manGuard',k,lo)}catch(e){}}
@@ -527,9 +528,11 @@ function rHome(){
   const dow=new Date().getDay();
   if(dow!==0&&(dayInfo(t)||{}).sp!=='NGHI'&&!myCc.some(x=>x.kind==='vao'))al.push('<button class="alert warn t-cc" data-act="go" data-t="cc">'+bnTg('Chấm công')+'⏱ Bạn chưa bấm VÀO CA hôm nay</button>');
   if(ql()&&hm>='16:00')manualLines(t).filter(l=>!slAt(t,l).length).forEach(l=>al.push(`<button class="alert warn t-sx" data-act="sl-new">${bnTg('Sản xuất')}📝 Chuyền ${esc(lnm(l))} chưa có sản lượng (máy không có bộ đếm): nhập tay</button>`));
+  if(ql()&&!btpDe().length&&!btpNs().length&&S.btpCu.length)al.push(`<button class="alert warn t-sx" data-act="btp-open">${bnTg('Sản xuất')}⚠ BTP nhập sai mã ${S.btpCu.length} lần (chuyền đổi mã sau khi nhập), bấm để xử lý</button>`);
   if(ql()&&(btpDe().length||btpNs().length)){const g=btpDe(),h=btpNs(),ds=[...new Set(g.map(x=>x.date).concat(h.map(x=>x.date)))].sort();al.push(`<button class="alert info t-sx" data-act="btp-open">${bnTg('Sản xuất')}📥 Nhập kho BTP từ số liệu máy ${ds.map(dmy).join(', ')}: ${g.length+h.length} dòng chờ (mỗi chuyền, mỗi mã một dòng) – bấm để nhập</button>`)}
   if(canKho()&&acCho().length)al.push(`<button class="alert info t-ct" data-act="rx-ac-open" data-id="${esc(acCho()[0].id)}">${bnTg('Chứng từ')}📥 ${acCho().length} phiếu ảnh đã đọc – bấm để duyệt</button>`);
   if(canKho())al.push(nvBan(),akBan());
+  al.push(ktBan());
   al.push(hdcBan());
   const di=dayInfo(t),nghi=di&&di.sp==='NGHI',ls=lines().filter(l=>slAt(t,l).length); /* v4.9j: trang chính chỉ hiện chuyền đang chạy; chuyền không chạy xem trong Kế hoạch */
   return `<div class="hello"><b>Chào ${esc(me.name)}</b> <span class="mut">${roleTxt(me.role)?'· '+esc(roleTxt(me.role))+' ':''}· ${esc(dLabel(t))}</span><div class="mut" style="font-size:13px">Số liệu lúc <span class="num">${S.at?hmOf(S.at):'…'}</span> · bấm ↻ để cập nhật</div></div>
@@ -720,9 +723,9 @@ function kList0(){
   }).join('')}).join('');
 }
 function rKho(){
-  const tabs=[['ds','📦 Kiện'],['nh','📥 Nhập NVL'],['dh','📦 Đóng hộp'],['gh','🚚 Giao hàng'],['tp','🏷 Kho TP'],['btp','🧺 Kho BTP'],['xs','🏭 Xuất NVL cho SX'],['ak','🛒 Đơn AK'],['nd','🛎 Đặt NVL'],['pn','🧾 Phiếu nhập'],['cay','🗺 Vị trí'],['kk','📋 Kiểm kê']].concat(chu()?[['hh','📉 Hao hụt']]:[]).concat([['in','🖨 In tem'+(Q.length?' ('+Q.length+')':'')]]);
+  const tabs=[['ds','📦 Kiện'],['nh','📥 Nhập NVL'],['dh','📦 Đóng hộp'],['gh','🚚 Giao hàng'],['tp','🏷 Kho TP'],['btp','🧺 Kho BTP'],['xs','🏭 Xuất NVL cho SX'],['ak','🛒 Đơn AK'],['nd','🛎 Đặt NVL'],['pn','🧾 Phiếu nhập'],['cay','🗺 Vị trí'],['kk','📋 Kiểm tồn']].concat(chu()?[['hh','📉 Hao hụt']]:[]).concat([['in','🖨 In tem'+(Q.length?' ('+Q.length+')':'')]]);
   const NVG=['ds','pn','cay','kk','hh','in'],kv0=S.kv||'ds',t=NVG.indexOf(kv0)<0?'':`<div class="chips" style="margin:0 0 10px">${tabs.filter(x=>NVG.indexOf(x[0])>=0).map(x=>`<button data-act="kho-tab" data-v="${x[0]}" class="${S.kv===x[0]?'on':''}">${x[1]}</button>`).join('')}</div>`;
-  const v={cay:rCay,pn:rPn,kk:rKk,hh:rHh,in:rIn,dh:rDh,gh:rGh,tp:()=>rRoi('TP'),btp:()=>rRoi('BTP'),xs:rXs,ak:rAk,nd:rNd,nh:rNh}[S.kv];
+  const v={cay:rCay,pn:rPn,kk:()=>S.ktOld?rKk():rKt(),hh:rHh,in:rIn,dh:rDh,gh:rGh,tp:()=>rRoi('TP'),btp:()=>rRoi('BTP'),xs:rXs,ak:rAk,nd:rNd,nh:rNh}[S.kv];
   if(v&&(S.kv!=='hh'||chu()))return backBtn+t+v();
   const miss=S.dc.filter(x=>x.miss).length;
   return backBtn+t+(canKho()?'<div class="btns" style="margin:0 0 10px"><button class="pri" data-act="pf-open" data-m="moi">🧾 Nhập nhiều kiện</button><button data-act="k-nhap">＋ 1 kiện</button><button data-act="xw-open">🏭 NVL đang trong xưởng ('+S.dc.filter(x=>x.status==="xuong").length+')</button><button data-act="xh-open">📍 Xếp hàng</button>'+(chu()?'<button data-act="nv-list">🗂 Sửa tên / mã NVL</button>':'')+'</div>':'')+
@@ -766,7 +769,7 @@ function doiMaXong(ids,to,res){S.dmkIds=ids;const nk=ids.map(id=>S.dc.find(y=>y.
 function kienSheet(id){
   const x=S.dc.find(y=>y.id===id);if(!x){closeSheet();return}
   const hs=S.kls.filter(y=>y.dc===id).sort((a,b)=>b.ts-a.ts).slice(0,12);
-  const LB={nhap:'Nhập kho',chuyen:'Chuyển',xuat:'Xuất ra xưởng',tra:'Trả về kho',het:'Dùng hết',khongthay:'Báo không thấy',dathay:'Báo đã thấy',hoantac:'Hoàn tác',huy:'Huỷ phiếu',doima:'✏️ Đổi mã'};
+  const LB={nhap:'Nhập kho',chuyen:'Chuyển',xuat:'Xuất ra xưởng',tra:'Trả về kho',het:'Dùng hết',khongthay:'Báo không thấy',dathay:'Báo đã thấy',hoantac:'Hoàn tác',huy:'Huỷ phiếu',doima:'✏️ Đổi mã',dchinh:'Kiểm tồn điều chỉnh',ktxuong:'Kiểm tồn ở xưởng, trừ'};
   const me=canKho();
   sheet(`<h2>${esc(x.id)} · ${esc(itemName(x.item))}</h2>
   ${x.miss?`<div class="alert bad">⚠ Đã báo không thấy lúc ${esc(when(x.miss.split('|')[0]))} (${esc(x.miss.split('|')[1]||'')})</div>`:''}
@@ -992,20 +995,10 @@ async function kkSb(){const t=new Date(Date.now()+7*3600e3-200*864e5).toISOStrin
 function rKk(){
   kkEnsure();
   if(S.kdv&&kdBy(S.kdv))return rKd(kdBy(S.kdv));
-  const a=S.kd.slice().sort((p,q)=>(q.date+q.ts>p.date+p.ts?1:-1)),open=a.find(x=>x.status==='mo');
-  return (canKho()&&!open?'<button class="big" data-act="kd-new">＋ Mở đợt kiểm kê</button>':'')+
-  (open?`<button class="alert warn t-ks" data-act="kd-view" data-id="${esc(open.id)}">${bnTg('Kiểm kho')}📋 Đang kiểm: ${esc(open.name)} – bấm để tiếp tục</button>`:'')+
-  (a.length?`<div class="card">${a.map(d=>`<div class="row" data-act="kd-view" data-id="${esc(d.id)}"><div class="t"><div class="n">${esc(d.name)}</div><div class="s">${dmy(d.date)}/${d.date.slice(2,4)} · ${KDK[d.kind]||d.kind}${d.goc?' cho '+esc((kdBy(d.goc)||{}).name||d.goc):''} · ${S.kk.filter(l=>l.dot===d.id).length} dòng</div></div><span class="st ${d.status==='mo'?'cho':'duyet'}">${d.status==='mo'?'Đang kiểm':'🔒 Đã chốt'}</span></div>`).join('')}</div>`:'<div class="card mut">Chưa có đợt kiểm kê. Đợt đầu tiên nên là “Chốt tồn gốc” (vd Chốt tồn 01/12/2026) – số này thay app Kiểm Kho cũ làm tồn đầu kỳ.</div>')+
-  '<div class="card mut">Kiện có tem: kiểm theo vị trí (quét tem chỗ rồi quét kiện). Hàng rời (thành phẩm, BTP, hộp, thùng…): kiểm theo mã, nhập số thùng / hộp / bịch, app tự quy đổi. Cùng kiện hoặc cùng mã + chỗ, lần đếm sau cùng có hiệu lực.</div>'}
-function kdForm(){const goc=S.kd.some(x=>x.kind==='goc'),roots=S.kd.filter(x=>!x.goc&&x.status==='chot');
-  const ks=[!goc&&chu()?['goc','Chốt tồn gốc (tồn đầu kỳ, thay app Kiểm Kho)']:null,['dk','Kiểm kê định kỳ'],roots.length?['bs','Kiểm bổ sung cho đợt đã chốt']:null].filter(Boolean);
-  sheet(`<h2>＋ Mở đợt kiểm kê</h2><label>Loại</label><select id="kd-k">${ks.map(k=>`<option value="${k[0]}">${k[1]}</option>`).join('')}</select>
-  <div id="kd-gw" style="display:none"><label>Bổ sung cho đợt</label><select id="kd-g">${roots.map(r=>`<option value="${esc(r.id)}">${esc(r.name)}</option>`).join('')}</select></div>
-  <label>Ngày kiểm</label><input id="kd-d" type="date" value="${esc(S.today)}"><label>Tên đợt</label><input id="kd-n" placeholder="vd Chốt tồn 01/12/2026 (gốc)"><label>Ghi chú</label><input id="kd-no">
-  <div class="btns"><button class="pri" data-act="kd-save">Mở đợt</button><button data-act="close">Đóng</button></div>`);kdName()}
-function kdName(){const k=$('kd-k').value,d=$('kd-d').value||S.today,n=$('kd-n');$('kd-gw').style.display=k==='bs'?'':'none';
-  if(!n.dataset.t){const dd=d.slice(8,10)+'/'+d.slice(5,7)+'/'+d.slice(0,4);n.value=k==='goc'?'Chốt tồn '+dd+' (gốc)':k==='bs'?'Kiểm bổ sung '+dd:'Kiểm kê '+dd}}
-function rKd(d){const root=kdRoot(d.id),R=kdBy(root)||d,eff=kkEffC(root),mo=d.status==='mo';
+  const a=S.kd.slice().sort((p,q)=>(q.date+q.ts>p.date+p.ts?1:-1));
+  return '<button class="back" data-act="kt-moi">‹ Kiểm tồn</button><div class="card"><h2>🗂 Các đợt kiểm kê cũ</h2><div class="mut">Chỉ để xem lại. Đếm và điều chỉnh tồn làm ở màn Kiểm tồn.</div></div>'+
+  (a.length?`<div class="card">${a.map(d=>`<div class="row" data-act="kd-view" data-id="${esc(d.id)}"><div class="t"><div class="n">${esc(d.name)}</div><div class="s">${dmy(d.date)}/${d.date.slice(2,4)} · ${KDK[d.kind]||d.kind}${d.goc?' cho '+esc((kdBy(d.goc)||{}).name||d.goc):''} · ${S.kk.filter(l=>l.dot===d.id).length} dòng</div></div><span class="st ${d.status==='mo'?'cho':'duyet'}">${d.status==='mo'?'Đang kiểm':d.status==='kt'?'Đã chuyển sang Kiểm tồn':'🔒 Đã chốt'}</span></div>`).join('')}</div>`:'<div class="card mut">Chưa có đợt nào.</div>')}
+function rKd(d){const root=kdRoot(d.id),R=kdBy(root)||d,eff=kkEffC(root);
   const kien=eff.filter(l=>l.kind==='kien'),ma=eff.filter(l=>l.kind==='ma'),dcm={};S.dc.forEach(x=>dcm[x.id]=x);
   const found=kien.filter(l=>l.found==='1'),miss=kien.filter(l=>l.found==='0'),seen=new Set(kien.map(l=>l.ref)),chua=S.dc.filter(x=>!seen.has(x.id));
   const lech=found.filter(l=>{const x=dcm[l.ref];if(!x)return false;if(x.status==='xuong')return !vtUnder('X')[l.loc];return l.loc!==x.loc&&!vtUnder(l.loc)[x.loc]});
@@ -1015,8 +1008,7 @@ function rKd(d){const root=kdRoot(d.id),R=kdBy(root)||d,eff=kkEffC(root),mo=d.st
   return `<button class="back" data-act="kd-view" data-id="">‹ Các đợt kiểm kê</button>
   <div class="card"><h2>${esc(d.name)}</h2><div class="mut">${esc(dLabel(d.date))} · ${KDK[d.kind]||esc(d.kind)} · mở bởi ${esc(d.by)}${d.status==='chot'?' · 🔒 chốt bởi '+esc(d.chotBy)+' '+esc(when(d.chotTs)):''}</div>${d.note?`<div class="mut">${esc(d.note)}</div>`:''}
   ${d.goc?`<div class="mut">Kết quả dưới đây gộp với đợt gốc “${esc(R.name)}” (lần đếm sau cùng có hiệu lực).</div>`:bs.length?`<div class="mut">Đã gộp ${bs.length} đợt bổ sung.</div>`:''}
-  ${mo&&canKho()?`<div class="btns"><button class="pri" data-act="kc-open">📍 Kiểm theo vị trí (kiện có tem)</button><button class="pri" data-act="km-open">🔢 Kiểm theo mã (hàng rời)</button></div>`:''}
-  <div class="btns">${mo&&chu()?`<button class="del" data-act="kd-chot" data-id="${esc(d.id)}">🔒 Chốt đợt</button>`:''}${!mo&&canKho()&&!S.kd.some(x=>x.status==='mo')?`<button data-act="kd-bs" data-id="${esc(root)}">＋ Kiểm bổ sung</button>`:''}<button data-act="kd-copy" data-id="${esc(root)}">📋 Chép kết quả</button></div></div>
+  <div class="btns"><button data-act="kd-copy" data-id="${esc(root)}">📋 Chép kết quả</button></div></div>
   ${kkLechCard(found,gm,dcm)}
   <div class="card"><h2>Kiện có tem: ${found.length} kiện đếm được</h2>${Object.keys(gi).length?`<table><tr><th>NVL</th><th>Kiện</th><th>Số lượng</th></tr>${NHK.map(n=>{const its=Object.keys(gi).filter(i=>nhkOf(i)===n[0]).sort();if(!its.length)return'';const sn=its.reduce((s,i)=>s+gi[i].n,0),su=sumUnits(its.map(i=>({unit:(nvlBy(i)||{}).unit||'',qty:gi[i].q})));return `<tr><th colspan="3" style="text-align:left;background:var(--bg)">${esc(n[1])} · ${sn} kiện · ${esc(su)}</th></tr>`+its.map(i=>`<tr><td>${esc(itemName(i))}<div class="mut">${esc(i)}${mktOf(i)?' · KTO '+esc(mktOf(i)):''}</div></td><td>${gi[i].n}</td><td>${fmtQ(gi[i].q)} ${esc((nvlBy(i)||{}).unit||'')}</td></tr>`).join('')}).join('')}</table>`:'<div class="mut">Chưa kiểm kiện nào.</div>'}</div>
   ${miss.length?`<div class="card"><h2 class="no">⚠ Không thấy (${miss.length})</h2>${miss.map(l=>`<div class="row" data-act="k-open" data-id="${esc(l.ref)}"><div class="t"><div class="n">${esc(l.ref)} · ${esc(itemName(l.item))}</div><div class="s">sổ ghi: ${esc(vtPath((dcm[l.ref]||{}).loc)||'—')}</div></div></div>`).join('')}</div>`:''}
@@ -1037,11 +1029,11 @@ function kkLechCard(found,gm,dcm){const out=[],big=(so,dem)=>{const d=dem-so;ret
   out.sort((a,b)=>Math.abs(b.dem-b.so)-Math.abs(a.dem-a.so));
   return `<div class="card"><h2 class="no">⚠ Lệch so với sổ quá ${KK_PCT}% (${out.length})</h2><div class="mut">So số đếm với tồn trên sổ hiện tại. Âm = đếm thiếu so với sổ.</div><table><tr><th>Mã / kiện</th><th>Sổ</th><th>Đếm</th><th>Lệch</th></tr>${out.map(r=>{const d=r.dem-r.so,pc=r.so>0?Math.round(d/r.so*1000)/10+'%':'—';return `<tr${r.t==='k'?` data-act="k-open" data-id="${esc(r.ref)}"`:''}><td>${esc(itemName(r.ma))}<div class="mut">${esc(r.ref)}${r.by?' · đếm: '+esc(r.by)+' '+esc(when(r.ts)):''}</div></td><td>${fmtQ(r.so)}</td><td>${fmtQ(r.dem)}</td><td class="${d<0?'no':''}">${d>0?'+':''}${fmtQ(d)} ${esc(r.u)}<div class="mut">${pc}</div></td></tr>`}).join('')}</table></div>`}
 /* kiểm theo vị trí */
-function kcExpect(loc){const u=vtUnder(loc);if(vtUnder('X')[loc])return S.dc.filter(x=>x.status==='xuong'||(x.status==='kho'&&u[x.loc]));return S.dc.filter(x=>x.status==='kho'&&u[x.loc])}
-function kcInit(loc){const root=kdRoot(S.kdv),eff={};kkEffC(root).forEach(l=>{if(l.kind==='kien')eff[l.ref]=l});const rows={};
-  kcExpect(loc).forEach(x=>{const e=eff[x.id];rows[x.id]={f:e?(e.found==='1'?1:0):null,q:e?e.qty:x.qty,ex:false,dirty:false}});S.kc={loc,rows}}
+function kcExpect(loc){const u=vtUnder(loc);return S.dc.filter(x=>x.status==='kho'&&u[x.loc])}
+function kcInit(loc){const rows={};
+  kcExpect(loc).forEach(x=>{rows[x.id]={f:null,q:fmtV(+x.qty),ex:false,dirty:false}});S.kc={loc,rows}}
 function kcForm(){const K=S.kc;
-  if(!K){sheet(`<h2>📍 Kiểm theo vị trí</h2><div class="mut">Chọn hoặc quét tem chỗ cần kiểm. Kiểm ở xưởng: chọn “Xưởng SX” và ghi số còn lại của từng kiện.</div><label>Chỗ kiểm</label>${locSelAll('kc-loc',S.lastKc||'')}<div class="btns"><button class="pri" data-act="kc-go">Bắt đầu</button><button data-act="kc-scanloc">📷 Quét tem chỗ</button><button data-act="close">Đóng</button></div>`);return}
+  if(!K){sheet(`<h2>📍 Kiểm theo vị trí</h2><div class="mut">Chọn hoặc quét tem chỗ cần kiểm. Số còn ở xưởng thì đếm theo mã, ở mục “Ở xưởng”.</div><label>Chỗ kiểm</label>${locSelAll('kc-loc',S.lastKc||'')}<div class="btns"><button class="pri" data-act="kc-go">Bắt đầu</button><button data-act="kc-scanloc">📷 Quét tem chỗ</button><button data-act="close">Đóng</button></div>`);return}
   const ids=Object.keys(K.rows),dcm={};S.dc.forEach(x=>dcm[x.id]=x);const n1=ids.filter(i=>K.rows[i].f===1).length,n0=ids.filter(i=>K.rows[i].f===0).length;
   sheet(`<h2>📍 ${esc(vtPath(K.loc))}</h2><div class="mut">${ids.length} kiện · ✓ ${n1} thấy · ✕ ${n0} không thấy · ${ids.length-n1-n0} chưa đánh dấu. Quét tem kiện để đánh dấu thấy; sửa số nếu kiện đã dùng bớt.</div>
   <div class="btns"><button class="pri" data-act="kc-scan">📷 Quét kiện</button><button data-act="kc-all">✓ Tất cả còn lại: thấy</button></div>
@@ -1051,27 +1043,211 @@ function kcForm(){const K=S.kc;
 function kcRead(){const K=S.kc;if(!K)return;document.querySelectorAll('.qi[data-k]').forEach(e=>{const r=K.rows[e.dataset.k];if(r&&String(r.q)!==e.value){r.q=e.value;r.dirty=true;if(r.f===null)r.f=1}})}
 function kcScan(){kcRead();const K=S.kc;scanOpen('Kiểm: '+vtPath(K.loc),c=>{
   if(c.k){const r=K.rows[c.k],x=S.dc.find(y=>y.id===c.k);if(r){r.f=1;r.dirty=true;return{t:c.k+' · '+itemName(x&&x.item)}}
-    if(!x)return{bad:1,t:c.k+': không còn trong sổ kho (đã dùng hết / huỷ?)'};K.rows[c.k]={f:1,q:x.qty,ex:true,dirty:true};return{t:c.k+' · ngoài sổ (sổ: '+(x.status==='xuong'?'ở xưởng':vtPath(x.loc))+')'}}
+    if(!x)return{bad:1,t:c.k+': không còn trong sổ kho (đã dùng hết / huỷ?)'};if(x.status!=='kho')return{bad:1,t:c.k+': app ghi đang ở xưởng, trả về kho trước rồi quét lại'};K.rows[c.k]={f:1,q:fmtV(+x.qty),ex:true,dirty:true};return{t:c.k+' · ngoài sổ (sổ: '+(x.status==='xuong'?'ở xưởng':vtPath(x.loc))+')'}}
   if(c.v)return{bad:1,t:'Đang kiểm '+K.loc+'. Lưu rồi bấm “Chỗ khác”.'};return{bad:1,t:'Không đọc ra mã: '+c.raw}},true,kcForm)}
 async function kcSave(){kcRead();const K=S.kc,dcm={};S.dc.forEach(x=>dcm[x.id]=x);let ids=Object.keys(K.rows);
   const un=ids.filter(i=>K.rows[i].f===null);
   if(un.length&&confirm(un.length+' kiện chưa đánh dấu. Bấm OK để ghi là KHÔNG THẤY; bấm Huỷ để chỉ lưu các kiện đã đánh dấu.'))un.forEach(i=>{K.rows[i].f=0;K.rows[i].dirty=true});
   ids=ids.filter(i=>K.rows[i].f!==null);if(!ids.length){toast('Chưa đánh dấu kiện nào.');return}
-  const L=ids.map(i=>{const r=K.rows[i],x=dcm[i]||{};return{kind:'kien',ref:i,loc:(!r.ex&&x.loc)?x.loc:K.loc,qty:numVN(r.q)>=0?numVN(r.q):'',found:r.f===1}});
-  S.lastKc=K.loc;if(await act('kkSave',{dot:S.kdv,lines:L})){toast('Đã lưu '+L.length+' kiện ở '+vtPath(K.loc)+'.');S.kc=null;kcForm()}}
-/* kiểm theo mã */
-function kmForm(ma,loc){const k=kmBy(ma)||S.kmh[0];if(!k){toast('Chưa có danh mục mã kiểm kê (trang tính MaKiem).');return}
-  const root=kdRoot(S.kdv),ex=kkEffC(root).filter(l=>l.kind==='ma'&&l.ref===k.ma),grp={};S.kmh.forEach(x=>(grp[x.nhom]=grp[x.nhom]||[]).push(x));
-  const f=(id,lb)=>`<div style="flex:1"><label>${esc(lb)}</label><input id="${id}" type="text" inputmode="decimal"></div>`;
-  sheet(`<h2>🔢 Kiểm theo mã</h2><label>Mã hàng</label><select id="km-ma">${Object.keys(grp).map(g=>`<optgroup label="${esc(g)}">${grp[g].map(x=>`<option value="${esc(x.ma)}" ${x.ma===k.ma?'selected':''}>${esc(x.ma)} · ${esc(x.ten)}</option>`).join('')}</optgroup>`).join('')}</select>
-  <label>Chỗ (để kiểm nhiều chỗ thì lưu từng chỗ)</label>${locSelAll('km-loc',loc===undefined?(S.lastKm||''):loc,'— Không ghi chỗ —')}
-  <div style="display:flex;gap:8px">${k.dv2?f('km-2',k.dv2+' (×'+k.he2+')'):''}${k.dv3?f('km-3',k.dv3+' (×'+k.he3+')'):''}${f('km-1',k.dvc+(k.dv2?' lẻ':''))}</div>
-  <div class="card" style="margin-top:10px"><b id="km-t">= 0 ${esc(k.dvc)}</b></div>
-  ${ex.length?`<div class="card"><h2>Đã kiểm mã này</h2>${ex.map(l=>`<div class="row"><div class="t"><div class="n">${esc(l.loc?vtPath(l.loc):'(không ghi chỗ)')}: ${fmtQ(l.qty)} ${esc(k.dvc)}</div><div class="s">${esc(l.raw)} · ${esc(l.by)} ${esc(when(l.ts))}</div></div></div>`).join('')}<div class="mut">Lưu lại cùng chỗ sẽ thay số cũ (lần sau cùng có hiệu lực).</div></div>`:''}
-  <div class="btns"><button class="pri" data-act="km-save">Lưu</button><button data-act="close">Đóng</button></div>`)}
-function kmCalc(){const k=kmBy($('km-ma').value);if(!k)return null;const v=id=>{const e=$(id);return e&&e.value!==''?Math.max(0,numVN(e.value)||0):0};
-  const a2=v('km-2'),a3=v('km-3'),a1=v('km-1'),q=a2*(+k.he2||0)+a3*(+k.he3||0)+a1,raw=[a2?a2+' '+k.dv2:'',a3?a3+' '+k.dv3:'',a1?a1+' '+k.dvc:''].filter(Boolean).join(' + ');
-  const t=$('km-t');if(t)t.textContent='= '+fmtV(q)+' '+k.dvc+(kmBreak(k,q)?' ('+kmBreak(k,q)+')':'');return{k,q,raw}}
+  const L=ids.map(i=>{const r=K.rows[i],x=dcm[i]||{};return{k:'kien',ma:x.item,ref:i,loc:r.ex?K.loc:(x.loc||K.loc),qty:r.f===1?ktR(numVN(r.q)):0,raw:r.f===1?'':'không thấy'}});
+  const sai=L.find(l=>!(l.qty>=0));if(sai){toast('Kiện '+sai.ref+': số chưa đúng.');return}
+  const lech=L.filter(l=>Math.abs(l.qty-(+(dcm[l.ref]||{}).qty||0))>5e-4);
+  if(lech.length){const ly=prompt(lech.length+' kiện lệch với app: '+lech.slice(0,8).map(l=>l.ref).join(', ')+(lech.length>8?'…':'')+'.\nGhi lý do (hoặc bấm Huỷ để đếm lại):');if(!ly||!ly.trim())return;lech.forEach(l=>{l.ly=ly.trim()})}
+  S.lastKc=K.loc;if(await ktPush(L,{})){toast('Đã lưu '+L.length+' kiện ở '+vtPath(K.loc)+'.');S.kc=null;kcForm()}}
+/* ---------- v113: 📋 KIỂM TỒN THỰC TẾ (SQL 09, ghi thẳng Supabase) ----------
+   Mỗi lần đếm = 1 dòng trong sổ x_kt (không xoá được). Tồn chỉ đổi khi A / C.P duyệt, cộng trừ đúng phần lệch lúc đếm.
+   Số đếm và hình lưu trong máy trước (hàng chờ), gửi nền; mất mạng thì tự gửi lại. */
+const KTST={cho:['cho','Chờ duyệt'],khop:['duyet','Khớp'],duyet:['duyet','Đã duyệt'],het:['iot','Hết hàng'],qua:['iot','Cho qua tháng sau'],quacho:['cho','Xin cho qua'],dang:['cho','Đếm dở'],tu:['tra','Đếm lại'],chua:['iot','Chưa kiểm']};
+const KTNH=[['','Tất cả'],['TP','Thành phẩm'],['BTP','BTP'],['HT','Hộp, thùng, bao'],['NVL','NVL']];
+const ktNhom=x=>x.nhom==='TP'||x.nhom==='BTP'?x.nhom:/^(H|TH|B)\./.test(x.ma)?'HT':'NVL';
+const ktXong=x=>['khop','duyet','het','qua'].includes(x.st);
+const ktTen=ma=>String(ma).replace(/^BTP:/,'BTP ');
+const ktR=n=>Math.round((+n||0)*1000)/1000;
+const ktKy=ky=>ky?'tháng '+(+ky.slice(5))+'/'+ky.slice(0,4):'';
+const ktSo=(ma,q)=>{const k=kmBy(ma);return k?qBreak(k,q):fmtQ(q)};
+const ktBy=ma=>((S.kt&&S.kt.ds)||[]).find(x=>x.ma===ma)||null;
+const ktRows=ma=>((S.kt&&S.kt.rows)||[]).filter(r=>r.ma===ma);
+/* gọi máy chủ: luôn đi thẳng Supabase, kể cả máy đang đọc số từ Sheets */
+const ktCall=(a,p)=>SB.rpc('app_act',{a,p:p||{}});
+const ktRid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+async function ktDo(a,p){if(S.ktBan)return null;S.ktBan=1;busy(1);toast('⏳ Đang lưu…');try{return await ktCall(a,Object.assign({_rid:ktRid()},p))||{}}catch(e){ktFail(e);return null}finally{S.ktBan=0;busy(-1)}}
+function ktFail(e){const m=String((e&&e.message)||e);if(/function|DENY|SHEETS|OFF|schema cache/i.test(m))toast('Máy chủ chưa có phần Kiểm tồn: chạy tệp SQL 09 trong Supabase trước.');else toast(ERR[m]||m)}
+function ktCache(){if(S.kt)return;try{const c=JSON.parse(localStorage.getItem('x336kt')||'null');if(c&&S.me&&c.uid===S.me.id)S.kt=c.d}catch(e){}}
+async function ktLoad(force){if(S.ktLd||!canKho()||(!force&&S.ktAt&&Date.now()-S.ktAt<60000))return;S.ktLd=1;S.ktAt=Date.now();
+  try{const d=await ktCall('ktGet',{});S.kt=d;S.ktErr='';try{localStorage.setItem('x336kt',JSON.stringify({uid:S.me.id,d}))}catch(e){}if(d.nhan)refreshBg()}
+  catch(e){const m=String((e&&e.message)||e);S.ktErr=/function|DENY|SHEETS|OFF|schema cache/i.test(m)?'Máy chủ chưa có phần Kiểm tồn: chạy tệp SQL 09 trong Supabase trước.':(ERR[m]||m)}
+  finally{S.ktLd=0}
+  if((S.tab==='kho'&&S.kv==='kk'&&!S.ktOld)||S.tab==='home')ktVe()}
+/* vẽ lại màn chính nhưng giữ ô tìm đang gõ */
+function ktVe(){const a=document.activeElement,q=a&&a.id==='kt-q';if(q&&S.tab==='kho'){ktListVe();return}render()}
+
+/* ---- hàng chờ gửi: số đếm ở localStorage, hình ở IndexedDB ---- */
+const KTIMG={};
+function ktDb(fn){return new Promise(ok=>{try{const r=indexedDB.open('x336kt',1);r.onupgradeneeded=()=>r.result.createObjectStore('a');r.onerror=()=>ok(null);
+  r.onsuccess=()=>{const t=r.result.transaction('a','readwrite'),q=fn(t.objectStore('a'));t.oncomplete=()=>{r.result.close();ok(q&&q.result)};t.onerror=()=>{r.result.close();ok(null)}}}catch(e){ok(null)}})}
+const ktQ=()=>{try{return JSON.parse(localStorage.getItem('x336ktq')||'[]').filter(x=>S.me&&x.uid===S.me.id)}catch(e){return[]}};
+function ktQSet(a){try{const o=JSON.parse(localStorage.getItem('x336ktq')||'[]').filter(x=>!S.me||x.uid!==S.me.id);localStorage.setItem('x336ktq',JSON.stringify(o.concat(a)));return true}catch(e){return false}}
+const ktQUp=(rid,o)=>ktQSet(ktQ().map(x=>x.rid===rid?Object.assign(x,o):x));
+const ktKey=l=>l.k+'|'+l.ma+'|'+(l.ref||'');
+async function ktPush(lines,imgs){const rid=ktRid(),n=Object.values(imgs||{}).reduce((s,a)=>s+a.length,0);
+  if(n){KTIMG[rid]=imgs;await ktDb(s=>s.put(imgs,rid))}
+  if(!ktQSet(ktQ().concat([{rid,uid:S.me.id,ts:Date.now(),lines,n}]))){toast('Máy hết chỗ lưu, chưa ghi được số đếm.');return false}
+  ktSend();return true}
+async function ktSend(){if(S.ktGui||!S.me||!canKho())return;S.ktGui=1;let xong=0;
+  try{for(const it of ktQ()){if(it.err)continue;
+    try{let ids=it.ids;
+      if(!ids){const r=await ktCall('ktSave',{_rid:it.rid,ts:it.ts,lines:it.lines});
+        if(r&&r.dup){const d=await ktCall('ktGet',{all:1});ids=d.rows.filter(x=>+x.ts===it.ts&&x.uid===S.me.id)}else ids=(r&&r.ids)||[];
+        ids=ids.map(x=>[ktKey(x),x.id]);ktQUp(it.rid,{ids});xong++}
+      if(it.n){const im=KTIMG[it.rid]||await ktDb(s=>s.get(it.rid))||{};let da=it.da||0,i=0;
+        for(const [key,id] of ids)for(const img of (im[key]||[])){if(i++<da)continue;await ktCall('ktAnh',{_rid:it.rid+'-'+i,id,img});ktQUp(it.rid,{da:++da})}}
+      ktQSet(ktQ().filter(x=>x.rid!==it.rid));delete KTIMG[it.rid];if(it.n)ktDb(s=>s.delete(it.rid))}
+    catch(e){const m=String((e&&e.message)||e);if(/kết nối|network|Failed|AUTH|JWT|đăng nhập/i.test(m)){S.ktMang=1;clearTimeout(S.ktT);S.ktT=setTimeout(ktSend,20000);break}ktQUp(it.rid,{err:ERR[m]||m})}}
+    if(!ktQ().some(x=>!x.err))S.ktMang=0}
+  finally{S.ktGui=0}
+  if(xong){toast('✓ Đã gửi số đếm.');await ktLoad(true)}else if(S.tab==='kho'&&S.kv==='kk')ktVe()}
+window.addEventListener('online',()=>ktSend());
+
+/* ---- màn chính ---- */
+function rKt(){ktCache();setTimeout(()=>{ktLoad();if(ktQ().some(x=>!x.err))ktSend()},0);
+  const K=S.kt,head='<div class="card"><h2>📋 Kiểm tồn thực tế</h2>';
+  const cu='<button class="big ghost" data-act="kt-cu">🗂 Các đợt kiểm kê cũ</button>';
+  if(!K)return head+(S.ktErr?`<div class="alert warn">${esc(S.ktErr)}</div><div class="btns"><button data-act="kt-re">↻ Thử lại</button></div>`:'<div class="mut">Đang tải…</div>')+'</div>'+cu;
+  const D=K.ds,xong=D.filter(ktXong).length,pc=D.length?Math.round(xong/D.length*100):0,cho=D.filter(x=>x.st==='cho'||x.st==='quacho'||x.xst==='cho').length,can=D.filter(x=>['chua','dang','tu'].includes(x.st)).length;
+  const F=S.ktF||(S.ktF={tt:chu()&&cho?'cho':'can',nh:'',q:''}),q=ktQ(),no=D.filter(x=>x.no&&!ktXong(x)),xg=D.filter(x=>x.xst==='chua').length;
+  const tt=[['can','Cần kiểm',can],['cho','Chờ duyệt',cho],['xong','Đã xong',xong],['xg','Ở xưởng',D.filter(x=>x.xn).length],['all','Tất cả',D.length]];
+  return head+`<div style="display:flex;justify-content:space-between;gap:8px;align-items:baseline"><b>Kỳ ${esc(ktKy(K.ky))}</b><span class="mut">chốt sổ ${esc(dmy(K.cuoi))}</span></div>
+  <div class="bar" role="img" aria-label="Đã xong ${xong} trên ${D.length} mã"><i style="width:${pc}%"></i></div><div class="mut"><b class="num">${xong}/${D.length}</b> mã đã xong · số liệu lúc ${esc(hmOf(K.ts))}</div>
+  ${S.ktErr?`<div class="alert warn" style="margin-top:8px">${esc(S.ktErr)}</div>`:''}
+  <div class="btns" style="display:grid;grid-template-columns:1fr 1fr"><button class="pri" data-act="kt-vt">📍 Theo vị trí</button><button data-act="kt-het">⚫ Hết hàng</button><button data-act="kt-qua">🟡 Cho qua</button><button data-act="kt-xls">📄 Biên bản</button></div></div>`+
+  q.map(x=>`<div class="alert ${x.err?'bad':'warn'}">${x.err?'⚠ Chưa ghi được':x.ids?'⏳ Đang gửi hình':S.ktMang?'📴 Mất mạng, đã giữ trong máy và sẽ tự gửi':'⏳ Đang gửi'}: ${esc([...new Set(x.lines.map(l=>ktTen(l.ma)))].slice(0,4).join(', '))} (${esc(when(x.ts))})${x.err?`<div style="font-weight:400">${esc(x.err)}</div><div class="btns"><button data-act="kt-q-lai" data-id="${esc(x.rid)}">↻ Gửi lại</button><button data-act="kt-q-bo" data-id="${esc(x.rid)}">Bỏ lần đếm này</button></div>`:''}</div>`).join('')+
+  (no.length?`<button class="alert bad" data-act="kt-f" data-k="tt" data-v="no">${bnTg('Kiểm kho')}⏰ Nợ kiểm từ tháng trước: ${no.length} mã, hạn ${esc(dmy(no.map(x=>x.no.han).sort()[0]))}. Bấm để xem</button>`:'')+
+  `<div class="chips" style="margin:0 0 8px;flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px" role="group" aria-label="Lọc theo tình trạng">${tt.map(x=>`<button data-act="kt-f" data-k="tt" data-v="${x[0]}" style="flex:none;white-space:nowrap" class="${F.tt===x[0]?'on':''}" aria-pressed="${F.tt===x[0]}">${x[1]} (${x[2]})</button>`).join('')}</div>
+  <div class="chips" style="margin:0 0 8px;flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px" role="group" aria-label="Lọc theo nhóm hàng">${KTNH.map(x=>`<button style="flex:none;white-space:nowrap" class="chip ${F.nh===x[0]?'on':''}" data-act="kt-f" data-k="nh" data-v="${x[0]}" aria-pressed="${F.nh===x[0]}">${x[1]}</button>`).join('')}</div>
+  <input id="kt-q" type="search" aria-label="Tìm mã hàng" placeholder="🔍 Tìm mã, tên hàng…" value="${esc(F.q)}" style="margin:0 0 10px"><div id="kt-l">${ktList()}</div>`+
+  (chu()?`<div class="card"><h2>🔒 Chốt kiểm tồn ${esc(ktKy(K.ky))}</h2><div class="mut">${S.today<K.cuoi?'Mở từ ngày '+esc(dmy(K.cuoi))+'. ':''}Mã nào cũng phải đã kiểm, xác nhận hết hàng hoặc được cho qua. Chưa chốt thì app chưa cho khóa sổ tháng.${xg?` Còn ${xg} mã chưa đếm phần ở xưởng (không chặn chốt).`:''}</div>
+  <div class="btns"><button class="pri" data-act="kt-chot" ${S.today<K.cuoi||can||cho?'disabled':''}>🔒 Chốt kiểm tồn${can+cho?' (còn '+(can+cho)+' mã)':''}</button></div></div>`:'')+cu}
+const ktListVe=()=>{const e=$('kt-l');if(e)e.innerHTML=ktList()};
+function ktList(){const F=S.ktF,q=F.q.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  const T={can:x=>['chua','dang','tu'].includes(x.st),cho:x=>x.st==='cho'||x.st==='quacho'||x.xst==='cho',xong:ktXong,xg:x=>x.xn,no:x=>x.no&&!ktXong(x),all:()=>1}[F.tt]||(()=>1);
+  const a=S.kt.ds.filter(x=>T(x)&&(!F.nh||ktNhom(x)===F.nh)&&(!q.length||q.every(w=>(x.ma+' '+x.ten).toLowerCase().includes(w))));
+  if(!a.length)return `<div class="card mut">${F.tt==='can'?'✅ Không còn mã nào cần kiểm trong mục này.':F.tt==='cho'?'Không có mã nào chờ duyệt.':'Không có mã nào.'}</div>`;
+  return (F.tt==='cho'?a.map(ktDuyCard):KTNH.slice(1).map(n=>{const g=a.filter(x=>ktNhom(x)===n[0]);return g.length?`<div class="nhh">${n[1]} · ${g.length} mã</div>`+g.map(ktCard).join(''):''})).join('')}
+/* thẻ một mã: App | Đếm | Lệch. Người đếm (không phải A / C.P) chỉ thấy số app sau khi đã đếm */
+function ktCard(x){const s=KTST[x.st]||KTST.chua,dem=x.qty!==undefined&&x.st!=='qua'&&x.st!=='quacho',an=!chu()&&!dem,l=dem?ktR(x.qty-x.so):0,xg=S.ktF.tt==='xg';
+  const r=ktRows(x.ma),anh=r.reduce((t,y)=>t+(+y.anh||0),0),o=(t,v,c)=>`<div style="flex:1;min-width:0"><div class="mut" style="font-size:12.5px">${t}</div><div class="num ${c||''}" style="font-weight:600;overflow-wrap:anywhere">${v}</div></div>`;
+  return `<div class="card" data-act="kt-mo" data-m="${esc(x.ma)}" role="button" tabindex="0"><div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start"><div style="min-width:0"><b>${esc(x.ten)}</b><div class="mut">${esc(ktTen(x.ma))}${x.n?' · '+x.n+' kiện':''}</div></div><span class="st ${s[0]}">${s[1]}${x.st==='dang'?' · còn '+x.thieu:''}</span></div>
+  ${xg?`<div class="mut" style="margin-top:6px">🏭 Đã đưa ra xưởng ${fmtQ(x.xg)} ${esc(x.dv)} (${x.xn} kiện) · ${x.xst==='chua'?'chưa đếm phần còn lại':x.xst==='cho'?'chờ duyệt':'đã đếm'}</div>`:
+  `<div style="display:flex;gap:8px;margin-top:6px">${o('App lúc '+(dem?'đếm':'này'),an?'đếm xong hiện':esc(ktSo(x.ma,dem?x.so:x.ton)),an?'mut':'')}${o('Đếm',dem?esc(ktSo(x.ma,x.qty)):'–')}${o('Lệch',dem?(l?(l>0?'+':'')+fmtQ(l)+' '+esc(x.dv):'0'):'–',l?'no':dem?'ok':'')}</div>`}
+  ${x.ts?`<div class="mut" style="margin-top:4px">${esc(when(x.ts))} · ${esc(x.by||'')}${anh?' · 📷 '+anh:''}${(x.st==='duyet'&&l)?' · tồn hiện tại '+esc(ktSo(x.ma,x.ton)):''}</div>`:''}
+  ${x.st==='tu'?`<div class="no" style="margin-top:4px">A / C.P trả lại${x.tu?': '+esc(x.tu):''}. Đếm lại mã này.</div>`:''}${x.no&&!ktXong(x)?`<div class="no" style="margin-top:4px">⏰ Nợ kiểm từ ${esc(ktKy(x.no.ky))}, hạn ${esc(dmy(x.no.han))}</div>`:''}</div>`}
+const ktCho=ma=>ktRows(ma).filter(r=>r.st==='cho');
+function ktDong(r,dv){const l=ktR(r.qty-r.so);return `<div class="row"><div class="t"><div class="n">${r.k==='kien'?'Kiện '+esc(r.ref):r.k==='xuong'?'🏭 Còn ở xưởng':r.k==='roi'?'Hàng rời':r.k==='qua'?'Xin cho qua tháng sau, hạn '+esc(dmy(r.han)):'Cả mã'}${r.k==='qua'?'':`: <span class="num">${fmtQ(r.so)} → ${fmtQ(r.qty)}</span> <span class="num ${l?'no':'ok'}">(${l>0?'+':''}${fmtQ(l)} ${esc(dv)})</span>`}</div>
+  <div class="s">${esc(when(r.ts))} · ${esc(r.by)}${r.raw?' · '+esc(r.raw):''}${r.loc&&r.k==='kien'?' · '+esc(vtPath(r.loc)||r.loc):''}</div>${r.ly?`<div class="s">Lý do: ${esc(r.ly)}</div>`:r.k!=='qua'&&l&&r.st==='cho'&&r.k!=='xuong'?'<div class="s no">Chưa ghi lý do</div>':''}
+  ${r.ps?`<div class="s" style="color:var(--warn)">⚠ Sau lúc đếm app ghi thêm ${r.ps>0?'+':''}${fmtQ(r.ps)} ${esc(dv)}. Nếu hàng đó đã có mặt lúc đếm thì bấm Trả lại để đếm lại.</div>`:''}</div>${+r.anh?`<button class="chip" data-act="kt-anh" data-id="${esc(r.id)}">📷 ${r.anh}</button>`:''}</div>`}
+/* thẻ chờ duyệt: thấy ngay tồn trước → sau khi duyệt */
+function ktDuyCard(x){const R=ktCho(x.ma),d=ktR(R.filter(r=>r.k==='ma'||r.k==='kien'||r.k==='roi').reduce((s,r)=>s+r.qty-r.so,0));
+  return `<div class="card"><div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start"><div><b>${esc(x.ten)}</b><div class="mut">${esc(ktTen(x.ma))}</div></div><span class="st cho">Chờ duyệt</span></div>
+  ${d?`<div style="margin:8px 0;padding:8px 10px;background:var(--soft);border-radius:8px">Tồn app <b class="num">${esc(ktSo(x.ma,x.ton))}</b> → sau duyệt <b class="num ${x.ton+d<0?'no':''}">${esc(ktSo(x.ma,ktR(x.ton+d)))}</b></div>`:''}
+  ${R.map(r=>ktDong(r,x.dv)).join('')}<div class="btns">${chu()?`<button class="pri" data-act="kt-ok" data-m="${esc(x.ma)}">✅ Duyệt</button><button class="del" data-act="kt-no" data-m="${esc(x.ma)}">↩ Trả lại</button>`:''}<button data-act="kt-mo" data-m="${esc(x.ma)}">Mở mã</button></div></div>`}
+
+/* ---- phiếu đếm một mã ---- */
+const ktKien=ma=>S.dc.filter(d=>d.item===ma&&d.status==='kho').sort((a,b)=>a.id<b.id?-1:1);
+function ktMo(ma){ktCache();const x=ktBy(ma);if(!x){if(!S.kt){toast('Đang tải danh sách kiểm tồn…');ktLoad(true).then(()=>{if(ktBy(ma))ktMo(ma)});return}toast('Không có mã '+ma+' trong danh sách kiểm tồn.');return}
+  const ks=ktKien(ma),last={};ktRows(ma).forEach(r=>{if(r.k==='kien'&&r.st!=='tu')last[r.ref]=r});
+  S.ktf={ma,mode:ks.length&&x.dv==='kg'?'kien':'ma',u:{},roi:'',xg:'',ly:'',imgs:{},k:{},hoi:0,ls:null};ks.forEach(d=>{const r=last[d.id];S.ktf.k[d.id]={f:null,q:fmtV(+d.qty),da:r?r.ts:0}});ktForm()}
+function ktDoc(){const F=S.ktf;if(!F)return;document.querySelectorAll('#sheet [data-ktu]').forEach(e=>{F.u[e.dataset.ktu]=e.value});['roi','xg','ly'].forEach(i=>{const e=$('kt-'+i);if(e)F[i]=e.value});
+  document.querySelectorAll('#sheet [data-ktk]').forEach(e=>{const r=F.k[e.dataset.ktk];if(r&&r.q!==e.value){r.q=e.value;if(r.f===null)r.f=1;F.hoi=0}})}
+const ktUnits=ma=>{const k=kmBy(ma);return k?kmUnits(k):[[(ktBy(ma)||{}).dv||'',1]]};
+function ktTong(){const F=S.ktf;let q=0,co=false,sai=false;const raw=[];ktUnits(F.ma).forEach((u,i)=>{const v=F.u[i];if(v===undefined||String(v).trim()==='')return;const n=numVN(v);if(!(n>=0)){sai=true;return}co=true;q+=n*u[1];if(n)raw.push(fmtV(n)+' '+u[0])});return{q:ktR(q),co,sai,raw:raw.join(' + ')}}
+const ktAnhO=key=>{const a=(S.ktf.imgs[key]||[]);return a.map((d,i)=>`<div style="position:relative"><img src="${d}" alt="Hình ${i+1}" style="width:72px;height:72px;object-fit:cover;border-radius:8px"><button class="chip" data-act="kt-anh-bo" data-k="${esc(key)}" data-i="${i}" aria-label="Bỏ hình ${i+1}" style="position:absolute;top:0;right:0;min-width:44px;min-height:44px">✕</button></div>`).join('')};
+const ktChup=(key,lb)=>`<label class="chip" style="display:inline-flex;align-items:center;justify-content:center;min-height:44px;min-width:44px;margin:0;cursor:pointer">📷${lb?'&nbsp;'+lb:''}<input type="file" data-ktimg="${esc(key)}" accept="image/*" capture="environment" aria-label="Chụp hình" style="position:absolute;width:1px;height:1px;min-height:0;opacity:0"></label>`;
+function ktForm(){const sc=S.ktfM===S.ktf?$('sheet').scrollTop:0;S.ktfM=S.ktf;const F=S.ktf,x=ktBy(F.ma)||{},ks=Object.keys(F.k),btp=x.nhom==='BTP'&&ql()?btpDe().filter(y=>y.ma===F.ma):[],kmain='ma|'+F.ma+'|';
+  const cho=ktCho(F.ma),n1=ks.filter(i=>F.k[i].f===1).length,n0=ks.filter(i=>F.k[i].f===0).length,canRoi=Math.abs(x.roi||0)>5e-4;
+  sheet(`<h2>${esc(x.ten||F.ma)}</h2><div class="mut">${esc(ktTen(F.ma))} · kỳ ${esc(ktKy(S.kt.ky))}</div>
+  ${btp.length?`<div class="alert warn" style="margin-top:8px">⚠ Còn ${btp.length} dòng BTP máy của mã này chưa nhập kho (${fmtN(btp.reduce((s,y)=>s+y.rem,0))} bịch). Nhập xong rồi hãy đếm.</div>`:''}
+  ${cho.length?`<div class="card" style="margin-top:8px"><b>Đang chờ duyệt</b>${cho.map(r=>ktDong(r,x.dv)).join('')}<div class="mut">Lưu số mới sẽ thay số này, dòng cũ vẫn giữ trong lịch sử.</div></div>`:''}
+  ${ks.length?`<div class="tabs" style="margin-top:10px"><button data-act="kt-mode" data-v="ma" class="${F.mode==='ma'?'on':''}" aria-pressed="${F.mode==='ma'}">Đếm tổng số</button><button data-act="kt-mode" data-v="kien" class="${F.mode==='kien'?'on':''}" aria-pressed="${F.mode==='kien'}">Từng kiện (${ks.length})</button></div>`:''}
+  ${F.mode==='ma'?`<div style="display:flex;gap:8px">${ktUnits(F.ma).map((u,i)=>`<div style="flex:1"><label for="kt-u${i}">${esc(u[0]||'Số lượng')}${u[1]>1?' (×'+fmtN(u[1])+')':''}</label><input id="kt-u${i}" data-ktu="${i}" inputmode="decimal" autocomplete="off" value="${esc(F.u[i]||'')}"></div>`).join('')}</div>
+   <div class="mut" style="margin-top:6px"><b id="kt-t" class="num"></b> · không có hàng thì ghi 0</div>
+   <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;align-items:center">${ktChup(kmain,'Chụp hình')}${ktAnhO(kmain)}</div>`:
+  `<div class="mut">✓ ${n1} thấy · ✕ ${n0} không thấy · ${ks.length-n1-n0} chưa đánh dấu. Kiện nào còn khác số thì sửa số.</div>
+   <div class="btns"><button class="pri" data-act="kt-quet">📷 Quét tem kiện</button><button data-act="kt-het-kien">✓ Còn lại: đều thấy</button></div>
+   ${ks.map(id=>{const r=F.k[id],d=S.dc.find(y=>y.id===id)||{},key='kien|'+F.ma+'|'+id;return `<div class="row" style="flex-wrap:wrap"><div class="t" style="min-width:110px"><div class="n kid">${esc(id)}</div><div class="s">${esc(vtPath(d.loc)||'')}${r.da?' · đã đếm '+esc(when(r.da)):''}</div></div>
+    <input class="qi" data-ktk="${esc(id)}" inputmode="decimal" aria-label="Số lượng kiện ${esc(id)}" value="${esc(r.q)}"><button class="tri ${r.f===1?'on':''}" data-act="kt-k" data-id="${esc(id)}" data-v="1" aria-label="Thấy kiện ${esc(id)}" aria-pressed="${r.f===1}">✓</button><button class="tri x ${r.f===0?'on':''}" data-act="kt-k" data-id="${esc(id)}" data-v="0" aria-label="Không thấy kiện ${esc(id)}" aria-pressed="${r.f===0}">✕</button>${ktChup(key,'')}${ktAnhO(key)}</div>`}).join('')}
+   <label for="kt-roi">Hàng rời ngoài các kiện trên (${esc(x.dv||'')})${canRoi?'':' · không có thì để trống'}</label><input id="kt-roi" inputmode="decimal" value="${esc(F.roi)}">${canRoi?'<div class="mut">App đang có hàng rời của mã này, cần ghi số (không có thì ghi 0).</div>':''}`}
+  ${x.xn?`<label for="kt-xg">🏭 Còn ở xưởng (${esc(x.dv||'')})</label><input id="kt-xg" inputmode="decimal" value="${esc(F.xg)}" placeholder="để trống nếu chưa đếm"><div class="mut">Đã đưa ra xưởng ${fmtQ(x.xg)} ${esc(x.dv||'')} (${x.xn} kiện). Ghi số cân hoặc ước lượng còn lại. Số này không cộng vào tồn kho.</div><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">${ktChup('xuong|'+F.ma+'|','Chụp ở xưởng')}${ktAnhO('xuong|'+F.ma+'|')}</div>`:''}
+  ${F.hoi?`<div class="alert warn" style="margin-top:12px" role="status">Lệch so với app:${F.hoi.map(h=>`<div style="font-weight:500">${esc(h.t)}: app ${fmtQ(h.so)}, đếm ${fmtQ(h.q)}, lệch <b>${h.q-h.so>0?'+':''}${fmtQ(ktR(h.q-h.so))}</b></div>`).join('')}<div style="font-weight:500">Đếm lại, hoặc ghi lý do rồi bấm Gửi duyệt.</div></div><label for="kt-ly">Lý do lệch</label><input id="kt-ly" value="${esc(F.ly)}" placeholder="vd: đóng hộp ngày 19 quên ghi">`:''}
+  <div class="btns"><button class="pri" data-act="kt-luu">${F.hoi?'Gửi duyệt':'Lưu'}</button><button data-act="kt-ls" data-m="${esc(F.ma)}">🕘 Lịch sử</button><button data-act="close">Đóng</button></div>`);$('sheet').scrollTop=sc;ktTinh()}
+function ktTinh(){const e=$('kt-t');if(!e||!S.ktf)return;const t=ktTong();e.textContent=t.sai?'Số chưa đúng':'= '+(t.co?ktSo(S.ktf.ma,t.q)+(t.raw&&ktUnits(S.ktf.ma).length>1?' ('+fmtQ(t.q)+' '+((ktBy(S.ktf.ma)||{}).dv||'')+')':''):'…')}
+async function ktLuu(){ktDoc();const F=S.ktf,x=ktBy(F.ma)||{},L=[],so=[],ma=F.ma,ks=S.dc.filter(d=>d.item===ma&&d.status==='kho');
+  const roi=roiTon(ma)||0,tong=ktR(ks.reduce((s,d)=>s+(+d.qty||0),0)+roi);
+  if(F.mode==='ma'){const t=ktTong();if(t.sai){toast('Có số chưa đúng, xem lại.');return}if(t.co){L.push({k:'ma',ma,qty:t.q,raw:t.raw});so.push({t:'Trong kho',so:tong,q:t.q})}}
+  else{for(const id of Object.keys(F.k)){const r=F.k[id];if(r.f===null)continue;const q=r.f===0?0:numVN(r.q),d=ks.find(y=>y.id===id);if(!(q>=0)){toast('Kiện '+id+': số chưa đúng.');return}
+      L.push({k:'kien',ma,ref:id,qty:ktR(q),raw:r.f===0?'không thấy':''});so.push({t:'Kiện '+id,so:d?ktR(d.qty):0,q:ktR(q)})}
+    if(F.roi.trim()!==''){const q=numVN(F.roi);if(!(q>=0)){toast('Số hàng rời chưa đúng.');return}L.push({k:'roi',ma,qty:ktR(q),raw:'hàng rời'});so.push({t:'Hàng rời',so:ktR(roi),q:ktR(q)})}}
+  if(x.xn&&F.xg.trim()!==''){const q=numVN(F.xg);if(!(q>=0)){toast('Số còn ở xưởng chưa đúng.');return}if(q>x.xg+1e-3){toast('Số còn ở xưởng nhiều hơn số đã đưa ra ('+fmtQ(x.xg)+').');return}L.push({k:'xuong',ma,qty:ktR(q)})}
+  if(!L.length){toast(F.mode==='kien'?'Đánh dấu ✓ hoặc ✕ cho kiện đã đếm.':'Ghi số đếm được. Không có hàng thì ghi 0.');return}
+  const lech=so.filter(h=>Math.abs(h.q-h.so)>5e-4);
+  if(lech.length&&!F.ly.trim()){const lan1=!F.hoi;F.hoi=lech;ktForm();const e=$('kt-ly');if(e){e.scrollIntoView({block:'center'});if(!lan1)e.focus()}if(!lan1)toast('Cần ghi lý do lệch.');return}
+  if(lech.length)L.forEach(l=>{if(l.k!=='xuong')l.ly=F.ly.trim()});
+  const keys=new Set(L.map(ktKey)),im={};Object.keys(F.imgs).forEach(k=>{if(!F.imgs[k].length)return;const kk=keys.has(k)?k:ktKey(L[0]);im[kk]=(im[kk]||[]).concat(F.imgs[k])});
+  if(await ktPush(L,im)){S.ktf=null;closeSheet();toast(lech.length?'Đã lưu, chờ A / C.P duyệt.':'Đã lưu, khớp với app.');if(S.tab==='kho'&&S.kv==='kk')render()}}
+async function ktLs(ma){sheet(`<h2>🕘 Lịch sử kiểm · ${esc(ktTen(ma))}</h2><div class="mut">Đang tải…</div>`);let a;try{a=await ktCall('ktLs',{ma})}catch(e){ktFail(e);closeSheet();return}
+  const x=ktBy(ma)||{},T=Object.assign({thay:['iot','Đã thay']},KTST,{tu:['tra','Bị trả lại']});
+  sheet(`<h2>🕘 Lịch sử kiểm</h2><div class="mut">${esc(x.ten||'')} · ${esc(ktTen(ma))}. Dòng cũ luôn được giữ, không ai xoá được.</div>${a.length?a.map(r=>{r.ts=r.tsg;const s=T[r.st]||['iot',r.st];return `<div class="card" style="margin-top:8px${r.st==='thay'?';opacity:.75':''}"><div style="display:flex;justify-content:space-between"><span class="mut">Kỳ ${esc(ktKy(r.ky))}</span><span class="st ${s[0]}">${s[1]}</span></div>${ktDong(r,x.dv||'')}${r.dby?`<div class="mut">${r.st==='tu'?'Trả lại':'Duyệt'}: ${esc(r.dby)} · ${esc(when(r.dts))}${r.dly?' · '+esc(r.dly):''}${r.truoc!=null&&r.k!=='qua'?` · tồn ${fmtQ(r.truoc)} → ${fmtQ(r.sau)}`:''}</div>`:''}</div>`}).join(''):'<div class="card mut">Mã này chưa có lần kiểm nào.</div>'}<div class="btns"><button class="pri" data-act="kt-mo" data-m="${esc(ma)}">Đếm mã này</button><button data-act="close">Đóng</button></div>`)}
+async function ktAnh(id){sheet('<h2>📷 Hình lúc đếm</h2><div class="mut">Đang tải hình…</div>');let a;try{a=await ktCall('ktAnhXem',{id})}catch(e){ktFail(e);closeSheet();return}
+  sheet(`<h2>📷 Hình lúc đếm</h2>${a.map(x=>`<div class="mut">${esc(x.by)} · ${esc(when(x.ts))}</div><img src="${x.img}" alt="Hình lúc đếm" style="width:100%;border-radius:8px;margin:4px 0 10px">`).join('')||'<div class="mut">Chưa có hình (có thể máy người đếm đang gửi).</div>'}<div class="btns"><button data-act="close">Đóng</button></div>`)}
+/* chọn nhiều mã: hết hàng / cho qua tháng sau */
+function ktChon(loai){const D=S.kt.ds.filter(x=>['chua','tu','dang'].includes(x.st)),a=loai==='het'?D.filter(x=>!x.n&&Math.abs(x.ton)<5e-4):D.filter(x=>!x.bb&&!x.no),ke=addD(S.kt.cuoi,10);
+  sheet(`<h2>${loai==='het'?'⚫ Xác nhận hết hàng':'🟡 Cho qua tháng sau'}</h2><div class="mut">${loai==='het'?'Các mã app đang ghi 0. Ra kho nhìn thật sự không có thì tick. Mã nào còn hàng thì bấm vào mã để đếm.':'Mã chưa kiểm kịp. Tháng này tạm lấy số trên app, ghi rõ "chưa kiểm thực tế". Thành phẩm, BTP, thun, hộp AK4L và mã đã cho qua tháng trước thì phải đếm.'}</div>
+  ${loai==='qua'?`<label for="kt-ly2">Lý do</label><input id="kt-ly2" placeholder="vd: hàng ít dùng, để trên kệ cao"><label for="kt-han">Hạn kiểm</label><input id="kt-han" type="date" value="${esc(ke)}" min="${esc(addD(S.kt.cuoi,1))}">`:''}
+  ${a.length?`<label class="ck"><input type="checkbox" id="kt-ca"><b>Chọn tất cả (${a.length} mã)</b></label>${a.map(x=>`<label class="ck" style="border-top:1px solid var(--line)"><input type="checkbox" class="kt-c" value="${esc(x.ma)}"><span>${esc(x.ten)}<span class="mut" style="display:block">${esc(ktTen(x.ma))}${loai==='qua'&&chu()?' · app '+esc(ktSo(x.ma,x.ton)):''}</span></span></label>`).join('')}`:'<div class="card mut" style="margin-top:8px">Không có mã nào.</div>'}
+  <div class="btns">${a.length?`<button class="pri" data-act="kt-chon-ok" data-v="${loai}">${loai==='het'?'Xác nhận hết hàng':chu()?'Cho qua':'Gửi A / C.P duyệt'}</button>`:''}<button data-act="close">Đóng</button></div>`)}
+/* biên bản Excel: tổng hợp từng mã + mọi lần đếm (cả dòng đã thay) */
+async function ktXls(ky){if(!window.XLSX&&!(await loadJs(LIB.xlsx))){toast('Không tải được bộ tạo Excel (cần mạng).');return}
+  toast('Đang tạo biên bản…');let d;try{d=await ktCall('ktGet',Object.assign({all:1},ky?{ky}:{}))}catch(e){ktFail(e);return}
+  const T=st=>(KTST[st]||['','Đã thay'])[1],n=v=>v==null?'':ktR(v),R={};d.rows.forEach(r=>{(R[r.ma]=R[r.ma]||[]).push(r)});
+  const A=[['BIÊN BẢN KIỂM TỒN '+ktKy(d.ky).toUpperCase()],['Xuất lúc',when(d.ts)],[],['Nhóm','Mã','Tên','ĐVT','Tồn app lúc đếm','Số đếm','Lệch','Tồn hiện tại','Tình trạng','Ngày giờ đếm','Người đếm','Lý do','Người duyệt','Ngày giờ duyệt','Còn ở xưởng (đếm)']];
+  d.ds.forEach(x=>{const r=(R[x.ma]||[]).filter(y=>y.st!=='thay'&&y.k!=='xuong').slice(-1)[0]||{},w=(R[x.ma]||[]).filter(y=>y.st!=='thay'&&y.st!=='tu'&&y.k==='xuong').slice(-1)[0],q=x.st==='qua'||x.st==='quacho';
+    A.push([KTNH.find(g=>g[0]===ktNhom(x))[1],x.ma,x.ten,x.dv,n(x.so),q?'chưa kiểm thực tế':n(x.qty),q||x.qty==null?'':ktR(x.qty-x.so),n(x.ton),T(x.st),x.ts?when(x.ts):'',x.by||'',r.ly||'',r.dby||'',r.dts?when(r.dts):'',w?n(w.qty):''])});
+  const B=[['Mã','Loại đếm','Kiện','Tồn app lúc đếm','Số đếm','Lệch','Quy cách','Ngày giờ đếm','Người đếm','Lý do','Tình trạng','Người duyệt','Ngày giờ duyệt','Ghi chú duyệt','Số hình']];
+  d.rows.forEach(r=>B.push([r.ma,{ma:'Cả mã',kien:'Từng kiện',roi:'Hàng rời',xuong:'Còn ở xưởng',qua:'Cho qua'}[r.k],r.ref,n(r.so),n(r.qty),ktR(r.qty-r.so),r.raw,when(r.ts),r.by,r.ly,r.st==='thay'?'Đã thay':r.st==='tu'?'Bị trả lại':T(r.st),r.dby,r.dts?when(r.dts):'',r.dly,+r.anh||0]));
+  const w=XLSX.utils.book_new(),a=XLSX.utils.aoa_to_sheet(A),b=XLSX.utils.aoa_to_sheet(B);a['!cols']=[16,20,30,7,14,14,10,13,18,13,20,30,20,14,14].map(c=>({wch:c}));b['!cols']=[20,13,14,14,10,10,20,13,20,30,12,20,14,24,8].map(c=>({wch:c}));
+  XLSX.utils.book_append_sheet(w,a,'Tổng hợp');XLSX.utils.book_append_sheet(w,b,'Từng lần đếm');XLSX.writeFile(w,'Bien-ban-kiem-ton-'+d.ky+'.xlsx')}
+function ktXlsMo(){const k=S.kt.kys||[];if(!k.length){ktXls();return}sheet(`<h2>📄 Biên bản Excel</h2><div class="btns" style="flex-direction:column"><button class="pri" data-act="kt-xls-go" data-v="">Kỳ đang kiểm (${esc(ktKy(S.kt.ky))})</button>${k.map(y=>`<button data-act="kt-xls-go" data-v="${esc(y)}">Đã chốt ${esc(ktKy(y))}</button>`).join('')}<button data-act="close">Đóng</button></div>`)}
+/* nhắc ở trang chủ */
+function ktBan(){if(!canKho())return '';ktCache();if(!S.ktAt||Date.now()-S.ktAt>(chu()?90000:300000))setTimeout(()=>ktLoad(true),0);
+  if(ktQ().length)setTimeout(ktSend,0);const K=S.kt;if(!K||!K.ds)return '';let h='';const cho=K.ds.filter(x=>x.st==='cho'||x.st==='quacho'||x.xst==='cho').length,no=K.ds.filter(x=>x.no&&!ktXong(x)),con=K.ds.filter(x=>!ktXong(x)).length;
+  const b=(c,v,t)=>`<button class="alert ${c}" data-act="kt-home" data-v="${v}">${bnTg('Kiểm kho')}${t}</button>`;
+  if(chu()&&cho)h+=b('t-dy','cho',`✅ ${cho} mã kiểm tồn chờ duyệt điều chỉnh`);if(no.length)h+=b('t-ks','no',`⏰ Nợ kiểm từ tháng trước ${no.length} mã, hạn ${esc(dmy(no.map(x=>x.no.han).sort()[0]))}`);
+  if(con&&S.today>=addD(K.cuoi,-7))h+=b('t-ks','can',`📋 Kiểm tồn ${esc(ktKy(K.ky))}: còn ${con}/${K.ds.length} mã chưa xong, chốt sổ ${esc(dmy(K.cuoi))}`);return h}
+const ktVao=v=>{S.ktOld=0;S.tab='kho';S.kv='kk';S.kdv='';S.ktF={tt:v||'can',nh:'',q:''};closeSheet();render();window.scrollTo(0,0)};
+document.addEventListener('input',e=>{const t=e.target;if(t.id==='kt-q'){S.ktF.q=t.value;ktListVe()}else if(t.dataset&&t.dataset.ktu!==undefined&&S.ktf){S.ktf.u[t.dataset.ktu]=t.value;S.ktf.hoi=0;ktTinh()}});
+document.addEventListener('change',async e=>{const t=e.target;if(t.id==='kt-ca'){document.querySelectorAll('.kt-c').forEach(c=>{c.checked=t.checked});return}
+  if(!t.dataset||t.dataset.ktimg===undefined||!S.ktf)return;const k=t.dataset.ktimg,fs=[...(t.files||[])];if(!fs.length)return;ktDoc();const F=S.ktf,a=F.imgs[k]=F.imgs[k]||[];
+  for(const f of fs){if(a.length>=6){toast('Tối đa 6 hình mỗi lần đếm.');break}try{a.push(await imgSmall(f,1100,.65))}catch(x){toast('Không mở được hình này.')}}if(S.ktf===F){ktDoc();ktForm()}});
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-act^="kt-"]');if(!b)return;const a=b.dataset.act,D=b.dataset;
+  if(a==='kt-home'){ktVao(D.v);return}if(a==='kt-nhom'){ktVao('can');S.ktF.nh=D.v;render();return}
+  if(a==='kt-re'){S.ktErr='';render();ktLoad(true);return}if(a==='kt-cu'){S.ktOld=1;S.kdv='';render();window.scrollTo(0,0);return}if(a==='kt-moi'){S.ktOld=0;render();return}
+  if(a==='kt-f'){S.ktF[D.k]=D.v;render();return}if(a==='kt-mo'){ktMo(D.m);return}if(a==='kt-ls'){ktLs(D.m);return}if(a==='kt-anh'){ktAnh(D.id);return}
+  if(a==='kt-mode'){ktDoc();S.ktf.mode=D.v;S.ktf.hoi=0;ktForm();return}
+  if(a==='kt-k'){ktDoc();const r=S.ktf.k[D.id];r.f=r.f===+D.v?null:+D.v;S.ktf.hoi=0;ktForm();return}
+  if(a==='kt-het-kien'){ktDoc();Object.values(S.ktf.k).forEach(r=>{if(r.f===null)r.f=1});ktForm();return}
+  if(a==='kt-quet'){ktDoc();const F=S.ktf;scanOpen('Kiểm: '+ktTen(F.ma),c=>{const r=c.k&&F.k[c.k];if(r){r.f=1;return{t:c.k+' ✓'}}const d=c.k&&S.dc.find(y=>y.id===c.k);return{bad:1,t:(c.k||c.raw)+(d?(d.item!==F.ma?': là mã '+d.item:': app ghi đang ở xưởng, trả về kho trước'):': không còn trong sổ kho')}},true,ktForm);return}
+  if(a==='kt-anh-bo'){ktDoc();S.ktf.imgs[D.k].splice(+D.i,1);ktForm();return}
+  if(a==='kt-luu'){b.disabled=true;try{await ktLuu()}finally{b.disabled=false}return}
+  if(a==='kt-q-lai'){ktQUp(D.id,{err:''});render();ktSend();return}
+  if(a==='kt-q-bo'){if(!confirm('Bỏ lần đếm này? Số chưa ghi lên máy chủ sẽ mất.'))return;ktQSet(ktQ().filter(x=>x.rid!==D.id));ktDb(s=>s.delete(D.id));render();return}
+  if(a==='kt-vt'){S.kc=null;kcForm();return}if(a==='kt-het'||a==='kt-qua'){ktChon(a.slice(3));return}if(a==='kt-xls'){ktXlsMo();return}if(a==='kt-xls-go'){closeSheet();ktXls(D.v);return}
+  if(a==='kt-chon-ok'){const mas=[...document.querySelectorAll('.kt-c:checked')].map(c=>c.value);if(!mas.length){toast('Chưa chọn mã nào.');return}let p={mas};
+    if(D.v==='qua'){p.ly=$('kt-ly2').value.trim();p.han=$('kt-han').value;if(!p.ly||!p.han){toast('Ghi lý do và hạn kiểm.');return}}
+    if(await ktDo(D.v==='het'?'ktHet':'ktQua',p)){closeSheet();toast('Đã ghi '+mas.length+' mã.');ktLoad(true)}return}
+  if((a==='kt-ok'||a==='kt-no')&&chu()){const R=ktCho(D.m);if(!R.length)return;const ok=a==='kt-ok';let ly='';
+    if(ok){if(!confirm('Duyệt '+ktTen(D.m)+'? '+(R.some(r=>r.k!=='qua'&&r.k!=='xuong')?'Tồn trên app sẽ đổi theo số đếm.':'')))return}else{ly=prompt('Lý do trả lại (người đếm sẽ thấy):');if(ly===null)return}
+    b.disabled=true;const r=await ktDo('ktDuyet',{ids:R.map(x=>x.id),ok:ok?1:0,ly:ly||''});if(r)toast(ok?'✅ Đã duyệt.':'Đã trả lại để đếm lại.');b.disabled=false;ktLoad(true);if(r&&ok)refreshBg();return}
+  if(a==='kt-chot'&&chu()){const K=S.kt;if(!confirm('Chốt kiểm tồn '+ktKy(K.ky)+'?\nTồn cuối tháng được giữ lại làm mốc. Sau đó không ghi thêm hàng rời lùi ngày vào tháng này được.'))return;
+    if(await ktDo('ktChot',{ym:K.ky})){toast('🔒 Đã chốt kiểm tồn '+ktKy(K.ky)+'. Sang đầu tháng thì khóa sổ ở trang chủ.');ktLoad(true);refreshBg()}}});
 
 /* ---- hao hụt (chỉ Giám đốc) ---- */
 /* v85: 📉 hao hụt theo MÃ NVL – định mức trang DinhMucMa, giữa 2 đợt kiểm kê đã chốt; tự mở khi chốt kiểm kê và trước khi khóa sổ tháng */
@@ -1402,9 +1578,9 @@ async function duyetGo(){
   if(await act('duyet',{k:'dm',date:S.d,ids:b,kq:'duyet'}))toast('Đã xác nhận '+b.length+' dòng.');
 }
 /* nhật ký */
-const AT={doima:'đổi mã kiện',slmasp:'chọn mã hàng cho số đếm máy',guianh:'gửi ảnh chứng từ',themsl:'nhập sản lượng',suasl:'sửa sản lượng',xoasl:'xoá sản lượng',themdm:'ghi dừng máy',suadm:'sửa dừng máy',xoadm:'xoá dừng máy',themkh:'lập kế hoạch',suakh:'sửa kế hoạch',xoakh:'xoá kế hoạch',duyet:'duyệt',tralai:'trả lại',vaoca:'vào ca',raca:'ra ca',themnd:'thêm người dùng',suand:'sửa người dùng',resetma:'xoá mã của',vitrixuong:'đặt vị trí xưởng',hoantac:'hoàn tác',themkien:'nhập kho',chuyenkien:'chuyển kiện',xuatkien:'xuất kho ra xưởng',trakien:'trả kiện về kho',hetkien:'ghi dùng hết',khongthay:'báo không thấy kiện',dathay:'báo đã thấy kiện',themvt:'thêm vị trí',suavt:'sửa vị trí',themphieu:'lập phiếu nhập',huyphieu:'huỷ phiếu nhập',xephang:'xếp hàng',modot:'mở đợt kiểm kê',chotdot:'chốt đợt kiểm kê',kiemke:'ghi kiểm kê',napgoc:'nạp tồn gốc',xuatsx:'xuất kho vào SX',huypx:'huỷ phiếu xuất SX',roinhap:'nhập hàng rời',roixuat:'xuất hàng rời',roidem:'kiểm lại tồn',roihuy:'huỷ dòng hàng rời'};
+const AT={doima:'đổi mã kiện',slmasp:'chọn mã hàng cho số đếm máy',guianh:'gửi ảnh chứng từ',themsl:'nhập sản lượng',suasl:'sửa sản lượng',xoasl:'xoá sản lượng',themdm:'ghi dừng máy',suadm:'sửa dừng máy',xoadm:'xoá dừng máy',themkh:'lập kế hoạch',suakh:'sửa kế hoạch',xoakh:'xoá kế hoạch',duyet:'duyệt',tralai:'trả lại',vaoca:'vào ca',raca:'ra ca',themnd:'thêm người dùng',suand:'sửa người dùng',resetma:'xoá mã của',vitrixuong:'đặt vị trí xưởng',hoantac:'hoàn tác',themkien:'nhập kho',chuyenkien:'chuyển kiện',xuatkien:'xuất kho ra xưởng',trakien:'trả kiện về kho',hetkien:'ghi dùng hết',khongthay:'báo không thấy kiện',dathay:'báo đã thấy kiện',themvt:'thêm vị trí',suavt:'sửa vị trí',themphieu:'lập phiếu nhập',huyphieu:'huỷ phiếu nhập',xephang:'xếp hàng',modot:'mở đợt kiểm kê',chotdot:'chốt đợt kiểm kê',kiemke:'ghi kiểm kê',napgoc:'nạp tồn gốc',xuatsx:'xuất kho vào SX',huypx:'huỷ phiếu xuất SX',roinhap:'nhập hàng rời',roixuat:'xuất hàng rời',roidem:'kiểm lại tồn',roihuy:'huỷ dòng hàng rời',kiemton:'ghi số kiểm tồn',ktduyet:'duyệt kiểm tồn',kttra:'trả lại số kiểm tồn',ktqua:'cho qua kiểm tồn',ktchot:'chốt kiểm tồn tháng'};
 /* ---- v72: màn "Ai đã sửa gì hôm nay" + người đang online (chỉ giám đốc) ---- */
-const NK_KHO=new Set(['doima','xuatkien','hetkien','chuyenkien','trakien','themkien','xuatsx','huypx','huyphieu','donghop','kiemke','modot','chotdot','roihuy','themphieu']);
+const NK_KHO=new Set(['doima','xuatkien','hetkien','chuyenkien','trakien','themkien','xuatsx','huypx','huyphieu','donghop','kiemke','modot','chotdot','roihuy','themphieu','kiemton','ktduyet','kttra','ktqua','ktchot']);
 const TABN={home:'Trang chủ',kho:'Kho',kh:'Kế hoạch',sl:'Sản lượng',dm:'Máy',may:'Máy',cc:'Chấm công',duyet:'Duyệt',nk:'Nhật ký',nd:'Người dùng',cd:'Cài đặt',lg:'Lương',more:'Khác',tc:'Tài chính',dmm:'Định mức',gv:'Giá vốn',bh:'HĐ bán ra'};
 const nkDay=ts=>{const d=new Date(+ts);return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
 const HB={t:0};
@@ -1474,7 +1650,7 @@ function rCd(){const s=S.site;return backBtn+`<div class="card"><h2>📍 Vị tr
   <div class="btns"><button class="pri" data-act="site-set">📍 Lấy vị trí hiện tại</button></div></div>
   <div class="card"><h2>📡 Bộ đếm ESP32</h2><div class="mut">Máy có bộ đếm gửi số thẳng vào app bằng khoá thiết bị. Tạo khoá: trong Apps Script chạy hàm <b>taoKhoaThietBi</b>, chép khoá trong Nhật ký thực thi vào firmware. Không dán khoá vào chat.</div></div>
   <div class="card"><h2>🗂 Danh mục</h2><div class="mut">Mã hàng theo app Tổng (cột code), mã kế toán KTO ở cột mkt, mã cũ ở cột alias. Sửa trực tiếp trong Google Sheet: NVL, SanPham (perCarton = số cái/thùng), MaKiem, DinhMuc, NhanVien, DoiTac, May; sửa xong bấm ↻ trong app. Trang CuaRa là cửa ra cho App Tổng (Claude đọc lúc 17h40), không sửa tay trừ cột trangThai.</div></div>`}
-const APPV='v112';
+const APPV='v113';
 let SWV='…';
 function verTxt(){return `index.html ${APPV} · KhoTP.gs ${S.khov?S.khov:'chưa nối (chưa dán KhoTP mới?)'} · sw.js ${SWV}`}
 function verLoad(){try{fetch('sw.js',{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const V = '([^']+)'/);SWV=m?m[1]:'?'}).catch(()=>{})}catch(e){}}
@@ -1656,7 +1832,7 @@ const thungOf=(k,q)=>{const u=kmUnits(k)[0];return u[1]>1?q/u[1]:0};
 const TPG=c=>{c=String(c).replace(/^BTP:/,'');return /^(AP4L|AK4L)/.test(c)?'An Phúc / An Khang 4 lớp':/^GB4L/.test(c)?'Gia Bảo Phương 4 lớp':/^(KF94|KFZ|KFK)/.test(c)?'KF94':/^APKID/.test(c)?'AP Kids':'Hàng in nhãn khách / khác'};
 const TPGO=['An Phúc / An Khang 4 lớp','Gia Bảo Phương 4 lớp','KF94','AP Kids','Hàng in nhãn khách / khác'];
 const RXL={TP:{t:'🏷 Kho thành phẩm',nhap:'＋ Nhập TP (đóng thùng xong)',xuat:'− Xuất TP (giao hàng)'},BTP:{t:'🧺 Kho BTP (WIP)',nhap:'＋ Nhập BTP (gõ tay)',xuat:'− Xuất BTP (đem đóng hộp)'}};
-const RXA={rnhap:'Nhập',rxuat:'Xuất',dchinh:'Kiểm lại / điều chỉnh',xuat:'Xuất vào SX',tra:'Trả về'};
+const RXA={rnhap:'Nhập',rxuat:'Xuất',dchinh:'Kiểm tồn điều chỉnh',xuat:'Xuất vào SX',tra:'Trả về'};
 const noRoi='<div class="card mut">Máy chủ chưa có phần Kho TP / BTP / Xuất SX: thêm tệp <b>KhoTP.gs</b> vào Apps Script (tài khoản <b>qngiabao9</b>) rồi tạo Phiên bản mới.</div>';
 function rRoi(nh){
   if(!roiOk())return noRoi;
@@ -1667,8 +1843,8 @@ function rRoi(nh){
   const g={};rows.forEach(r=>(g[TPG(r.k.ma)]=g[TPG(r.k.ma)]||[]).push(r));
   return `<div class="card"><h2>${L.t}</h2><div style="font-size:24px;font-weight:800">≈ ${fmtQ(Math.round(th*10)/10)} thùng</div>
   <div class="mut">Tồn = ${dots.length?esc(dots.join(', ')):'kiểm kê đã chốt'} + nhập / xuất ghi trong app sau ngày kiểm.${nh==='BTP'?' BTP: bịch 10 cái · 5 bịch/hộp · 70 hộp (350 bịch)/thùng.':' TP: hộp · 50 hộp/thùng (KF94 30).'}</div></div>`+
-  (neg.length?`<div class="alert bad">⚠ ${neg.length} mã đang âm:${neg.map(r=>`<div style="margin-top:4px"><b>${esc(r.k.ma)}</b>: âm ${esc(qBreak(r.k,Math.abs(r.q)))} (${fmtQ(r.q)} ${nh==='BTP'?'bịch':'hộp'})</div>`).join('')}<div style="margin-top:6px">Nghĩa là đã xuất nhiều hơn tồn ghi trong app.${nh==='BTP'?' Hay gặp: đã đóng hộp trừ BTP nhưng BTP máy hôm nay chưa nhập (nhập sau 17:00). Nhập BTP từ số liệu máy xong mà vẫn âm thì mới 🔢 kiểm lại tồn.':' Giám đốc 🔢 kiểm lại tồn.'}</div></div>`:'')+
-  (canKho()?`<div class="btns" style="margin:0 0 10px">${nh==='BTP'&&ql()?'<button class="pri" data-act="btp-early">📥 Nhập BTP từ số liệu máy</button>':''}${nh==='TP'&&!chu()?'':`<button class="pri" data-act="rx-form" data-nh="${nh}" data-a="nhap">${L.nhap}</button>`}${nh==='TP'?'<button class="pri" data-act="kho-tab" data-v="dh">📦 Đóng hộp</button>':''}<button class="pri" data-act="rx-form" data-nh="${nh}" data-a="xuat">${L.xuat}</button>${chu()?`<button data-act="rx-form" data-nh="${nh}" data-a="dem">🔢 Kiểm lại tồn</button>`:''}</div>`:'')+acBanner('kiem')+(canKho()?'<button class="big ghost" data-act="rx-an-new" data-l="kiem">📷 Gửi ảnh phiếu kiểm kê</button>':'')+(nh==='TP'&&canKho()?'<button class="big ghost" data-act="kho-tab" data-v="ak">🛒 Kiểm đơn An Khang: đủ hàng giao chưa?</button>':'')+
+  (neg.length?`<div class="alert bad">⚠ ${neg.length} mã đang âm:${neg.map(r=>`<div style="margin-top:4px"><b>${esc(r.k.ma)}</b>: âm ${esc(qBreak(r.k,Math.abs(r.q)))} (${fmtQ(r.q)} ${nh==='BTP'?'bịch':'hộp'})</div>`).join('')}<div style="margin-top:6px">Nghĩa là đã xuất nhiều hơn tồn ghi trong app.${nh==='BTP'?' Hay gặp: đã đóng hộp trừ BTP nhưng BTP máy hôm nay chưa nhập (nhập sau 17:00). Nhập BTP từ số liệu máy xong mà vẫn âm thì mới 📋 kiểm tồn.':' Đếm lại ở 📋 Kiểm tồn.'}</div></div>`:'')+
+  (canKho()?`<div class="btns" style="margin:0 0 10px">${nh==='BTP'&&ql()?'<button class="pri" data-act="btp-early">📥 Nhập BTP từ số liệu máy</button>':''}${nh==='TP'&&!chu()?'':`<button class="pri" data-act="rx-form" data-nh="${nh}" data-a="nhap">${L.nhap}</button>`}${nh==='TP'?'<button class="pri" data-act="kho-tab" data-v="dh">📦 Đóng hộp</button>':''}<button class="pri" data-act="rx-form" data-nh="${nh}" data-a="xuat">${L.xuat}</button><button data-act="kt-nhom" data-v="${nh}">📋 Kiểm tồn</button></div>`:'')+acBanner('kiem')+(canKho()?'<button class="big ghost" data-act="rx-an-new" data-l="kiem">📷 Gửi ảnh phiếu kiểm kê</button>':'')+(nh==='TP'&&canKho()?'<button class="big ghost" data-act="kho-tab" data-v="ak">🛒 Kiểm đơn An Khang: đủ hàng giao chưa?</button>':'')+
   `<label class="ck"><input type="checkbox" data-act="rx-all" ${all?'checked':''}>Hiện cả mã đang = 0</label>`+(nh==='BTP'?acList('kiem')+btpHist():'')+
   (rows.length?TPGO.filter(x=>g[x]).map(x=>{const a=g[x],t=a.reduce((s,r)=>s+Math.max(0,thungOf(r.k,r.q||0)),0);
     return `<div class="nhh"><b>${esc(x)}</b> <span class="mut">· ≈ ${fmtQ(Math.round(t*10)/10)} thùng</span></div><div class="card">${a.map(r=>`<div class="row" data-act="rx-open" data-m="${esc(r.k.ma)}"><div class="t"><div class="n">${esc(r.k.ma.replace(/^BTP:/,''))}${r.k.mkt?' <span class="mut" style="font-weight:400">· KTO '+esc(r.k.mkt)+'</span>':''}</div><div class="s">${esc(r.k.ten)}</div></div><div style="text-align:right"><div class="${(r.q||0)<0?'no':''}" style="font-weight:700">${r.q===null?'<span class="mut">chưa có số</span>':esc(qBreak(r.k,r.q))}</div>${r.q?`<div class="mut" style="font-size:13px">${fmtQ(r.q)} ${esc(r.k.dvc)}</div>`:''}</div></div>`).join('')}</div>`}).join(''):'<div class="card mut">Chưa có mã nào có tồn.</div>');
@@ -1678,7 +1854,7 @@ function rxOpen(ma){const k=kmBy(ma)||{ma,ten:itemName(ma),dvc:(nvlBy(ma)||{}).u
   sheet(`<h2>${esc(ma.replace(/^BTP:/,'BTP '))}</h2><div class="mut">${esc(k.ten||'')}${k.mkt?' · KTO '+esc(k.mkt):''}</div>
   <div class="card"><div style="font-size:24px;font-weight:800" class="${(q||0)<0?'no':''}">${q===null?'Chưa có số':esc(qBreak(k,q))}</div>${q?`<div class="mut">${fmtQ(q)} ${esc(k.dvc)}</div>`:''}
   <div class="mut">${b?'Kiểm kê '+esc(b[1])+': '+esc(qBreak(k,b[0])):'Chưa có trong đợt kiểm kê nào'}</div></div>
-  ${canKho()&&(k.nhom==='TP'||k.nhom==='BTP')?`<div class="btns">${k.nhom==='TP'&&!chu()?'':`<button class="pri" data-act="rx-form" data-nh="${k.nhom}" data-a="nhap" data-m="${esc(ma)}">＋ Nhập</button>`}<button class="pri" data-act="rx-form" data-nh="${k.nhom}" data-a="xuat" data-m="${esc(ma)}">− Xuất</button>${chu()?`<button data-act="rx-form" data-nh="${k.nhom}" data-a="dem" data-m="${esc(ma)}">🔢 Kiểm lại</button>`:''}</div>`:''}
+  ${canKho()&&(k.nhom==='TP'||k.nhom==='BTP')?`<div class="btns">${k.nhom==='TP'&&!chu()?'':`<button class="pri" data-act="rx-form" data-nh="${k.nhom}" data-a="nhap" data-m="${esc(ma)}">＋ Nhập</button>`}<button class="pri" data-act="rx-form" data-nh="${k.nhom}" data-a="xuat" data-m="${esc(ma)}">− Xuất</button><button data-act="kt-mo" data-m="${esc(ma)}">📋 Kiểm tồn</button></div>`:''}
   <h2 style="font-size:17px;margin-top:12px">Nhập / xuất sau kiểm kê (60 ngày)</h2>${h.length?h.map(l=>{const v=(RXA[l.act]&&l.act!=='dchinh'&&l.act!=='rnhap'&&l.act!=='tra'?-1:1)*(+l.qty||0);
     return `<div class="row"><div class="t"><div class="n">${esc(RXA[l.act]||l.act)} · <span class="${v<0?'no':'ok'}">${v>0?'+':''}${esc(qBreak(k,v))}</span>${huy.has(l.id)?' <span class="mut">(đã huỷ)</span>':''}</div><div class="s">${esc(dmy(l.date))} · ${esc(l.user)}${l.may?' · '+esc(l.may):''}${l.note?' · '+esc(l.note):''}</div></div>${chu()&&!/^Huỷ /.test(l.note)&&!huy.has(l.id)&&l.act!=='xuat'?`<button class="chip" data-act="rx-huy" data-id="${esc(l.id)}" data-ym="${esc(l.date.slice(0,7))}">Huỷ</button>`:''}</div>`}).join(''):'<div class="mut">Chưa có.</div>'}
   <div class="btns"><button data-act="close">Đóng</button></div>`)}
@@ -2367,7 +2543,7 @@ const BTPM={'AK4L-TRANG':'BTP:AP4L-TRANG','AK4L-XAM':'BTP:AP4L-XAM'};
 const dAdd=(d,n)=>{const x=new Date(d+'T12:00:00');x.setDate(x.getDate()+n);return x.toISOString().slice(0,10)};
 /* v55g: số máy của HÔM NAY chỉ cho nhập sau 17:00 (chốt ca); các ngày trước thì nhập bất cứ lúc nào */
 const btpS0=()=>(S.btpEarly||new Date().getHours()>=17)?0:1;
-function btpDe(){if(!ql()||!roiOk()||!S.kls)return[];
+function btpDe(){S.btpCu=[];if(!ql()||!roiOk()||!S.kls)return[];
   /* v5.2: mỗi DÒNG = 1 ngày + 1 chuyền + 1 mã hàng (chuyền chạy 3 mã trong ngày thì ra 3 dòng), mỗi dòng nhập riêng */
   const can=new Set(S.kls.filter(l=>/^Huỷ /.test(l.note||'')).map(l=>l.note.slice(5))),out=[],rn=S.kls.filter(l=>!l.dc&&l.act==='rnhap'&&!can.has(l.id));
   for(let i=3;i>=btpS0();i--){const d=dAdd(S.today,-i),m={};
@@ -2375,21 +2551,25 @@ function btpDe(){if(!ql()||!roiOk()||!S.kls)return[];
       const ma=BTPM[x.sp]||('BTP:'+x.sp),k=kmBy(ma);if(!k||k.nhom!=='BTP')return;const sp=spOf(x.sp),cd=sp?+sp.caidv:0,he=+k.he2,cpb=cd>0&&he>0?cd/he:10,key=x.line+'|'+ma;
       (m[key]=m[key]||{date:d,line:x.line,ma,bich:0}).bich+=c/cpb});
     const leg={};rn.forEach(l=>{if(String(l.note||'').indexOf('BTP máy '+d+' ·')===0)leg[l.item]=(leg[l.item]||0)+(+l.qty||0)});
+    /* v113: chuyền đã đổi mã sau khi nhập một phần → phần nhập vào mã cũ (mã đó không còn số máy) phải trừ ra, kẻo cộng 2 lần */
+    const lac={};rn.forEach(l=>{const t=String(l.note||'').match(/^BTP máy (\S+) (\S+) ·/);if(t&&t[1]===d&&!m[t[2]+'|'+l.item])(lac[t[2]]=lac[t[2]]||{})[l.item]=(lac[t[2]][l.item]||0)+(+l.qty||0)});
     Object.keys(m).sort().forEach(key=>{const r=m[key],b=roiBase(r.ma);if(b&&d<=b[2])return;const bich=Math.round(r.bich);
       let done=rn.filter(l=>l.item===r.ma&&String(l.note||'').indexOf('BTP máy '+d+' '+r.line+' ·')===0).reduce((t,l)=>t+(+l.qty||0),0);
       if(leg[r.ma]>0){const t=Math.min(leg[r.ma],Math.max(0,bich-done));done+=t;leg[r.ma]-=t}
-      const rem=bich-done;if(rem>=5)out.push({date:d,line:r.line,ma:r.ma,bich,done,rem})})}
+      const cu=lac[r.line]||{};let tru=0;Object.keys(cu).forEach(x=>{const t=Math.min(cu[x],Math.max(0,bich-done-tru));cu[x]-=t;tru+=t});
+      const rem=bich-done-tru;if(tru>=5)rn.forEach(l=>{if(Object.keys(cu).includes(l.item)&&String(l.note||'').indexOf('BTP máy '+d+' '+r.line+' ·')===0&&!S.btpCu.some(x=>x.id===l.id))S.btpCu.push({id:l.id,date:d,line:r.line,ma:r.ma,cu:l.item,q:+l.qty||0})});
+      if(rem>=5)out.push({date:d,line:r.line,ma:r.ma,bich,done,rem,tru})})}
   return out}
 function btpHist(){if(!S.kls)return '';const can=new Set(S.kls.filter(l=>/^Huỷ /.test(l.note||'')).map(l=>l.note.slice(5)));
   const a=S.kls.filter(l=>!l.dc&&l.act==='rnhap'&&String(l.note||'').indexOf('BTP máy ')===0).sort((p,q)=>(+q.ts||0)-(+p.ts||0)).slice(0,60),g={};a.forEach(l=>(g[l.item]=g[l.item]||[]).push(l));S.bhx=S.bhx||{};
   const row=l=>`<div class="row" style="${can.has(l.id)?'opacity:.5;text-decoration:line-through':''}"><div class="t"><div class="n">${fmtN(+l.qty)} ${esc((kmBy(l.item)||{}).dvc||'')}</div><div class="s">máy ngày ${esc(dmy(String(l.note).slice(8,18)))} · ${esc(l.user||'')} xác nhận ${esc(new Date(+l.ts).toLocaleString('vi-VN'))}</div></div></div>`;
   return `<div class="card"><h2>📜 Lịch sử nhập BTP từ máy</h2>${a.length?Object.keys(g).map(it=>{const L=g[it],tot=L.filter(l=>!can.has(l.id)).reduce((t,l)=>t+(+l.qty||0),0),o=!!S.bhx[it];return `<div class="nhh" data-act="btp-tog" data-id="${esc(it)}" style="cursor:pointer;margin-top:8px"><b>${o?'▾':'▸'} ${esc(it)}</b> <span class="mut">· ${L.length} lần nhập · cộng ${fmtN(tot)} ${esc((kmBy(it)||{}).dvc||'')}</span></div>${o?L.map(row).join(''):''}`}).join(''):'<div class="mut">Chưa có lần nhập BTP nào từ số liệu máy. Khi tổ trưởng bấm xác nhận ở trang chủ, lần nhập hiện ở đây.</div>'}</div>`}
 function btpNs(){const o={};for(let i=3;i>=btpS0();i--){const d=dAdd(S.today,-i);(S.sl||[]).filter(x=>x.date===d&&x.status!=='huy'&&x.status!=='tra'&&!x.sp&&(+x.cai||0)>0).forEach(x=>{o[d+'|'+x.line]={date:d,line:x.line,cai:(o[d+'|'+x.line]?o[d+'|'+x.line].cai:0)+(+x.cai||0)}})}return Object.values(o)}
-function btpForm(adj){const L0=btpDe(),NS=btpNs();if(!L0.length&&!NS.length){toast('Chưa có số liệu máy cần nhập BTP.');return}
+function btpForm(adj){const L0=btpDe(),NS=btpNs(),CU=S.btpCu;if(!L0.length&&!NS.length&&!CU.length){toast('Chưa có số liệu máy cần nhập BTP.');return}
   const dn=x=>dmy(x.date)+' · Chuyền '+lnm(x.line),L=adj?L0.filter(x=>x.date===adj):L0,nsH=(NS.length&&!adj)?`<div class="card"><b>Chưa chọn mã hàng</b><div class="mut">Chọn mã hàng đã chạy rồi bấm Lưu, dòng sẽ chuyển xuống mục nhập bên dưới.</div>${NS.map((x,i)=>{const p=plan(x.date,x.line);return `<div style="margin-top:8px"><b>${esc(dn(x))}</b> <span class="mut">${fmtN(x.cai)} cái</span><select id="btp-sp${i}" data-d="${esc(x.date)}" data-l="${esc(x.line)}" style="margin-top:4px"><option value="">— chọn mã hàng —</option>${spOpts(p&&p.sp||'')}</select></div>`}).join('')}<div class="btns"><button class="pri" data-act="btp-sp">✅ Lưu mã hàng</button></div></div>`:'';
   if(adj){let n=0;sheet(`<h2>✏️ Điều chỉnh BTP ngày ${esc(dmy(adj))}</h2><div class="mut">Sửa số bịch rồi bấm Nhập cho từng dòng. Sai mã hàng: bấm "Đổi mã hàng" (app đổi mã cho số đếm của chuyền đó trong ngày).</div><div class="card">${L.map(x=>{const k=kmBy(x.ma),i=n++,one=L.filter(y=>y.line===x.line).length===1;return `<div style="margin-top:${i?10:0}px;${i?'padding-top:8px;border-top:1px dashed var(--line);':''}"><div class="n">${esc(dn(x))} · ${esc(x.ma.replace('BTP:',''))}</div><div class="mut">máy đếm ${fmtN(x.bich)} ${esc(k.dvc)}${x.done?' · đã nhập '+fmtN(x.done):''}</div><div style="display:flex;gap:8px;align-items:center;margin-top:4px"><input id="btp-q${i}" data-ma="${esc(x.ma)}" data-d="${esc(x.date)}" data-l="${esc(x.line)}" inputmode="decimal" value="${x.rem}" style="width:96px"><span class="mut">${esc(k.dvc)}</span><button class="pri" data-act="btp-ok" data-i="${i}" style="margin-left:auto">✅ Nhập</button></div>${one?`<div style="display:flex;gap:8px;margin-top:6px"><select id="btp-cm${i}" style="flex:1"><option value="">— đổi sang mã khác —</option>${spOpts('')}</select><button data-act="btp-cm" data-i="${i}">Đổi mã hàng</button></div>`:''}</div>`}).join('')||'<div class="mut">Ngày này không còn dòng nào chờ nhập.</div>'}</div><div class="btns"><button data-act="btp-back">‹ Quay lại</button><button data-act="close">Đóng</button></div>`);return}
   const days={};L.forEach(x=>(days[x.date]=days[x.date]||[]).push(x));
-  sheet(`<h2>📥 Nhập kho BTP từ số liệu máy</h2><div class="mut">App đã tính sẵn từ số đếm máy (10 cái = 1 bịch). Đúng thì bấm "Đồng ý nhập"; thấy sai thì bấm "Điều chỉnh". Mọi lần nhập lưu trong Nhật ký.</div>`+nsH
+  sheet(`<h2>📥 Nhập kho BTP từ số liệu máy</h2><div class="mut">App đã tính sẵn từ số đếm máy (10 cái = 1 bịch). Đúng thì bấm "Đồng ý nhập"; thấy sai thì bấm "Điều chỉnh". Mọi lần nhập lưu trong Nhật ký.</div>`+nsH+(CU.length?`<div class="alert warn" style="margin-top:8px">⚠ Đã nhập BTP vào mã cũ rồi chuyền mới đổi mã${CU.map(x=>`<div style="font-weight:500;margin-top:8px">${esc(dn(x))}: ${fmtN(x.q)} bịch đang nằm ở ${esc(x.cu.replace('BTP:',''))}, mã đúng là ${esc(x.ma.replace('BTP:',''))}.${chu()?`<div class="btns"><button data-act="rx-huy" data-id="${esc(x.id)}" data-ym="${esc(x.date.slice(0,7))}">Huỷ lần nhập sai mã</button></div>`:''}</div>`).join('')}<div style="font-weight:500;margin-top:8px">${chu()?'Huỷ xong mở lại màn này, app đưa đủ số vào mã đúng.':'Nhờ A hoặc C.P huỷ lần nhập sai mã, app sẽ đưa đủ số vào mã đúng.'}</div></div>`:'')
   +Object.keys(days).sort().map(d=>`<div class="card"><b>Ngày ${esc(dmy(d))}</b>${days[d].map(x=>`<div style="display:flex;justify-content:space-between;margin-top:6px"><span>Chuyền ${esc(lnm(x.line))} · ${esc(x.ma.replace('BTP:',''))}</span><b>${fmtN(x.rem)} bịch</b></div>`).join('')}<div class="btns"><button class="pri" data-act="btp-all" data-d="${esc(d)}">✅ Đồng ý nhập ${days[d].length} dòng</button><button data-act="btp-adj" data-d="${esc(d)}">✏️ Điều chỉnh</button></div></div>`).join('')+`<div class="btns"><button data-act="close">Đóng</button></div>`)}
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-act="btp-open"],[data-act="btp-ok"],[data-act="btp-sp"],[data-act="btp-all"],[data-act="btp-adj"],[data-act="btp-back"],[data-act="btp-cm"]');if(!b)return;
   if(b.dataset.act==='btp-sp'){const items=[];document.querySelectorAll('select[id^="btp-sp"]').forEach(x=>{if(x.value)items.push({date:x.dataset.d,line:x.dataset.l,sp:x.value})});if(!items.length){toast('Chọn mã hàng cho ít nhất 1 dòng.');return}b.disabled=true;b.textContent='⏳ Đang lưu…';const r=await actF('slSp',{items});if(!r){b.disabled=false;b.textContent='✅ Lưu mã hàng';return}if(LITE_P)await LITE_P;toast('Đã lưu mã hàng.');closeSheet();btpForm();return}
@@ -2505,7 +2685,7 @@ function anFormR(){const A=S.an;sheet(`<h2>📷 Gửi ${A.loai==='kiem'?'ảnh p
   <div class="btns" style="flex-direction:column"><label class="big" style="text-align:center;cursor:pointer;margin:0">📷 Chụp ảnh<input id="an-c" type="file" accept="image/*" capture="environment" style="display:none"></label><label class="big" style="text-align:center;cursor:pointer;margin:0;background:var(--card);color:var(--ink);border:2px solid var(--acc)">🖼 Chọn ảnh${A.loai==='nhap'?' / file':''} từ máy hoặc Zalo<input id="an-f" type="file" accept="${A.loai==='nhap'?'image/*,.xlsx,.xls,.csv,.pdf':'image/*'}" multiple style="display:none"></label>${pstBtn('an',1)}</div>
   <div class="card"><b>${A.files.length} ảnh đã chọn</b>${A.files.length?`<div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px">${A.files.map((f,i)=>`<div style="position:relative">${f.url?`<img src="${f.url}" style="width:88px;height:88px;object-fit:cover;border-radius:8px">`:`<div class="chip" style="width:88px;height:88px;display:flex;align-items:center;justify-content:center;text-align:center;font-size:12px;overflow:hidden">📄 ${esc(f.name)}</div>`}<button class="chip" data-act="rx-an-rm" data-i="${i}" style="position:absolute;top:2px;right:2px;padding:2px 8px">✕</button></div>`).join('')}</div>`:''}</div>
   <div class="btns"><button class="pri" data-act="rx-an-send" ${A.files.length?'':'disabled'}>Gửi ${A.files.length} ${A.loai==='nhap'?'tệp':'ảnh'}</button><button data-act="close">Đóng</button></div>`)}
-function imgSmall(f){return new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const m=1600,s=Math.min(1,m/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);c.getContext('2d').drawImage(im,0,0,c.width,c.height);ok(c.toDataURL('image/jpeg',0.8))};im.onerror=()=>no(new Error('Không mở được ảnh'));im.src=r.result};r.onerror=()=>no(new Error('Không đọc được ảnh'));r.readAsDataURL(f)})}
+function imgSmall(f,mx,ql0){return new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const m=mx||1600,s=Math.min(1,m/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);c.getContext('2d').drawImage(im,0,0,c.width,c.height);ok(c.toDataURL('image/jpeg',ql0||0.8))};im.onerror=()=>no(new Error('Không mở được ảnh'));im.src=r.result};r.onerror=()=>no(new Error('Không đọc được ảnh'));r.readAsDataURL(f)})}
 async function anSend(){const A=S.an;A.date=$('an-d').value;A.so=$('an-so').value;const id='AC'+Date.now().toString(36).toUpperCase()+Math.floor(Math.random()*1296).toString(36).toUpperCase();let last=null;
   for(let i=0;i<A.files.length;i++){toast('Đang gửi ảnh '+(i+1)+'/'+A.files.length+'…');try{last=await call('anhUp',{id,i,loai:A.loai,date:A.date,so:A.so,img:A.files[i].data,name:A.files[i].name||''})}catch(e){fail(e);if(last)apply(last);return}}
   if(last)apply(last);closeSheet();S.an=null;toast(A.loai==='nhap'?'Đã gửi chứng từ. Bản nháp sẽ có sau khi được đọc.':'Đã gửi '+A.files.length+' ảnh. Sẽ đọc lúc 17:40 rồi báo duyệt.')}
@@ -2954,7 +3134,7 @@ document.addEventListener('click',async e=>{
 
 /* ---------- thao tác ---------- */
 const arm={};function twice(btn,key){if(arm[key]&&Date.now()-arm[key]<4000){delete arm[key];return true}arm[key]=Date.now();btn.classList.add('arm');btn.textContent='Bấm lần nữa để xoá';setTimeout(()=>{if(btn.isConnected){btn.classList.remove('arm');btn.textContent='Xoá'}},4000);return false}
-document.addEventListener('input',e=>{const i=e.target.id;if(i==='km-1'||i==='km-2'||i==='km-3')kmCalc();if(i==='kd-n')e.target.dataset.t='1';if(e.target.id==='k-q'){S.kq=e.target.value;$('k-list').innerHTML=kList()}if(e.target.id==='v-code')$('v-pre').textContent=e.target.value.toUpperCase()||'…';if(e.target.id==='s-cai'||e.target.id==='s-sp')slHint()});
+document.addEventListener('input',e=>{const i=e.target.id;if(e.target.id==='k-q'){S.kq=e.target.value;$('k-list').innerHTML=kList()}if(e.target.id==='v-code')$('v-pre').textContent=e.target.value.toUpperCase()||'…';if(e.target.id==='s-cai'||e.target.id==='s-sp')slHint()});
 /* chọn loại NVL → gợi ý chỗ để theo nhóm (không đè nếu người dùng đã tự chọn chỗ) */
 function itemLoc(code,lid){const s=$(lid);if(!s||s.dataset.t||!code)return;const d=nhkInfo(nhkOf(code))[2];if(d&&[...s.options].some(o=>o.value===d))s.value=d}
 document.addEventListener('change',e=>{const i=e.target.id;if(i==='pf-file'){const f=e.target.files&&e.target.files[0];if(f){f.text().then(t=>{$('pf-txt').value=t.replace(/^\uFEFF/,'');pfAdd()}).catch(()=>toast('Không đọc được file.'))}return}if(i==='kd-k'||i==='kd-d')kdName();if(i==='km-ma')kmForm(e.target.value,$('km-loc').value);if(i==='xh-to'&&S.xh)S.xh.to=e.target.value;if(e.target.id==='n-item'){const n=nvlBy(e.target.value);$('n-unit').textContent=n?'('+n.unit+')':''}if(i==='n-item'||i==='pf-item')itemLoc(e.target.value,i==='n-item'?'n-loc':'pf-loc');if(i==='n-loc'||i==='pf-loc')e.target.dataset.t='1';if(e.target.id==='s-sp')slHint();if(e.target.id==='s-line'){const p=plan(S.d,e.target.value);if(p&&p.sp)$('s-sp').value=p.sp;slHint();slIotHint()}});
@@ -3035,7 +3215,7 @@ document.addEventListener('click',async e=>{
     case 'btp-early':S.btpEarly=1;btpForm();break;
     case 'btp-tog':S.bhx=S.bhx||{};S.bhx[D.id]=!S.bhx[D.id];render();break;
     case 'k-tog':S.kex=S.kex||{};S.kex[D.id]=!S.kex[D.id];render();break;
-    case 'kho-tab':closeSheet();S.fromMore=D.m?1:0;S.tab='kho';S.kv=(D.v==='hh'&&!chu())?'ds':D.v;if(D.v==='cay')S.vk='';if(D.v==='kk')S.kdv='';render();window.scrollTo(0,0);break;
+    case 'kho-tab':closeSheet();S.fromMore=D.m?1:0;S.tab='kho';S.kv=(D.v==='hh'&&!chu())?'ds':D.v;if(D.v==='cay')S.vk='';if(D.v==='kk'){S.kdv='';S.ktOld=0}render();window.scrollTo(0,0);break;
     case 'k-scan':scanKho();break;
     case 'scan-close':scanClose();break;
     case 'scan-man':{const v=$('sc-in').value.trim();if(v){$('sc-in').value='';SC.last='';scanHit(v)}break}
@@ -3066,17 +3246,12 @@ document.addEventListener('click',async e=>{
     case 'xh-save':{const X=S.xh;X.to=$('xh-to').value;if(!X.ids.length){toast('Chưa quét kiện nào.');break}
       if(await act('khChuyenN',{ids:X.ids,to:X.to})){closeSheet();toast('Đã xếp '+X.ids.length+' kiện vào '+vtPath(X.to)+'.');S.lastLoc=X.to;S.xh=null}break}
     case 'kd-view':S.kdv=D.id;S.kv='kk';S.tab='kho';closeSheet();render();window.scrollTo(0,0);break;
-    case 'kd-new':kdForm();break;
-    case 'kd-save':{const k=$('kd-k').value,r=await act('kdSave',{kd:{kind:k,goc:k==='bs'?$('kd-g').value:'',date:$('kd-d').value,name:$('kd-n').value,note:$('kd-no').value}});if(r&&r.res){closeSheet();S.kdv=r.res.id;render()}break}
-    case 'kd-bs':{if(!confirm('Mở đợt kiểm bổ sung? Số đếm mới sẽ thay số cũ của cùng kiện / cùng mã + chỗ.'))break;const d=S.today,r=await act('kdSave',{kd:{kind:'bs',goc:D.id,date:d,name:'Kiểm bổ sung '+dmy(d)+'/'+d.slice(0,4)}});if(r&&r.res){S.kdv=r.res.id;render()}break}
-    case 'kd-chot':if(confirm('Chốt đợt này? Sau khi chốt không ghi thêm được; muốn sửa thì mở đợt kiểm bổ sung.'))act('kdChot',{id:D.id}).then(r=>{if(r){toast('Đã chốt đợt.');if(chu())hhGo({cuoi:D.id})}});break;
     case 'kd-copy':copyText(kdTsv(D.id));break;
     case 'kd-fix':{const dcm={};S.dc.forEach(x=>dcm[x.id]=x);const g={};
       kkEffC(D.id).forEach(l=>{const x=dcm[l.ref];const v=vtBy(l.loc);if(l.kind==='kien'&&l.found==='1'&&x&&x.status==='kho'&&l.loc!==x.loc&&!vtUnder(l.loc)[x.loc]&&v&&isLeaf(v))(g[l.loc]=g[l.loc]||[]).push(l.ref)});
       const ks=Object.keys(g);if(!ks.length){toast('Không có kiện nào chuyển được (chỗ đã thấy phải là chỗ để cụ thể).');break}
       if(!confirm('Chuyển '+ks.reduce((s,k)=>s+g[k].length,0)+' kiện về chỗ đã thấy khi kiểm?'))break;
       for(const k of ks){if(!await act('khChuyenN',{ids:g[k],to:k}))break}toast('Đã sửa sổ vị trí.');break}
-    case 'kc-open':S.kc=null;kcForm();break;
     case 'kc-go':kcInit($('kc-loc').value);kcForm();break;
     case 'kc-scanloc':scanOpen('Quét tem chỗ cần kiểm',c=>{if(c.v&&vtBy(c.v)){kcInit(c.v);return{t:vtPath(c.v)}}return{bad:1,t:'Đây không phải tem vị trí'}},false,kcForm);break;
     case 'kc-scan':kcScan();break;
@@ -3084,9 +3259,6 @@ document.addEventListener('click',async e=>{
     case 'kc-all':kcRead();Object.values(S.kc.rows).forEach(r=>{if(r.f===null){r.f=1;r.dirty=true}});kcForm();break;
     case 'kc-save':kcSave();break;
     case 'kc-other':kcRead();if(Object.values(S.kc.rows).some(r=>r.dirty)&&!confirm('Chỗ này chưa lưu. Bỏ qua các đánh dấu?'))break;S.kc=null;kcForm();break;
-    case 'km-open':kmForm(S.lastKmMa);kmCalc();break;
-    case 'km-save':{const r=kmCalc();if(!r)break;const loc=$('km-loc').value;if(!r.q&&!confirm('Số lượng = 0. Vẫn lưu?'))break;S.lastKm=loc;S.lastKmMa=r.k.ma;
-      if(await act('kkSave',{dot:S.kdv,lines:[{kind:'ma',ref:r.k.ma,loc,qty:r.q,raw:r.raw}]})){toast('Đã lưu '+r.k.ten+': '+fmtV(r.q)+' '+r.k.dvc+'.');kmForm(r.k.ma,loc);kmCalc()}break}
     case 'hh-go':{const H=S.hh;H.dau=$('hh-d').value;H.cuoi=$('hh-c').value;H.r=null;H.tries=0;H.cho=0;hhFetch();render();break}
     case 'hh-copy':if(S.hh&&S.hh.r)copyText(hhTsv());break;
     case 'k-pdf':{const x=S.dc.find(y=>y.id===D.id);if(x)temPdf([temK(x.id,x.item,x.qty,x.ncc,x.date)],'tem-'+x.id);break}

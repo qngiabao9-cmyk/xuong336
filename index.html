@@ -645,7 +645,7 @@ function khhCard(t,di){
     const s=slAt(t,l),run=s.length>0,c=sumCai(s),sp=p?p.sp:spCur(t,l),th=run?thungSl(s,spCur(t,l)):null,tg=p?+p.target||0:0,dm=dmAt(t,l),ph=sumPhut(dm),mt=mtt(t,l),stop=mt.stop;
     const pct=tg&&th!==null?Math.min(100,Math.round(th/tg*100)):0,ws=p?(p.workers||'').split(',').filter(Boolean).map(uName):[];
     const sx=run?`<div class="sx"><span class="n num">${th!==null?th:fmtN(c)}</span> ${th!==null?'thùng':'cái'}${tg?` <span class="sm">/ ${tg} thùng</span>`:''}${tg?`<div class="bar"><i style="width:${pct}%;${pct<60&&nowHM()>'14:00'?'background:var(--warn)':''}"></i></div>`:''}<div class="sm">${fmtN(c)} cái${ph?' · dừng '+ph+' phút':''}</div>${stop.map(x=>{const a=nowHM().split(':'),b=String(x.tu||'').split(':'),m=/^\d\d:\d\d$/.test(x.tu||'')?(+a[0]*60+ +a[1])-(+b[0]*60+ +b[1]):0,n=m>0?(m>=60?Math.floor(m/60)+' giờ '+(m%60)+' phút':m+' phút'):'';return `<div class="no">⛔ ${esc(x.may)} đang dừng từ ${esc(x.tu)}${n?' ('+n+')':''}${x.lydo?' · bộ đếm báo: '+esc(x.lydo):''}</div>`}).join('')}${mttDong(mt)}</div>`:'';
-    return `<div class="r"${tap}><div class="lg">C${esc(lnm(l))}</div><div class="t"><b>${esc(sxNm(sp))}</b><div class="sm">${p?`Mục tiêu <span class="num">${esc(p.target||0)}</span> thùng`:cpkThieu(t,l)?'<span class="no">Chưa chọn mã hàng</span>':'Chưa có kế hoạch'}${ws.length?' · '+ws.map(esc).join(', '):''}${p&&p.note?' · '+esc(p.note):''}</div></div><span class="${mt.k==='run'?'on':'off'}" style="${mt.k==='stop'||mt.k==='mat'?'background:var(--bad-bg,#FEE2E2);color:var(--bad-t,#B91C1C)':''}">${MTT_TXT[mt.k]||'Chưa chạy'}</span>${cpkThieu(t,l)&&ql()?`<div style="flex-basis:100%">${cpkNut(t,l)}</div>`:''}${sx}</div>`}).join('')}${canKho()?'<div class="r sm" data-act="go" data-t="may" style="cursor:pointer;justify-content:center;min-height:40px">Xem chi tiết từng máy (OEE, lần dừng, lý do) ›</div>':''}</div>`}
+    return `<div class="r"${tap}><div class="lg">C${esc(lnm(l))}</div><div class="t"><b>${esc(sxNm(sp))}</b><div class="sm">${p?`Mục tiêu <span class="num">${esc(p.target||0)}</span> thùng`:cpkThieu(t,l)?cpkChu(t,l):'Chưa có kế hoạch'}${ws.length?' · '+ws.map(esc).join(', '):''}${p&&p.note?' · '+esc(p.note):''}</div></div><span class="${mt.k==='run'?'on':'off'}" style="${mt.k==='stop'||mt.k==='mat'?'background:var(--bad-bg,#FEE2E2);color:var(--bad-t,#B91C1C)':''}">${MTT_TXT[mt.k]||'Chưa chạy'}</span>${cpkThieu(t,l)&&ql()?`<div style="flex-basis:100%">${cpkNut(t,l)}</div>`:''}${sx}</div>`}).join('')}${canKho()?'<div class="r sm" data-act="go" data-t="may" style="cursor:pointer;justify-content:center;min-height:40px">Xem chi tiết từng máy (OEE, lần dừng, lý do) ›</div>':''}</div>`}
 
 /* ---- v106 (A 21/12): 📊 TÌNH TRẠNG NVL – trong Khác, chỉ A và C.P – tiền tố ttn ----
    Gom mã theo cách KTO ghi hoá đơn: các mã cùng một dòng tên hàng trên HĐ (đã ghép ở 💲 Giá nhập) thành một nhóm;
@@ -1635,10 +1635,13 @@ async function temPdf(items,name,share){
 function khThucTe(d,l){const s=slAt(d,l);if(!s.length)return cpkThieu(d,l)?'<div class="no">Chưa chọn mã hàng</div>'+(ql()?cpkNut(d,l):''):'<div class="mut">Không chạy</div>';
   const mt=mtt(d,l),stop=mt.stop,sp=spCur(d,l),t=thungSl(s,sp);
   const st=stop.length?'<span class="no">🔴 Đang dừng từ '+esc(stop[0].tu)+'</span>':mt.k==='run'?'<span class="ok">🟢 Đang chạy</span>':mt.k==='mat'?'<span class="no">⚠ Mất tín hiệu'+(mt.tin?' từ '+mttHM(mt.tin):'')+'</span>':mt.k==='nghi'?'<span class="mut">Đã nghỉ'+(mt.cuoi?' · số cuối '+mttHM(mt.cuoi):'')+'</span>':'📊 Đã chạy';
-  return `<div style="font-size:18px;font-weight:600">${st}</div><div class="mut">${sp?esc(spName(sp)):'Chưa chọn mã hàng'} · ${t!==null?t+' thùng':fmtN(sumCai(s))+' cái'}${hasIot(l)?' · 📡 bộ đếm':''} ${cpkThieu(d,l)?' · <span class="no">Chưa chọn mã hàng</span>':' · chưa có kế hoạch (bổ sung sau)'}</div>${cpkThieu(d,l)&&ql()?cpkNut(d,l):''}`}
+  return `<div style="font-size:18px;font-weight:600">${st}</div><div class="mut">${sp?esc(spName(sp)):'Chưa chọn mã hàng'} · ${t!==null?t+' thùng':fmtN(sumCai(s))+' cái'}${hasIot(l)?' · 📡 bộ đếm':''} ${cpkThieu(d,l)?'<br>'+cpkChu(d,l):' · chưa có kế hoạch (bổ sung sau)'}</div>${cpkThieu(d,l)&&ql()?cpkNut(d,l):''}`}
 /* ---- v123 (A 26/12): chép kế hoạch. Lấy ngày chạy máy gần nhất có mã hàng, chỉ điền chuyền chưa có mã, không đè. Trước đây chép cả dòng trống từ ngày đóng hộp ---- */
 const cpkThieu=(d,l)=>{const p=plan(d,l);return !!p&&!p.sp&&!dayInfo(d)&&!!((p.workers||'').trim()||slAt(d,l).length)};
-const cpkNut=(d,l)=>ql()?`<button class="chip" data-act="cpk-ma" data-l="${esc(l)}" data-d="${esc(d)}" style="border-color:var(--hi);color:var(--warn);font-weight:600">⚠ Bấm để chọn mã hàng</button>`:'';
+/* v124 (A chọn 26/12): máy đang chạy có mã thì ghi "Kế hoạch trống", nút mở bảng điền sẵn mã đó; chưa rõ mã mới ghi "Chưa chọn mã hàng" */
+const cpkMa=(d,l)=>slAt(d,l).length?spCur(d,l):'';
+const cpkChu=(d,l)=>cpkMa(d,l)?'<span style="color:var(--warn);font-weight:600">Máy chạy mã này · Kế hoạch trống</span>':'<span class="no">Chưa chọn mã hàng</span>';
+const cpkNut=(d,l)=>ql()?`<button class="chip" data-act="cpk-ma" data-l="${esc(l)}" data-d="${esc(d)}" style="border-color:var(--hi);color:var(--warn);font-weight:600;white-space:normal;text-align:left">${cpkMa(d,l)?'📋 Ghi '+esc(sxNm(cpkMa(d,l)))+' vào kế hoạch':'⚠ Bấm để chọn mã hàng'}</button>`:'';
 function cpkTinh(d){const co=x=>x.line!=='*'&&x.sp&&lines().includes(x.line),tu=[...new Set((S.kh||[]).filter(x=>x.date<d&&co(x)&&!dayInfo(x.date)).map(x=>x.date))].sort().pop();if(!tu)return {tu:'',L:[]};
   return {tu,L:(S.kh||[]).filter(x=>x.date===tu&&co(x)).sort((a,b)=>String(a.line).localeCompare(String(b.line),'vi',{numeric:true})).map(x=>{const p=plan(d,x.line)||{};
     return p.sp?{line:x.line,giu:p}:{line:x.line,kh:{date:d,line:x.line,sp:x.sp,target:x.target||0,workers:(p.workers||'').trim()||x.workers||'',note:p.note||x.note||''}}})}}
@@ -1720,10 +1723,10 @@ const sxNm=c=>{const x=SX_BTP.find(r=>r[0]===c);return x?x[1]:spName(c)};
 function spOpts(sel,bo){const g={},L=SX_BTP.filter(r=>r[0]!==bo);if(sel&&!SX_BTP.some(r=>r[0]===sel))L.push([sel,spName(sel)+' (mã cũ)','Mã cũ']);
   L.forEach(r=>(g[r[2]]=g[r[2]]||[]).push(r));
   return Object.keys(g).map(k=>`<optgroup label="${esc(k)}">${g[k].map(r=>`<option value="${esc(r[0])}" ${r[0]===sel?'selected':''}>${esc(r[1])}</option>`).join('')}</optgroup>`).join('')}
-function khForm(l){
+function khForm(l,ma){
   const p=plan(S.d,l)||{},ws=(p.workers||'').split(',');
   sheet(`<h2>Kế hoạch chuyền ${esc(lnm(l))}</h2><div class="mut">${esc(dLabel(S.d))} · máy ${mayOfLine(l).map(m=>esc(m.code)).join(', ')}</div>
-  <label>Mã sản phẩm</label><select id="k-sp"><option value="">— Không chạy —</option>${spOpts(p.sp)}</select>
+  ${ma?`<div class="alert info" style="cursor:default">Mã lấy theo máy đang chạy. Xem lại số thùng và người, rồi bấm Lưu.</div>`:''}<label>Mã sản phẩm</label><select id="k-sp"><option value="">— Không chạy —</option>${spOpts(p.sp||ma)}</select>
   <label>Mục tiêu (thùng)</label><input id="k-tg" type="number" inputmode="numeric" min="0" value="${esc(p.target||18)}">
   <label>Người đứng máy</label>${S.users.filter(u=>u.role!=='chu').map(u=>`<label class="ck"><input type="checkbox" class="k-w" value="${esc(u.id)}" ${ws.includes(u.id)?'checked':''}>${esc(u.name)}</label>`).join('')||'<div class="mut">Chưa có công nhân (thêm ở 👥 Người dùng).</div>'}
   <label>Ghi chú</label><input id="k-note" value="${esc(p.note||'')}">
@@ -1966,7 +1969,7 @@ function rCd(){const s=S.site;return backBtn+`<div class="card"><h2>📍 Vị tr
   <div class="btns"><button class="pri" data-act="site-set">📍 Lấy vị trí hiện tại</button></div></div>
   <div class="card"><h2>📡 Bộ đếm ESP32</h2><div class="mut">Máy có bộ đếm gửi số thẳng vào app bằng khoá thiết bị. Tạo khoá: trong Apps Script chạy hàm <b>taoKhoaThietBi</b>, chép khoá trong Nhật ký thực thi vào firmware. Không dán khoá vào chat.</div></div>
   <div class="card"><h2>🗂 Danh mục</h2><div class="mut">Mã hàng theo app Tổng (cột code), mã kế toán KTO ở cột mkt, mã cũ ở cột alias. Sửa trực tiếp trong Google Sheet: NVL, SanPham (perCarton = số cái/thùng), MaKiem, DinhMuc, NhanVien, DoiTac, May; sửa xong bấm ↻ trong app. Trang CuaRa là cửa ra cho App Tổng (Claude đọc lúc 17h40), không sửa tay trừ cột trangThai.</div></div>`}
-const APPV='v123';
+const APPV='v124';
 let SWV='…';
 function verTxt(){return `index.html ${APPV} · KhoTP.gs ${S.khov?S.khov:'chưa nối (chưa dán KhoTP mới?)'} · sw.js ${SWV}`}
 function verLoad(){try{fetch('sw.js',{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const V = '([^']+)'/);SWV=m?m[1]:'?'}).catch(()=>{})}catch(e){}}
@@ -3617,7 +3620,7 @@ document.addEventListener('click',async e=>{
     case 'kh-del':if(twice(b,'kh'+D.id))actU('khDel',{id:D.id},'Đã xoá kế hoạch.');break;
     case 'kh-copy':cpkForm(S.d);break;
     case 'cpk-go':cpkGo();break;
-    case 'cpk-ma':if(ql()){S.d=D.d;khForm(D.l)}break;
+    case 'cpk-ma':if(ql()){S.d=D.d;khForm(D.l,cpkMa(D.d,D.l))}break;
     case 'sl-new':if(S.tab!=='sl'){S.tab='sl';S.d=S.today;render()}slForm(null);break;
     case 'sl-edit':slForm(S.sl.find(x=>x.id===D.id));break;
     case 'sl-unit':S.slBich=!S.slBich;$('s-unit').textContent=S.slBich?'đang nhập theo BỊCH 10 cái – bấm để nhập theo CÁI':'đang nhập theo CÁI – bấm để nhập theo BỊCH 10 cái';slHint();break;

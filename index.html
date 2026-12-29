@@ -2057,7 +2057,7 @@ function rCd(){const s=S.site;return backBtn+`<div class="card"><h2>📍 Vị tr
   <div class="btns"><button class="pri" data-act="site-set">📍 Lấy vị trí hiện tại</button></div></div>
   <div class="card"><h2>📡 Bộ đếm ESP32</h2><div class="mut">Máy có bộ đếm gửi số thẳng vào app bằng khoá thiết bị. Tạo khoá: trong Apps Script chạy hàm <b>taoKhoaThietBi</b>, chép khoá trong Nhật ký thực thi vào firmware. Không dán khoá vào chat.</div></div>
   <div class="card"><h2>🗂 Danh mục</h2><div class="mut">Mã hàng theo app Tổng (cột code), mã kế toán KTO ở cột mkt, mã cũ ở cột alias. Sửa trực tiếp trong Google Sheet: NVL, SanPham (perCarton = số cái/thùng), MaKiem, DinhMuc, NhanVien, DoiTac, May; sửa xong bấm ↻ trong app. Trang CuaRa là cửa ra cho App Tổng (Claude đọc lúc 17h40), không sửa tay trừ cột trangThai.</div></div>`}
-const APPV='v131';
+const APPV='v132';
 let SWV='…';
 function verTxt(){return `index.html ${APPV} · KhoTP.gs ${S.khov?S.khov:'chưa nối (chưa dán KhoTP mới?)'} · sw.js ${SWV}`}
 function verLoad(){try{fetch('sw.js',{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const V = '([^']+)'/);SWV=m?m[1]:'?'}).catch(()=>{})}catch(e){}}
@@ -3463,7 +3463,7 @@ function nrKq(){const N=S.nr,r=N.r||{},cb=(r.canhBao||N.canh||[]).map(x=>`<div c
   sheet(`<h2>📦 Kiểm phiếu hộp</h2>${cb}${N.ac?'<div class="mut">Từ phiếu ảnh đã đọc theo lịch.</div>':''}
   <label>Nhà cung cấp</label><input id="nr-ncc" list="nr-nl" value="${esc(N.ncc)}">${nccList('nr-nl')}
   <div style="display:flex;gap:8px"><div style="flex:1"><label>Số phiếu</label><input id="nr-so" value="${esc(N.so)}"></div><div style="flex:1"><label>Ngày nhập</label><input id="nr-d" type="date" value="${esc(N.date)}"></div></div>
-  ${N.ngayPhieu?`<div class="mut" style="font-size:13px">Ngày ghi trên phiếu: ${esc(N.ngayPhieu)}. Ngày nhập kho = ngày chụp (sửa được).</div>`:''}
+  ${N.ngayPhieu?`<div class="mut" style="font-size:13px">Ngày ghi trên phiếu: ${esc(N.ngayPhieu)}. ${N.theoPhieu?'Ngày nhập lấy theo ngày này (sửa được).':'Ngày nhập kho = ngày chụp (sửa được).'}</div>`:''}
   ${N.L.map(row).join('')}<div class="btns"><button class="chip" data-act="nr-them">＋ Thêm dòng</button></div>
   <div class="card"><h2>Sẽ nhập kho (không tem)</h2>${tom||'<div class="mut">Chưa có dòng nào đủ mã và số lượng.</div>'}<div class="mut" style="font-size:13px;margin-top:6px">Nhập đúng số trên phiếu giao (đã gồm 1% NCC bù). Giá: Giám đốc xác nhận ở 💰 › 💲 Giá vốn.</div></div>
   ${dup.length?`<div class="alert warn">⚠️ 10 ngày qua đã có phiếu nhập cùng số lượng: ${esc(dup.join(', '))}. Kiểm tra có nhập trùng không.</div>`:''}
@@ -3495,7 +3495,7 @@ async function nrGui(){const N=S.nr;if(!N||!N.imgs.length)return;const id='AC'+D
   for(let i=0;i<N.imgs.length;i++){toast('Đang gửi ảnh '+(i+1)+'/'+N.imgs.length+'…');try{last=await call('anhUp',{id,i,loai:'hop',date:S.today,so:'Phiếu hộp',img:N.imgs[i],name:'phieu-hop-'+(i+1)+'.jpg'})}catch(e){fail(e);if(last)apply(last);return}}
   if(last)apply(last);S.nr=null;closeSheet();toast('Đã ghi nhận '+N.imgs.length+' ảnh phiếu hộp. Claude đọc lúc 11:30 / 17:40 rồi báo để kiểm và nhập kho.')}
 /* phiếu ảnh hộp đã đọc theo lịch → mở màn kiểm như Đọc ngay */
-function nrFromAc(x){const d=acJ(x);S.nr={imgs:[],ac:x.id,ncc:d.ncc||'',so:d.so||'',date:S.today,ngayPhieu:d.date?dmy(d.date)+'/'+String(d.date).slice(0,4):'',r:null,canh:x.canh?[x.canh]:[],
+function nrFromAc(x){const d=acJ(x),np=String(d.date||''),theo=/^\d{4}-\d\d-\d\d$/.test(np)&&!isNaN(Date.parse(np))&&np<=S.today;S.nr={imgs:[],ac:x.id,ncc:d.ncc||'',so:d.so||'',date:theo?np:S.today,theoPhieu:theo,ngayPhieu:d.date?dmy(d.date)+'/'+String(d.date).slice(0,4):'',r:null,canh:x.canh?[x.canh]:[],
   L:(d.lines||[]).map(l=>({ten:String(l.ten||l.raw||l.ma||''),cthuc:String(l.raw||l.cthuc||''),thung:+l.thung||0,moi:+l.moiThung||+l.moi||0,le:+l.le||0,tong:+l.tong||0,ma:kmBy(l.ma)?l.ma:nrMa(l.ten||l.raw||'',d.ncc||''),qty:+String(l.qty).replace(',','.')||0}))};nrKq()}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act^="nr-"]');if(!b)return;const a=b.dataset.act;
   if(a==='nr-new'){nrNew();return}if(!S.nr)return;

@@ -105,8 +105,8 @@ input[type=checkbox]{width:24px;height:24px;min-height:0;accent-color:var(--cta)
 .chips{display:flex;flex-wrap:wrap;gap:8px}.chips button{border:1px solid var(--line2);background:var(--card);border-radius:var(--r);padding:10px 12px;font-size:15px;min-height:44px}.chips button.on{background:var(--acc);color:var(--acc-ink);border-color:var(--acc)}
 #ovl{position:fixed;inset:0;background:rgba(15,23,42,.55);z-index:20;display:none;align-items:flex-end;justify-content:center}
 #ovl.on{display:flex}
-#hoi{position:fixed;inset:0;background:rgba(15,23,42,.6);z-index:35;display:flex;align-items:flex-end;justify-content:center}
-#hoi>div{background:var(--bg);width:100%;max-width:720px;max-height:92vh;overflow:auto;border-radius:14px 14px 0 0;padding:16px 16px calc(20px + env(safe-area-inset-bottom))}#hoi h2{margin:0 0 8px;font-size:19px;font-weight:600}#hoi .btns button{flex-basis:100%}#hoi [hidden]{display:none}
+#ltb{z-index:60!important}#hoi,#ltb{position:fixed;inset:0;background:rgba(15,23,42,.6);z-index:35;display:flex;align-items:flex-end;justify-content:center}
+#hoi>div,#ltb>div{background:var(--bg);width:100%;max-width:720px;max-height:92vh;overflow:auto;border-radius:14px 14px 0 0;padding:16px 16px calc(20px + env(safe-area-inset-bottom))}#hoi h2,#ltb h2{margin:0 0 8px;font-size:19px;font-weight:600}#hoi .btns button,#ltb .btns button{flex-basis:100%}#hoi [hidden]{display:none}
 #sheet{background:var(--bg);width:100%;max-width:720px;max-height:92vh;overflow:auto;border-radius:14px 14px 0 0;padding:16px 16px calc(20px + env(safe-area-inset-bottom));border-top:1px solid var(--line)}
 #sheet h2{margin:0 0 6px;font-size:19px;font-weight:600}
 #toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#0F172A;color:#fff;padding:12px 18px;border-radius:var(--r);z-index:40;display:none;max-width:92vw;text-align:center;border:1px solid #334155}
@@ -193,7 +193,7 @@ const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;'
 const API=String(window.X336_API||'').trim(),GAS=!!(window.google&&google.script&&google.script.run);
 const ROLE={chu:'Giám đốc',totruong:'Tổ trưởng',thukho:'Thủ kho',congnhan:'Công nhân'};
 const ST={cho:'Chờ duyệt',duyet:'✓ Đã duyệt',tra:'Trả lại'};
-const ERR={AUTH:'Phiên đăng nhập đã hết, hãy đăng nhập lại.',LOCK:'Sai mã 5 lần, tài khoản tạm khoá 10 phút.',PIN:'Sai mã đăng nhập.',NEWPIN:'Bạn chưa có mã, hãy đặt mã lần đầu.',HASPIN:'Tài khoản này đã có mã. Nếu không phải bạn đặt, báo ngay anh Gia Bảo.',DENY:'Không được phép.',ROLE:'Vai trò của bạn không làm được việc này.',BUSY:'Máy chủ đang bận, thử lại sau vài giây.',GONE:'Dòng này không còn (có người vừa sửa/xoá). Đã tải lại.',NOUNDO:'Không hoàn tác được: đã quá 10 phút, hoặc sau đó đã có thay đổi khác.',XFER:'Liên kết đăng nhập đã hết hạn hoặc đã dùng.',BAD:'Yêu cầu không hợp lệ.'};
+const ERR={DALUU:'Lần bấm trước đã lưu rồi, không ghi thêm.',AUTH:'Phiên đăng nhập đã hết, hãy đăng nhập lại.',LOCK:'Sai mã 5 lần, tài khoản tạm khoá 10 phút.',PIN:'Sai mã đăng nhập.',NEWPIN:'Bạn chưa có mã, hãy đặt mã lần đầu.',HASPIN:'Tài khoản này đã có mã. Nếu không phải bạn đặt, báo ngay anh Gia Bảo.',DENY:'Không được phép.',ROLE:'Vai trò của bạn không làm được việc này.',BUSY:'Máy chủ đang bận, thử lại sau vài giây.',GONE:'Dòng này không còn (có người vừa sửa/xoá). Đã tải lại.',NOUNDO:'Không hoàn tác được: đã quá 10 phút, hoặc sau đó đã có thay đổi khác.',XFER:'Liên kết đăng nhập đã hết hạn hoặc đã dùng.',BAD:'Yêu cầu không hợp lệ.'};
 let token='';try{token=localStorage.getItem('x336tok')||''}catch(e){}
 const S={me:null,users:[],may:[],sp:[],kh:[],sl:[],dm:[],cc:[],vt:[],nvl:[],dc:[],kls:[],pn:[],kd:[],kk:[],dg:[],kmh:[],dmuc:[],nhom:{},nv:null,dt:[],kv:'ds',kq:'',vk:'',logs:[],lydo:[],tab:'home',d:'',today:'',ver:'',on:[],who:[],pick:''};
 
@@ -250,8 +250,8 @@ function hideSplash(){const s=$('splash');if(s)s.remove()}
 /* ---------- gọi máy chủ ---------- */
 let busyN=0;function busy(d){busyN=Math.max(0,busyN+d);$('reload').classList.toggle('busy',!!busyN)}
 const READ_A={tcTtn:1,tcBk:1,nhDoc:1,ndGet:1,ver:1,who:1,load:1,ping:1,hh:1,lgLoad:1,akLoad:1,anhGet:1,supaPhien:1,supaIot:1,hb:1,hbList:1,ksGet:1,tcHh:1,tcGv:1,tcBhLoad:1,tcDhLoad:1,tcCnLoad:1,tcHdLoad:1,tcHdDem:1};
-function callOnce(action,p,noSb){if(!READ_A[action])p=Object.assign({_lite:1,_part:1},p||{});
-  if(!noSb&&SB.direct(action,p)){const d=SB.DIRECT[action]||['dc','app_act',action];return SB.rpc(d[1],d[2]?{a:d[2],p:p||{}}:{p:p||{}}).then(res=>{if(/^(kkSave|kdSave|kdChot)$/.test(action)){S.kkAt=0;setTimeout(kkEnsure,300)}return res&&res.dup?{lite:1,res:{dup:1}}:{lite:1,res}}).catch(e=>{const m=String(e.message);if(m==='OFF'){SB.own={};return callOnce(action,p,1)}if(m==='SHEETS')return callOnce(action,p,1);throw e})}
+function callGoc(action,p,noSb){if(!READ_A[action])p=Object.assign({_lite:1,_part:1},p||{});
+  if(!noSb&&SB.direct(action,p)){const d=SB.DIRECT[action]||['dc','app_act',action];return SB.rpc(d[1],d[2]?{a:d[2],p:p||{}}:{p:p||{}}).then(res=>{if(/^(kkSave|kdSave|kdChot)$/.test(action)){S.kkAt=0;setTimeout(kkEnsure,300)}return res&&res.dup?{lite:1,res:{dup:1}}:{lite:1,res}}).catch(e=>{const m=String(e.message);if(m==='OFF'){SB.own={};return callGoc(action,p,1)}if(m==='SHEETS')return callGoc(action,p,1);throw e})}
   return new Promise((ok,no)=>{
   if(!GAS){
     if(!/^https:\/\/script\.google\.com\/.+\/exec$/.test(API)){no(new Error('Chưa khai báo địa chỉ máy chủ trong tệp config.js.'));return}
@@ -275,6 +275,42 @@ const sec=ms=>(ms/1000).toFixed(1)+'s';
 function perfHtml(){const o=perfRows();if(!o.length)return '<div class="mut">Chưa có số đo. Mở app, lưu vài lần rồi vào lại mục này.</div>';
   return '<div style="overflow-x:auto"><table style="width:100%;font-size:13px;border-collapse:collapse"><tr style="text-align:left"><th>Phép đo</th><th>Số lần</th><th>Giữa</th><th>Nhanh</th><th>Chậm</th></tr>'+o.map(r=>`<tr style="border-top:1px solid var(--line)"><td>${esc(r.v)} · ${esc(PFN[r.t]||r.t)}</td><td>${r.n}</td><td><b>${sec(r.mid)}</b></td><td>${sec(r.lo)}</td><td>${sec(r.hi)}</td></tr>`).join('')+'</table></div>'}
 function perfText(){return perfRows().map(r=>`${r.v} | ${PFN[r.t]||r.t} | ${r.n} lần | giữa ${sec(r.mid)} | nhanh ${sec(r.lo)} | chậm ${sec(r.hi)}`).join('\n')||'(chưa có số đo)'}
+/* ---- v131 (A duyệt 29/12 09:09): CHỐNG LƯU TRÙNG KHI RỚT MẠNG ----
+   Rớt mạng giữa lúc lưu: máy chủ có thể đã ghi mà app không nhận được trả lời. Giữ lại mã lần bấm (_rid) của đúng nội dung đó;
+   bấm lại cùng nội dung thì gửi lại đúng mã cũ, máy chủ đã ghi rồi thì trả dup, không ghi thêm. Rớt mạng xong app hỏi máy chủ (app_rid, SQL 21) rồi báo rõ. */
+const LT_K='x336luutreo',LT_HAN=7200000,LT_BO={anhUp:1,anhXong:1,ndSet:1,pcSave:1};let LT_M={};
+const ltDoc=()=>{let o=LT_M;try{o=JSON.parse(localStorage.getItem(LT_K)||'{}')}catch(e){}const n=Date.now();Object.keys(o).forEach(k=>{if(!(n-o[k].at<LT_HAN))delete o[k]});return o};
+const ltGhi=o=>{LT_M=o;try{localStorage.setItem(LT_K,JSON.stringify(o))}catch(e){}};
+const ltXoa=k=>{const o=ltDoc();if(o[k]){delete o[k];ltGhi(o)}};
+/* khoá = người + thao tác + mã băm của nội dung (không giữ nội dung trong máy) */
+function ltKhoa(a,p){const q=Object.assign({},p);delete q._rid;delete q._lite;delete q._part;const s=JSON.stringify(q);let h=0xdeadbeef,g=0x41c6ce57;for(let i=0;i<s.length;i++){const c=s.charCodeAt(i);h=Math.imul(h^c,2654435761);g=Math.imul(g^c,1597334677)}return ((S.me||{}).id||'')+'|'+a+'|'+s.length+'|'+(h>>>0).toString(36)+(g>>>0).toString(36)}
+const ltMang=e=>/kết nối|Failed to fetch|network|abort/i.test(String((e&&e.message)||e));
+async function callOnce(action,p,noSb){
+  if(READ_A[action]||LT_BO[action]||!p||!p._rid)return callGoc(action,p,noSb);
+  const k=ltKhoa(action,p),cu=ltDoc()[k],ac=action==='pnSave'?S.ltAc||'':'';if(cu)p=Object.assign({},p,{_rid:cu.rid});
+  let r;try{r=await callGoc(action,p,noSb)}
+  catch(e){if(ltMang(e)){const o=ltDoc();o[k]=o[k]||{rid:p._rid,at:Date.now(),ac};ltGhi(o);const x=new Error(String((e&&e.message)||e));x.lt=1;ltKiem(action,k);throw x}throw e}
+  if(cu){if(r&&r.res&&r.res.dup){ltDaLuu(action,k,cu);const x=new Error('DALUU');x.lt=1;throw x}ltXoa(k);ltDong()}
+  return r}
+/* bảng báo đứng yên tới khi người dùng bấm */
+function ltDong(){const d=$('ltb');if(d)d.remove()}
+function ltBang(loai,h,nut){ltDong();const d=document.createElement('div');d.id='ltb';d.innerHTML=`<div role="alertdialog" aria-modal="true" aria-labelledby="ltb-h" tabindex="-1"><h2 id="ltb-h">${h[0]}</h2><div class="alert ${loai}" style="margin:0">${h[1]}</div><div class="btns"><button class="pri">${nut[0]}</button></div></div>`;
+  d.querySelector('button').onclick=()=>{ltDong();if(nut[1])nut[1]()};document.body.appendChild(d);$('toast').style.display='none';d.firstChild.focus()}
+const ltGio=t=>{const d=new Date(t);return pad(d.getHours())+':'+pad(d.getMinutes())};
+function ltDaLuu(action,k,cu){
+  ltBang('info',['✅ Đã lưu rồi',`Máy chủ đã ghi lần bấm lúc <b>${ltGio(cu.at)}</b>. App không ghi thêm lần nữa.${action==='pnSave'?' Tem của phiếu này in ở mục Phiếu nhập gần đây.':''}`],['Đóng phiếu',()=>{ltXoa(k);S.nr=null;S.pf=null;S.xf=null;closeSheet();render()}]);
+  call('load').then(r=>{apply(r);/* phiếu nhập từ ảnh: đánh dấu ảnh đã duyệt nếu tìm được đúng 1 phiếu vừa lưu */
+    if(action==='pnSave'&&cu.ac){const a=S.pn.filter(x=>x.by===S.me.name&&x.status!=='huy'&&Math.abs(+x.ts-cu.at)<180000);if(a.length===1)return call('anhXong',{id:cu.ac,kq:a[0].id}).then(apply)}}).catch(()=>{})}
+const ltHoiDuoc=a=>SB.KHO.includes(a)||a==='khDoiMa'||!!SB.DIRECT[a];
+async function ltKiem(action,k){const cu=ltDoc()[k];if(!cu)return;
+  const chua=()=>ltBang('warn',['❓ Mất kết nối, chưa rõ đã lưu chưa','Số vừa nhập vẫn còn trên màn hình. Có mạng lại thì bấm Lưu lần nữa: nếu máy chủ đã ghi rồi, app sẽ báo và không ghi thêm.'],['Đã hiểu']);
+  if(!ltHoiDuoc(action)){chua();return}
+  ltBang('info',['⏳ Mất kết nối khi đang lưu','App đang hỏi lại máy chủ xem đã ghi chưa…'],['Ẩn bảng này']);
+  let co=null;for(const cho of [1200,2500,5000]){await new Promise(x=>setTimeout(x,cho));if(!ltDoc()[k])return;try{co=await SB.rpc('app_rid',{r:cu.rid})}catch(e){co=null}if(co===true)break}
+  if(!ltDoc()[k])return;
+  if(co===true)ltDaLuu(action,k,cu);
+  else if(co===false)ltBang('warn',['⚠ Chưa lưu','Máy chủ chưa ghi lần bấm vừa rồi. Số vừa nhập vẫn còn trên màn hình, bấm Lưu lần nữa.'],['Đã hiểu']);
+  else chua()}
 let WQ=Promise.resolve();const INF={};
 async function call(action,p){busy(1);const t0=performance.now();try{
   if(!READ_A[action]){const k=action+'|'+JSON.stringify(p||{});if(INF[k]){toast('⏳ Đang lưu, đợi một chút…');return await INF[k]}
@@ -283,7 +319,7 @@ async function call(action,p){busy(1);const t0=performance.now();try{
   try{const v=await callOnce(action,p);if(action==='load')PF.add('load',performance.now()-t0);return v}
   catch(e){const m=String((e&&e.message)||e);if(/kết nối|Failed|network|abort/i.test(m)){await new Promise(r=>setTimeout(r,1500));return await callOnce(action,p)}throw e}
 }finally{busy(-1)}}
-function fail(e){const m=String((e&&e.message)||e);console.error(e);if(m==='AUTH')logout();if(m==='GONE')act('load');toast(ERR[m]||('Không thực hiện được: '+m))}
+function fail(e){if(e&&e.lt)return;const m=String((e&&e.message)||e);console.error(e);if(m==='AUTH')logout();if(m==='GONE')act('load');toast(ERR[m]||('Không thực hiện được: '+m))}
 let LITE_P=null;
 function refreshBg(){LITE_P=(async()=>{try{const r=await call('load');apply(r);if(PF_T){PF.add('save_show',performance.now()-PF_T,'');PF_T=0}}catch(e){}})();return LITE_P}
 /* ---------- v60: ĐỌC SỐ TỪ SUPABASE (công đoạn 4) · chỉ tải phần mới đổi (công đoạn 7) ----------
@@ -436,7 +472,7 @@ function apply(d){
 }
 async function act(action,p){
   try{const r=await call(action,p);apply(r);if(r&&r.res&&r.res.cho){S.ksAt=0;setTimeout(()=>toast('⏳ Vượt ngưỡng: đã gửi A / C.P duyệt, chưa ghi vào sổ.'),400)}return r||true}
-  catch(e){const m=String((e&&e.message)||e);
+  catch(e){if(e&&e.lt)return false;const m=String((e&&e.message)||e);
     if(/^KHOA:/.test(m)){if(chu()){const ly=prompt(m.slice(5)+'\n\nLý do sửa:');if(ly&&ly.trim())return act(action,Object.assign({},p||{},{lyKs:ly.trim()}));toast('Chưa ghi: cần lý do để sửa tháng đã khóa.')}else toast(m.slice(5));return false}
     if(!READ_A[action]&&/kết nối/i.test(m)){toast('Mạng chập chờn, chưa chắc đã lưu. Đang kiểm tra lại…');setTimeout(()=>act('load').then(ok=>{if(ok)toast('Đã tải lại. Xem dòng vừa nhập đã có chưa rồi hãy nhập lại.')}),2000)}
     else fail(e);return false}
@@ -1131,9 +1167,11 @@ async function pfSave(){if(!S.pf)return;pfRead();const P=S.pf,h=P.h;if(!P.lines.
     if(it&&nvlBy(it)&&confirm(bad.length+' kiện chưa có mã NVL. Gán mã '+it+' · '+itemName(it)+' cho các kiện này?')){bad.forEach(l=>{l.item=it});S.lastItem=it;pfForm()}
     else{toast('Còn '+bad.length+' kiện chưa có mã NVL: chọn Loại NVL ở trên rồi bấm Lưu lại, hoặc bấm ✏️ Sửa ở dòng ⚠.');return}}}
   if(!h.ncc&&!confirm('Chưa ghi nhà cung cấp. Vẫn lưu?'))return;
+  if(P.ac&&await acChan(P.ac))return;
   S.lastLoc=h.loc;
   const ctn=grpLines(P.lines).filter(g=>(P.ctl||{})[g.item]>0).map(g=>g.item+' NCC ghi '+P.ctl[g.item]+' nhận '+g.q).join('; '),dd=pfDiff();h.cho=h.cho||dd.thieu;
   const du=await dungHoi(h.date,P.lines.reduce((o,l)=>{o[l.item]=Math.round(((o[l.item]||0)+ +l.qty)*1000)/1000;return o},{}));if(du===null){pfForm();return}
+  S.ltAc=P.ac||'';
   const r=await act('pnSave',{...(Object.keys(du).length?{dung:du}:{}),pn:{date:h.date,ncc:h.ncc,so:h.so,ctKien:h.ctKien,ctKg:h.ctKg,loc:h.loc,note:[h.note,ctn].filter(String).join(' · ').slice(0,290),cho:h.cho,du:h.du,ref:P.ref,lines:P.lines.map(l=>({id:l.id||'',item:l.item,qty:l.qty}))}});
   if(!r||!r.res)return;const san=P.mode==='san',p=S.pn.find(x=>x.id===r.res.id);S.pf=null;
   S.pfx={pn:r.res.id,ids:(r.res.ids||[]).slice(),qty:P.lines.map(l=>l.qty)};
@@ -2019,7 +2057,7 @@ function rCd(){const s=S.site;return backBtn+`<div class="card"><h2>📍 Vị tr
   <div class="btns"><button class="pri" data-act="site-set">📍 Lấy vị trí hiện tại</button></div></div>
   <div class="card"><h2>📡 Bộ đếm ESP32</h2><div class="mut">Máy có bộ đếm gửi số thẳng vào app bằng khoá thiết bị. Tạo khoá: trong Apps Script chạy hàm <b>taoKhoaThietBi</b>, chép khoá trong Nhật ký thực thi vào firmware. Không dán khoá vào chat.</div></div>
   <div class="card"><h2>🗂 Danh mục</h2><div class="mut">Mã hàng theo app Tổng (cột code), mã kế toán KTO ở cột mkt, mã cũ ở cột alias. Sửa trực tiếp trong Google Sheet: NVL, SanPham (perCarton = số cái/thùng), MaKiem, DinhMuc, NhanVien, DoiTac, May; sửa xong bấm ↻ trong app. Trang CuaRa là cửa ra cho App Tổng (Claude đọc lúc 17h40), không sửa tay trừ cột trangThai.</div></div>`}
-const APPV='v130';
+const APPV='v131';
 let SWV='…';
 function verTxt(){return `index.html ${APPV} · KhoTP.gs ${S.khov?S.khov:'chưa nối (chưa dán KhoTP mới?)'} · sw.js ${SWV}`}
 function verLoad(){try{fetch('sw.js',{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const V = '([^']+)'/);SWV=m?m[1]:'?'}).catch(()=>{})}catch(e){}}
@@ -3431,17 +3469,24 @@ function nrKq(){const N=S.nr,r=N.r||{},cb=(r.canhBao||N.canh||[]).map(x=>`<div c
   ${dup.length?`<div class="alert warn">⚠️ 10 ngày qua đã có phiếu nhập cùng số lượng: ${esc(dup.join(', '))}. Kiểm tra có nhập trùng không.</div>`:''}
   <div class="btns"><button data-act="nr-tinh">↻ Tính lại</button><button class="pri" data-act="nr-save">✅ Lưu nhập kho</button>${N.ac?'':'<button data-act="nr-lai">Chụp lại</button>'}</div>
   <div class="mut">${r.giay?'Đọc trong '+r.giay+'s':''}</div>`)}
+async function acChan(id,mau){if(!id)return false;
+  try{apply(await call('load'))}catch(e){ltBang('bad',['⚠ Chưa lưu','Không kết nối được máy chủ nên chưa kiểm được phiếu ảnh này đã nhập kho chưa. Số vừa nhập vẫn còn trên màn hình. Có mạng lại thì bấm Lưu lần nữa.'],['Đã hiểu']);return true}
+  const x=AC().find(y=>y.id===id),huy=new Set(S.kls.filter(l=>/^Huỷ /.test(l.note||'')).map(l=>l.note.slice(5))),l=mau&&S.kls.find(l=>!l.dc&&l.act==='rnhap'&&!huy.has(l.id)&&l.note===mau.note&&x&&+l.ts>=+x.ts&&mau.g[l.item]!==undefined&&Math.abs(+l.qty-mau.g[l.item])<0.001);
+  if(!(x&&x.status==='duyet')&&!l)return false;
+  ltBang('bad',['⛔ Phiếu ảnh này đã nhập kho rồi',`${x&&x.ketqua?'Kết quả lần trước: '+esc(x.ketqua)+'. ':l?'Đã ghi lúc '+esc(when(l.ts))+'. ':''}App không ghi thêm. Nếu đây là một lô hàng khác thì chụp phiếu mới hoặc nhập tay.`],['Đóng phiếu',()=>{S.nr=null;S.pf=null;closeSheet();render()}]);return true}
+const nrNote=N=>('Nhập từ ảnh phiếu: '+N.L.filter(l=>l.ma&&l.qty>0).map(l=>(l.ten||l.ma)+(l.cthuc?' '+l.cthuc:'')).join('; ')).slice(0,118);
 async function nrSave(){nrGather();const N=S.nr;if(!N)return;const g=nrGom(N),bad=N.L.findIndex(l=>!l.ma&&l.qty>0);
   if(bad>=0){toast('Dòng '+(bad+1)+': chọn mã kho.');nrKq();return}
   const ma=Object.keys(g);if(!ma.length){toast('Chưa có dòng nào có mã và số lượng.');return}
+  if(N.ac&&await acChan(N.ac,{note:nrNote(N),g}))return;
   const lech=N.L.map((l,i)=>nrKt(N.L,i)==='lech'?i+1:0).filter(Boolean),dup=nrDup(N,g);
   if(!confirm('Nhập kho '+ma.map(m=>m+' '+fmtQ(g[m])).join(', ')+'?'+(lech.length?'\nDòng '+lech.join(', ')+' chưa khớp số ghi trên phiếu.':'')+(dup.length?'\nCó thể trùng phiếu đã nhập: '+dup.join(', ')+'.':'')))return;
   const du=await dungHoi(N.date,g);if(!du)return;
-  let ac=N.ac;
+  let ac=N.ac||N.acMoi;/* rớt mạng bấm lại: dùng lại ảnh đã gửi để nội dung y như lần trước */
   if(!ac&&N.imgs.length){const id='AC'+Date.now().toString(36).toUpperCase()+Math.floor(Math.random()*1296).toString(36).toUpperCase();
-    try{for(let i=0;i<N.imgs.length;i++){toast('Đang lưu ảnh phiếu '+(i+1)+'/'+N.imgs.length+'…');await call('anhUp',{id,i,loai:'hop',date:N.date,so:(N.ncc+' '+N.so).trim(),img:N.imgs[i],name:'phieu-hop-'+(i+1)+'.jpg'})}ac=id}
+    try{for(let i=0;i<N.imgs.length;i++){toast('Đang lưu ảnh phiếu '+(i+1)+'/'+N.imgs.length+'…');await call('anhUp',{id,i,loai:'hop',date:N.date,so:(N.ncc+' '+N.so).trim(),img:N.imgs[i],name:'phieu-hop-'+(i+1)+'.jpg'})}ac=N.acMoi=id}
     catch(e){if(!confirm('Chưa lưu được ảnh phiếu ('+String((e&&e.message)||e)+'). Vẫn nhập kho không kèm ảnh?'))return}}
-  const note=('Nhập từ ảnh phiếu: '+N.L.filter(l=>l.ma&&l.qty>0).map(l=>(l.ten||l.ma)+(l.cthuc?' '+l.cthuc:'')).join('; ')).slice(0,118);
+  const note=nrNote(N);
   const r=await actF('roiMove',{act:'nhap',date:N.date,so:(N.ncc+(N.so?' '+N.so:'')).trim().slice(0,60),note,lines:ma.map(m=>({ma:m,qty:g[m]})),ac,...(Object.keys(du).length?{dung:du}:{})});
   if(!r)return;const m=plMapGet();N.L.forEach(l=>{if(l.ma&&l.ten)m[plNorm(N.ncc)+'|'+plNorm(l.ten)]=l.ma});plMapSet(m);
   S.nr=null;sheet(`<h2>✅ Đã nhập kho ${ma.length} mã</h2><div class="card">${ma.map(x=>`<div class="row"><div class="t"><div class="n">${esc(x)}</div><div class="s">${esc((kmBy(x)||{}).ten||'')}</div></div><b>${fmtQ(g[x])} ${esc((kmBy(x)||{}).dvc||'')}</b></div>`).join('')}</div>

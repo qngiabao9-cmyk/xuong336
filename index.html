@@ -299,7 +299,7 @@ const ltXoa=k=>{const o=ltDoc();if(o[k]){delete o[k];ltGhi(o)}};
 function ltKhoa(a,p){const q=Object.assign({},p);delete q._rid;delete q._lite;delete q._part;const s=JSON.stringify(q);let h=0xdeadbeef,g=0x41c6ce57;for(let i=0;i<s.length;i++){const c=s.charCodeAt(i);h=Math.imul(h^c,2654435761);g=Math.imul(g^c,1597334677)}return ((S.me||{}).id||'')+'|'+a+'|'+s.length+'|'+(h>>>0).toString(36)+(g>>>0).toString(36)}
 const ltMang=e=>/kết nối|Failed to fetch|network|abort/i.test(String((e&&e.message)||e));
 async function callOnce(action,p,noSb){
-  if(READ_A[action]||LT_BO[action]||!p||!p._rid)return callGoc(action,p,noSb);
+  if(READ_A[action]||LT_BO[action]||(p&&p.tu)||!p||!p._rid)return callGoc(action,p,noSb);
   const k=ltKhoa(action,p),cu=ltDoc()[k],ac=action==='pnSave'?S.ltAc||'':'';if(cu)p=Object.assign({},p,{_rid:cu.rid});
   let r;try{r=await callGoc(action,p,noSb)}
   catch(e){if(ltMang(e)){const o=ltDoc();o[k]=o[k]||{rid:p._rid,at:Date.now(),ac};ltGhi(o);const x=new Error(String((e&&e.message)||e));x.lt=1;ltKiem(action,k);throw x}throw e}
@@ -361,7 +361,7 @@ const SB={T:{},XV:{},sess:null,pv:null,last:'',err:'',
     if(r.status===401&&!again)return SB.rpc(fn,body,true);
     const j=await r.json().catch(()=>null);if(!r.ok)throw new Error((j&&j.message)||('Supabase '+r.status));return j},
   /* thao tác đã chuyển gốc sang Supabase: app gọi thẳng hàm Supabase (nhanh), không qua Apps Script */
-  DIRECT:{ccPunch:['cc','cc_punch'],ksGet:['dc','app_act','ksGet'],ksKhoa:['dc','app_act','ksKhoa'],choDuyet:['dc','app_act','choDuyet'],
+  DIRECT:{ccPunch:['cc','cc_punch'],ccSua:['cc','app_cc_sua'],ksGet:['dc','app_act','ksGet'],ksKhoa:['dc','app_act','ksKhoa'],choDuyet:['dc','app_act','choDuyet'],
     pcSave:['kh','app_pc'],pnCt:['dc','app_pnct'],khSave:['kh','app_act','khSave'],khDel:['kh','app_act','khDel'],khCopy:['kh','app_act','khCopy'],
     slSave:['sl','app_act','slSave'],slDel:['sl','app_act','slDel'],slSp:['sl','app_act','slSp'],loiSave:['sl','app_act','loiSave'],
     dmSave:['dm','app_act','dmSave'],dmDel:['dm','app_act','dmDel'],duyet:['sl','app_act','duyet'],doiHang:['dg','app_act','doiHang'],
@@ -369,7 +369,7 @@ const SB={T:{},XV:{},sess:null,pv:null,last:'',err:'',
     kdSave:['kk','app_act','kdSave'],kdChot:['kk','app_act','kdChot'],kkSave:['kk','app_act','kkSave']}, /* v71: công đoạn 5e – kiểm kê ghi thẳng Supabase */ /* v63d: công đoạn 5b – sản xuất ghi thẳng Supabase; hoàn tác dòng bảng còn ở Sheets → 'SHEETS' → qua Apps Script */
   /* v66: công đoạn 5d – kho ghi thẳng Supabase. Đổi mã kiện và thao tác duyệt từ ảnh chứng từ (p.ac) vẫn qua Apps Script vì phải sửa thêm trang Sheets */
   KHO:['khNhap','khChuyen','khXuat','khTra','khHet','khFlag','khChuyenN','pnSave','pnChep','pnTong','pnHuy','roiMove','giaoHang','dongHop','roiHuy','pxSave','pxHuy'],
-  direct(a,p){if(a==='pcSave'||a==='pnCt')return !GAS&&!!S.me&&S.me.role!=='congnhan';/* v114b: Apps Script không có thao tác này */if(p&&p.ac)return false;const d=SB.DIRECT[a]||(SB.KHO.includes(a)?['dc','app_act',a]:null);if(!d||!SB.use()||!SB.own)return false;return d[0]==='*'?!!(SB.own.sl||SB.own.dc):!!SB.own[d[0]]},
+  direct(a,p){if(a==='ccSua')return !GAS&&!!S.me&&S.me.role==='chu';if(a==='pcSave'||a==='pnCt')return !GAS&&!!S.me&&S.me.role!=='congnhan';/* v114b: Apps Script không có thao tác này */if(p&&p.ac)return false;const d=SB.DIRECT[a]||(SB.KHO.includes(a)?['dc','app_act',a]:null);if(!d||!SB.use()||!SB.own)return false;return d[0]==='*'?!!(SB.own.sl||SB.own.dc):!!SB.own[d[0]]},
   async all(t,q,ord){let out=[];for(let off=0;;off+=1000){const a=await SB.get(t+'?'+q+'&order='+(ord||'_upd')+'&limit=1000&offset='+off);out=out.concat(a);if(a.length<1000)break}return out},
   /* tình trạng bộ đếm ESP32 (wifi, PLC) nằm ở máy chủ Apps Script, không ở Supabase → hỏi nền mỗi 60 giây, không làm chậm lần tải */
   async iot(){if(Date.now()-(SB.iotAt||0)<60000)return;SB.iotAt=Date.now();try{const r=await callOnce('supaIot',{});if(r&&S.me&&JSON.stringify(r)!==JSON.stringify(S.iotst||{})){S.iotst=r;if(!sheetOpen())render()}}catch(e){}},
@@ -519,7 +519,7 @@ async function doLogin(){
   if(u.first){if(pin!==$('l-pin2').value.trim()){toast('Hai lần nhập mã không giống nhau.');return}
     if(!/^[\x21-\x7E]{4,20}$/.test(pin)){toast('Mã gồm 4–20 ký tự: chữ không dấu, chữ số hoặc ký hiệu.');return}
     if(u.role==='chu'&&pin.length<8){toast('Tài khoản chủ cần mã ít nhất 8 ký tự.');return}}
-  try{apply(await call(u.first?'setPin':'login',{user:u.id,pin}));S.tab='home';render()}catch(e){fail(e)}
+  try{apply(await call(u.first?'setPin':'login',{user:u.id,pin}));S.tab='home';render();ccTuGhi()}catch(e){fail(e)}
 }
 
 const UI_IC={home:'<svg class="ic" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11 12 3l9 8"/><path d="M5 10v11h14V10"/><path d="M10 21v-6h4v6"/></svg>',plan:'<svg class="ic" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4" width="14" height="18" rx="2"/><path d="M9 2h6v4H9z"/><path d="M9 12h6M9 16h4"/></svg>',chart:'<svg class="ic" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"/><path d="M8 16v-4M13 16V8M18 16v-6"/></svg>',kho:'<svg class="ic" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21V8l9-5 9 5v13"/><path d="M7 21v-8h10v8"/><path d="M7 17h10"/></svg>',grid:'<svg class="ic" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>',clock:'<svg class="ic" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',users:'<svg class="ic" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="4"/><path d="M2 21v-1a6 6 0 0 1 12 0v1"/><path d="M16 4a4 4 0 0 1 0 8M22 21v-1a6 6 0 0 0-4-5.6"/></svg>'};
@@ -564,7 +564,7 @@ function ndSync(){if(ND_BUSY||!S.me||!canKho()||!S.nvdat||typeof nvDat!=='functi
 function dnav(){return `<div class="dnav"><button data-act="dprev" aria-label="Ngày trước">‹ Ngày trước</button><b>${esc(dLabel(S.d))}</b><button data-act="dnext" aria-label="Ngày sau">Ngày sau ›</button></div>`}
 const backBtn='<button class="back" data-act="go" data-t="home">‹ Trang chủ</button>';
 const stChip=x=>x.src==='iot'&&x.status==='duyet'?'<span class="st iot">📡 Bộ đếm</span>':`<span class="st ${x.status}">${ST[x.status]||esc(x.status)}</span>`;
-function render(){khhGiu();pnGiu();
+function render(){khhGiu();pnGiu();ccGiu();
   const m=$('main');
   if(!S.me){$('ttl').textContent='Xưởng 336';m.innerHTML=renderLogin();uiNav();return}
   $('ttl').textContent='Xưởng 336';
@@ -606,7 +606,10 @@ function rHome(){
   const t=S.today,al=[],me=S.me,hm=nowHM();
   const myCc=S.cc.filter(x=>x.date===t&&x.uid===me.id);
   const dow=new Date().getDay();
-  if(dow!==0&&(dayInfo(t)||{}).sp!=='NGHI'&&!myCc.some(x=>x.kind==='vao'))al.push('<button class="alert warn t-cc" data-act="go" data-t="cc">'+bnTg('Chấm công')+'⏱ Bạn chưa bấm VÀO CA hôm nay</button>');
+  if(dow!==0&&(dayInfo(t)||{}).sp!=='NGHI'){
+    if(!myCc.some(x=>x.kind==='vao'))al.push('<button class="alert warn t-cc" data-act="go" data-t="cc">'+bnTg('Chấm công')+(CCT.dang?'⏱ Đang xem vị trí để ghi Vào ca…':CCT.loi?'⏱ Chưa tự ghi được Vào ca: '+esc(CCT.loi)+' Bấm vào đây để bấm tay.':'⏱ Bạn chưa bấm VÀO CA hôm nay')+'</button>');
+    if(chu()&&t===localToday()){const v=khhVao(t),c=khhUsers().filter(u=>!CC_TRU.includes(u.id)&&!v[u.id]);
+      if(c.length)al.push(`<button class="alert warn t-cc" data-act="go" data-t="cc">${bnTg('Chấm công')}⏱ Chưa vào ca (${c.length}): ${c.map(u=>esc(u.name)).join(', ')}</button>`)}}
   if(ql()&&hm>='16:00')manualLines(t).filter(l=>!slAt(t,l).length).forEach(l=>al.push(`<button class="alert warn t-sx" data-act="sl-new">${bnTg('Sản xuất')}📝 Chuyền ${esc(lnm(l))} chưa có sản lượng (máy không có bộ đếm): nhập tay</button>`));
   if(ql()&&!btpDe().length&&!btpNs().length&&S.btpCu.length)al.push(`<button class="alert warn t-sx" data-act="btp-open">${bnTg('Sản xuất')}⚠ BTP nhập sai mã ${S.btpCu.length} lần (chuyền đổi mã sau khi nhập), bấm để xử lý</button>`);
   if(ql()&&(btpDe().length||btpNs().length)){const g=btpDe(),h=btpNs(),ds=[...new Set(g.map(x=>x.date).concat(h.map(x=>x.date)))].sort();al.push(`<button class="alert info t-sx" data-act="btp-open">${bnTg('Sản xuất')}📥 Nhập kho BTP từ số liệu máy ${ds.map(dmy).join(', ')}: ${g.length+h.length} dòng chờ (mỗi chuyền, mỗi mã một dòng) – bấm để nhập</button>`)}
@@ -619,7 +622,7 @@ function rHome(){
     if(c>0)al.push(`<button class="alert warn t-sx" data-act="go" data-t="sl">${bnTg('Sản xuất')}⚠ Ngày ${dmy(d)} không chạy máy nhưng bộ đếm báo ${fmtN(c)} cái (app không cộng vào BTP)</button>`)}
   hdcHoi(); /* v123 (A 26/12): bỏ thông báo hoá đơn ở Trang chính, chỉ còn số trên nút trong Khác */
   const di=dayInfo(t),nghi=di&&di.sp==='NGHI',ls=lines().filter(l=>slAt(t,l).length); /* v4.9j: trang chính chỉ hiện chuyền đang chạy; chuyền không chạy xem trong Kế hoạch */
-  return `<div class="hello"><b>Chào ${esc(me.name)}</b> <span class="mut">${roleTxt(me.role)?'· '+esc(roleTxt(me.role))+' ':''}· ${esc(dLabel(t))}</span><div class="mut" style="font-size:13px">Số liệu lúc <span class="num">${S.at?hmOf(S.at):'…'}</span> · bấm ↻ để cập nhật</div></div>
+  return `<div class="hello"><b>Chào ${esc(me.name)}</b> <span class="mut">${roleTxt(me.role)?'· '+esc(roleTxt(me.role))+' ':''}· ${esc(dLabel(t))}</span><div class="mut" style="font-size:13px">Số liệu lúc <span class="num">${S.at?hmOf(S.at):'…'}</span> · bấm ↻ để cập nhật</div>${ccDaVao(myCc)}</div>
   <div id="hm-a" style="min-height:${hmGiu('a')}px"><div style="display:flow-root">${khhHome()}</div></div>
   ${canKho()?'<div style="display:flex;gap:8px;margin:4px 0 10px"><button class="big" data-act="nh-new" style="flex:1;margin:0">🚚 Nhận vải / lọc<div style="font-size:13px;font-weight:400">phiếu + bảng cân, in tem</div></button><button class="big" data-act="nr-new" style="flex:1;margin:0">📦 Nhập hộp / thùng<div style="font-size:13px;font-weight:400">chụp phiếu, không tem</div></button></div>':''}
   ${uiKpi(t,ls,al)}
@@ -2107,26 +2110,69 @@ function dmForm(x,k){
 /* chấm công */
 function rCc(){
   const t=S.today,mine=S.cc.filter(x=>x.date===t&&x.uid===S.me.id).sort((a,b)=>a.ts-b.ts),last=mine[mine.length-1],k=last&&last.kind==='vao'?'ra':'vao';
-  let h=backBtn+`<div class="card"><b>${esc(dLabel(t))}</b><div class="mut">Phải đang ở trong xưởng và bật định vị (GPS). Ngoài xưởng thì app không ghi.</div></div>
+  let h=backBtn+`<div class="card"><b>${esc(dLabel(t))}</b><div class="mut">Phải đang ở trong xưởng và bật định vị (GPS). Ngoài xưởng thì app không ghi.${CC_TRU.includes(S.me.id)?'':' Mở app tại xưởng thì app tự ghi Vào ca, chưa thấy ghi thì bấm nút.'}</div>${ccDaVao(mine)}</div>
+  ${CCT.dang?'<div class="alert info" role="status">Đang xem vị trí để ghi Vào ca…</div>':CCT.loi&&!mine.some(x=>x.kind==='vao')?`<div class="alert bad" role="alert"><b>Chưa ghi được Vào ca.</b> ${esc(CCT.loi)} Bấm nút bên dưới để thử lại.</div>`:''}
   <button class="big ${k==='vao'?'green':'red'}" data-act="cc-punch" data-k="${k}" style="font-size:24px;padding:26px">${k==='vao'?'⏱ VÀO CA':'🏁 RA CA'}</button>
   <div class="card"><h2>Hôm nay của bạn</h2>${mine.length?mine.map(ccLine).join(''):'<div class="mut">Chưa bấm.</div>'}</div>`;
   if(ql()){
     const d=S.d,us=S.users,cc=S.cc.filter(x=>x.date===d);
     h+=dnav()+`<div class="card"><h2>Cả xưởng</h2><table><tr><th>Người</th><th>Vào</th><th>Ra</th></tr>${us.map(u=>{const a=cc.filter(x=>x.uid===u.id).sort((p,q)=>p.ts-q.ts),v=a.find(x=>x.kind==='vao'),r=[...a].reverse().find(x=>x.kind==='ra');
-      return `<tr><td>${esc(u.name)}</td><td>${v?ccCell(v):'<span class="mut">–</span>'}</td><td>${r?ccCell(r):'<span class="mut">–</span>'}</td></tr>`}).join('')}</table>${khhDoiChieu(d)}<div class="mut" style="margin-top:6px">Chỉ ghi khi điện thoại đang ở trong xưởng</div></div>`;
+      return `<tr><td>${esc(u.name)}</td><td>${v?ccCell(v)+(chu()&&v.id!=='_ccv'?` <button class="chip" data-act="cc-sua" data-id="${esc(v.id)}" aria-label="Sửa giờ vào ca của ${esc(u.name)}">Sửa</button>`:''):'<span class="mut">–</span>'}</td><td>${r?ccCell(r):'<span class="mut">–</span>'}</td></tr>`}).join('')}</table>${khhDoiChieu(d)}<div class="mut" style="margin-top:6px">Chỉ ghi khi điện thoại đang ở trong xưởng</div></div>`+ccLichSu(cc);
   }
   return h;
 }
 const ccFlag=x=>'<span class="ok">✓</span>';
 const ccCell=x=>`${hmOf(x.ts)} ${ccFlag(x)}`;
-const ccLine=x=>`<div class="row"><div class="t"><div class="n">${x.kind==='vao'?'Vào ca':'Ra ca'} lúc ${hmOf(x.ts)} ${ccFlag(x)}</div><div class="s">Tại xưởng${x.dist?' (cách tâm xưởng '+fmtN(x.dist)+' m)':''}</div></div></div>`;
+const ccLine=x=>`<div class="row"><div class="t"><div class="n">${x.kind==='vao'?'Vào ca':'Ra ca'} lúc ${hmOf(x.ts)} ${ccFlag(x)}</div><div class="s">Tại xưởng${x.dist?' (cách tâm xưởng '+fmtN(x.dist)+' m)':''}${ccNote(x)}</div></div></div>`;
+/* v138 (A duyệt 31/12): mở app tại xưởng thì tự ghi Vào ca; nút bấm tay vẫn còn, cái nào đến trước tính cái đó (máy chủ SQL 27 xét, không ghi trùng).
+   Danh sách trừ phải giống trong SQL 27. Vị trí gửi trong "vt" để máy chủ chưa cài SQL 27 từ chối chứ không ghi trùng. */
+const CC_TRU=['giabao','ngocphuong','vanduoc'],CCT={dang:0,loi:'',at:0,khoa:0,ngay:''},CCV_K='x336ccv';
+const ccDoc=()=>{try{return JSON.parse(localStorage.getItem(CCV_K)||'{}')||{}}catch(e){return {}}},ccGhi=o=>{try{localStorage.setItem(CCV_K,JSON.stringify(o))}catch(e){}};
+const ccCoVao=()=>!!S.me&&(S.cc||[]).some(x=>x.uid===S.me.id&&x.date===localToday()&&x.kind==='vao');
+const ccDaVao=a=>{const v=a.find(x=>x.kind==='vao'),r=a.slice().sort((p,q)=>p.ts-q.ts).pop();return v&&v.date===localToday()&&r.kind==='vao'?`<div class="alert info" role="status" style="margin:8px 0 0">✅ Đã vào ca <span class="num">${hmOf(a.filter(x=>x.kind==='vao').sort((p,q)=>p.ts-q.ts)[0].ts)}</span></div>`:''};
+const ccNote=x=>/Sửa /.test(x.note||'')?' · đã sửa giờ':/^Tự ghi/.test(x.note||'')?' · app tự ghi':'';
+/* số vừa ghi / vừa sửa hiện ngay, giữ tới khi số tải về đã có (nguồn Sheets chép về trễ khoảng 1 phút) */
+function ccGiu(){if(!S.me)return;const o=ccDoc(),t=localToday();
+  if(o.vao&&o.vao.uid===S.me.id&&o.vao.date===t){const co=(S.cc||[]).some(x=>x.uid===S.me.id&&x.date===t&&x.kind==='vao');if(!co)S.cc=(S.cc||[]).concat([o.vao])}
+  if(o.sua){let d=0;Object.keys(o.sua).forEach(id=>{const s=o.sua[id],i=(S.cc||[]).findIndex(x=>x.id===id);if(Date.now()-s.at>300000||(i>=0&&!S.cc[i]._s&&String(S.cc[i].note)===s.note)){delete o.sua[id];d=1}else if(i>=0&&!S.cc[i]._s)S.cc=S.cc.map((x,j)=>j===i?Object.assign({},x,{ts:s.ts,note:s.note,_s:1}):x)});if(d)ccGhi(o)}}
+function ccNhan(res,tu){const ts=String((res&&res.ts)||Date.now());CCT.loi='';CCT.khoa=Date.now()+2500;
+  if(!ccCoVao()){const v={id:'_ccv',date:localToday(),uid:S.me.id,user:S.me.name,kind:'vao',ts,dist:(res&&res.dist)||'',ok:'1',note:tu?'Tự ghi':''};ccGhi(Object.assign(ccDoc(),{vao:v}));S.cc=(S.cc||[]).filter(x=>x.id!=='_ccv').concat([v])}
+  return 'Đã vào ca '+hmOf(ts)}
+async function ccTuGhi(){
+  if(!S.me||document.hidden||CCT.dang||CC_TRU.includes(S.me.id)||ccCoVao())return;
+  if(Date.now()-CCT.at<60000&&CCT.ai===S.me.id)return;
+  const ai=CCT.ai=S.me.id,ve=()=>{if(S.me&&!sheetOpen()&&!SC.on&&(S.tab==='home'||S.tab==='cc'))render()};
+  CCT.at=Date.now();CCT.dang=1;CCT.loi='';ve();let bao='';
+  try{const g=await getPos();if(!S.me||S.me.id!==ai)return;
+    if(g.err)CCT.loi=g.err+'. Bật định vị và cho phép app dùng vị trí.';
+    else if(!ccCoVao()){const r=await callOnce('ccPunch',{_rid:Date.now().toString(36)+Math.random().toString(36).slice(2,8),kind:'vao',tu:1,vt:{lat:g.lat,lng:g.lng,acc:g.acc}});
+      if(!S.me||S.me.id!==ai)return;bao=ccNhan(r&&r.res,1)}}
+  catch(e){const m=String((e&&e.message)||e);if(m==='AUTH'){CCT.dang=0;if(S.me&&S.me.id===ai)logout();return}
+    if(!/^CCXA|^CCTRU|^Không lấy được vị trí điện thoại/.test(m)&&S.me&&S.me.id===ai)CCT.loi=(ERR[m]||m).replace(/\.?$/,'.')} /* ngoài xưởng: im lặng, không ghi */
+  finally{CCT.dang=0;ve()}
+  if(bao){toast('✅ '+bao);refreshBg()}
+}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(ccTuGhi,300)});
+function ccLichSu(cc){if(!chu())return '';const a=[];cc.forEach(x=>String(x.note||'').split(' · ').filter(n=>/^Sửa /.test(n)).forEach(n=>a.push([x.user,n])));
+  return a.length?`<div class="card"><h2>Lịch sử sửa giờ vào ca</h2>${a.map(([u,n])=>`<div class="row"><div class="t"><div class="n">${esc(u)}</div><div class="s">${esc(n)}</div></div></div>`).join('')}</div>`:''}
+function ccSuaForm(id){const x=(S.cc||[]).find(c=>c.id===id);if(!x)return;
+  sheet(`<h2>Sửa giờ vào ca</h2><div class="mut">${esc(x.user)} · ${esc(dLabel(x.date))} · đang ghi ${hmOf(x.ts)}</div>
+  <label for="cc-gio">Giờ vào ca đúng</label><input id="cc-gio" type="time" value="${hmOf(x.ts)}"><div id="cc-loi"></div>
+  <div class="btns"><button class="pri" data-act="cc-sua-luu" data-id="${esc(id)}">Lưu</button><button data-act="close">Đóng</button></div>`)}
+async function ccSuaLuu(id,b){const gio=($('cc-gio')||{}).value||'',loi=m=>{const e=$('cc-loi');if(e)e.innerHTML=`<div class="alert bad" role="alert" style="margin-top:8px;user-select:text"><b>Chưa lưu.</b> ${esc(m)}</div>`};
+  b.disabled=true;try{const r=await call('ccSua',{id,gio}),q=(r&&r.res)||{};
+    if(q.ts){const o=ccDoc();o.sua=Object.assign({},o.sua,{[id]:{ts:q.ts,note:q.note,at:Date.now()}});ccGhi(o)}
+    closeSheet();render();toast('Đã sửa giờ vào ca thành '+gio);refreshBg()}
+  catch(e){b.disabled=false;const m=String((e&&e.message)||e);if(m==='AUTH'){logout();return}
+    if(e&&e.lt)loi('Mất kết nối khi lưu.');else loi(/Could not find the function/i.test(m)?'Máy chủ chưa cài SQL 27.':(ERR[m]||m))}}
 function getPos(){return new Promise(ok=>{if(!navigator.geolocation){ok({err:'Máy không hỗ trợ định vị'});return}
   navigator.geolocation.getCurrentPosition(p=>ok({lat:p.coords.latitude,lng:p.coords.longitude,acc:p.coords.accuracy}),e=>ok({err:e.code===1?'Chưa cho phép vị trí':'Không lấy được vị trí'}),{enableHighAccuracy:true,timeout:15000,maximumAge:30000})})}
 async function punch(k){
-  toast('Đang lấy vị trí…');const g=await getPos();
-  if(g.err){toast(g.err+'. Bật định vị rồi bấm lại: không có vị trí thì không ghi được.');return}
+  S.loiCuoi='';toast('Đang lấy vị trí…');const g=await getPos();
+  if(g.err){const m=g.err+'. Bật định vị rồi bấm lại: không có vị trí thì không ghi được.';if(k==='vao'){CCT.loi=m;render()}toast(m);return}
   const r=await act('ccPunch',{kind:k,lat:g.lat,lng:g.lng,acc:g.acc});
-  if(r&&r.res)toast((k==='vao'?'Đã vào ca ':'Đã ra ca ')+nowHM()+' ✓ tại xưởng');
+  if(k==='vao'){if(r&&r.res){const m=ccNhan(r.res);render();toast('✅ '+m+(r.res.da?' rồi, không ghi thêm.':' ✓ tại xưởng'))}else if(S.me&&S.loiCuoi){CCT.loi=S.loiCuoi;render()}}
+  else if(r&&r.res)toast('Đã ra ca '+nowHM()+' ✓ tại xưởng');
 }
 /* duyệt */
 async function duyetGo(){
@@ -2134,7 +2180,7 @@ async function duyetGo(){
   if(await act('duyet',{k:'dm',date:S.d,ids:b,kq:'duyet'}))toast('Đã xác nhận '+b.length+' dòng.');
 }
 /* nhật ký */
-const AT={bosungct:'bổ sung phiếu NCC',doima:'đổi mã kiện',slmasp:'chọn mã hàng cho số đếm máy',chiasl:'chia số máy ra nhiều mã',suamamay:'sửa mã máy đang chạy',guianh:'gửi ảnh chứng từ',themsl:'nhập sản lượng',suasl:'sửa sản lượng',xoasl:'xoá sản lượng',themdm:'ghi dừng máy',suadm:'sửa dừng máy',xoadm:'xoá dừng máy',themkh:'lập kế hoạch',suakh:'sửa kế hoạch',xoakh:'xoá kế hoạch',duyet:'duyệt',tralai:'trả lại',vaoca:'vào ca',raca:'ra ca',themnd:'thêm người dùng',suand:'sửa người dùng',resetma:'xoá mã của',vitrixuong:'đặt vị trí xưởng',hoantac:'hoàn tác',themkien:'nhập kho',chuyenkien:'chuyển kiện',xuatkien:'xuất kho ra xưởng',trakien:'trả kiện về kho',hetkien:'ghi dùng hết',khongthay:'báo không thấy kiện',dathay:'báo đã thấy kiện',themvt:'thêm vị trí',suavt:'sửa vị trí',themphieu:'lập phiếu nhập',huyphieu:'huỷ phiếu nhập',xephang:'xếp hàng',modot:'mở đợt kiểm kê',chotdot:'chốt đợt kiểm kê',kiemke:'ghi kiểm kê',napgoc:'nạp tồn gốc',xuatsx:'xuất kho vào SX',huypx:'huỷ phiếu xuất SX',roinhap:'nhập hàng rời',roixuat:'xuất hàng rời',roidem:'kiểm lại tồn',roihuy:'huỷ dòng hàng rời',kiemton:'ghi số kiểm tồn',ktduyet:'duyệt kiểm tồn',kttra:'trả lại số kiểm tồn',ktqua:'cho qua kiểm tồn',ktchot:'chốt kiểm tồn tháng'};
+const AT={bosungct:'bổ sung phiếu NCC',doima:'đổi mã kiện',slmasp:'chọn mã hàng cho số đếm máy',chiasl:'chia số máy ra nhiều mã',suamamay:'sửa mã máy đang chạy',guianh:'gửi ảnh chứng từ',themsl:'nhập sản lượng',suasl:'sửa sản lượng',xoasl:'xoá sản lượng',themdm:'ghi dừng máy',suadm:'sửa dừng máy',xoadm:'xoá dừng máy',themkh:'lập kế hoạch',suakh:'sửa kế hoạch',xoakh:'xoá kế hoạch',duyet:'duyệt',tralai:'trả lại',vaoca:'vào ca',suavaoca:'sửa giờ vào ca của',raca:'ra ca',themnd:'thêm người dùng',suand:'sửa người dùng',resetma:'xoá mã của',vitrixuong:'đặt vị trí xưởng',hoantac:'hoàn tác',themkien:'nhập kho',chuyenkien:'chuyển kiện',xuatkien:'xuất kho ra xưởng',trakien:'trả kiện về kho',hetkien:'ghi dùng hết',khongthay:'báo không thấy kiện',dathay:'báo đã thấy kiện',themvt:'thêm vị trí',suavt:'sửa vị trí',themphieu:'lập phiếu nhập',huyphieu:'huỷ phiếu nhập',xephang:'xếp hàng',modot:'mở đợt kiểm kê',chotdot:'chốt đợt kiểm kê',kiemke:'ghi kiểm kê',napgoc:'nạp tồn gốc',xuatsx:'xuất kho vào SX',huypx:'huỷ phiếu xuất SX',roinhap:'nhập hàng rời',roixuat:'xuất hàng rời',roidem:'kiểm lại tồn',roihuy:'huỷ dòng hàng rời',kiemton:'ghi số kiểm tồn',ktduyet:'duyệt kiểm tồn',kttra:'trả lại số kiểm tồn',ktqua:'cho qua kiểm tồn',ktchot:'chốt kiểm tồn tháng'};
 /* ---- v72: màn "Ai đã sửa gì hôm nay" + người đang online (chỉ giám đốc) ---- */
 const NK_KHO=new Set(['doima','xuatkien','hetkien','chuyenkien','trakien','themkien','xuatsx','huypx','huyphieu','donghop','kiemke','modot','chotdot','roihuy','themphieu','kiemton','ktduyet','kttra','ktqua','ktchot']);
 const TABN={home:'Trang chủ',kho:'Kho',kh:'Kế hoạch',sl:'Sản lượng',dm:'Máy',may:'Máy',cc:'Chấm công',duyet:'Duyệt',nk:'Nhật ký',nd:'Người dùng',cd:'Cài đặt',lg:'Lương',more:'Khác',bk:'Bảng tổng kết',tc:'Tài chính',dmm:'Định mức',gv:'Giá vốn',bh:'HĐ bán ra'};
@@ -2206,7 +2252,7 @@ function rCd(){const s=S.site;return backBtn+`<div class="card"><h2>📍 Vị tr
   <div class="btns"><button class="pri" data-act="site-set">📍 Lấy vị trí hiện tại</button></div></div>
   <div class="card"><h2>📡 Bộ đếm ESP32</h2><div class="mut">Máy có bộ đếm gửi số thẳng vào app bằng khoá thiết bị. Tạo khoá: trong Apps Script chạy hàm <b>taoKhoaThietBi</b>, chép khoá trong Nhật ký thực thi vào firmware. Không dán khoá vào chat.</div></div>
   <div class="card"><h2>🗂 Danh mục</h2><div class="mut">Mã hàng theo app Tổng (cột code), mã kế toán KTO ở cột mkt, mã cũ ở cột alias. Sửa trực tiếp trong Google Sheet: NVL, SanPham (perCarton = số cái/thùng), MaKiem, DinhMuc, NhanVien, DoiTac, May; sửa xong bấm ↻ trong app. Trang CuaRa là cửa ra cho App Tổng (Claude đọc lúc 17h40), không sửa tay trừ cột trangThai.</div></div>`}
-const APPV='v137';
+const APPV='v138';
 let SWV='…';
 function verTxt(){return `index.html ${APPV} · KhoTP.gs ${S.khov?S.khov:'chưa nối (chưa dán KhoTP mới?)'} · sw.js ${SWV}`}
 function verLoad(){try{fetch('sw.js',{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const V = '([^']+)'/);SWV=m?m[1]:'?'}).catch(()=>{})}catch(e){}}
@@ -4242,7 +4288,9 @@ document.addEventListener('click',async e=>{
     case 'vt-edit':if(chu())vtForm(D.c,D.p);break;
     case 'vt-save':{const c=D.c||$('v-code').value.trim().toUpperCase();
       actU('vtSave',{vt:{code:c,name:$('v-name').value,parent:D.p||'',kind:$('v-kind').value,sort:soG($('v-sort').value),note:$('v-note').value,active:$('v-act')&&!$('v-act').checked?'0':'1'}},'Đã lưu vị trí '+c+'.');break}
-    case 'cc-punch':punch(D.k);break;
+    case 'cc-punch':if(D.k==='ra'&&Date.now()<CCT.khoa){toast('✅ Đã vào ca rồi.');break}punch(D.k);break;
+    case 'cc-sua':ccSuaForm(D.id);break;
+    case 'cc-sua-luu':ccSuaLuu(D.id,b);break;
     case 'duyet-go':duyetGo();break;
     case 'tra':{const n=prompt('Lý do trả lại (người nhập sẽ thấy):','');if(n!==null)act('duyet',{k:D.k,date:S.d,ids:[D.id],kq:'tra',note:n}).then(r=>{if(r)toast('Đã trả lại.')});break}
     case 'undo':if(await act('undo',{ts:D.ts,key:D.k}))toast('Đã hoàn tác.');break;
@@ -4269,7 +4317,7 @@ async function init(){
   if(xc){try{history.replaceState(null,'',location.pathname)}catch(e){}try{apply(await call('redeem',{code:xc}));toast('Đã đăng nhập cho Safari.');return}catch(e){toast(ERR[String((e&&e.message)||e)]||'Không đăng nhập được bằng liên kết này, hãy nhập mã.')}}
   if(!token){loadWho();return}
   let cached=false;try{const c=JSON.parse(localStorage.getItem('x336snap')||'null');if(c&&c.me&&token.startsWith(c.me.id+':')){apply(c);cached=true;PF.add('open_cache',performance.now())}}catch(e){}
-  try{apply(await call('load'));PF.add('open_fresh',performance.now())}
+  try{apply(await call('load'));PF.add('open_fresh',performance.now());ccTuGhi()}
   catch(e){hideSplash();if(String(e&&e.message)==='AUTH')logout();else if(cached)banner('Đang xem dữ liệu đã lưu trên máy; chưa cập nhật được. Bấm ↻ để thử lại.');else{banner('Chưa tải được dữ liệu. Bấm ↻ để thử lại.');S.me=null;loadWho()}}
 }
 setInterval(async()=>{if(document.hidden||!S.me||busyN>0)return;

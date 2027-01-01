@@ -266,7 +266,7 @@ function hideSplash(){const s=$('splash');if(s)s.remove()}
 
 /* ---------- gọi máy chủ ---------- */
 let busyN=0;function busy(d){busyN=Math.max(0,busyN+d);$('reload').classList.toggle('busy',!!busyN)}
-const READ_A={tcTtn:1,tcBk:1,nhDoc:1,ndGet:1,ver:1,who:1,load:1,ping:1,hh:1,lgLoad:1,akLoad:1,anhGet:1,supaPhien:1,supaIot:1,hb:1,hbList:1,ksGet:1,tcHh:1,tcGv:1,tcBhLoad:1,tcDhLoad:1,tcCnLoad:1,tcHdLoad:1,tcHdDem:1,tcHdXem:1};
+const READ_A={tcTtn:1,tcBk:1,nhDoc:1,ndGet:1,ver:1,who:1,load:1,ping:1,hh:1,lgLoad:1,akLoad:1,anhGet:1,supaPhien:1,supaIot:1,hb:1,hbList:1,ksGet:1,tcHh:1,tcGv:1,tcBhLoad:1,tcDhLoad:1,tcCnLoad:1,tcHdLoad:1,tcHdDem:1,tcHdXem:1,tcSkLoad:1};
 function callGoc(action,p,noSb){if(!READ_A[action])p=Object.assign({_lite:1,_part:1},p||{});
   if(!noSb&&SB.direct(action,p)){const d=SB.DIRECT[action]||['dc','app_act',action];return SB.rpc(d[1],d[2]?{a:d[2],p:p||{}}:{p:p||{}}).then(res=>{if(/^(kkSave|kdSave|kdChot)$/.test(action)){S.kkAt=0;setTimeout(kkEnsure,300)}return res&&res.dup?{lite:1,res:{dup:1}}:{lite:1,res}}).catch(e=>{const m=String(e.message);if(m==='OFF'){SB.own={};return callGoc(action,p,1)}if(m==='SHEETS')return callGoc(action,p,1);throw e})}
   return new Promise((ok,no)=>{
@@ -2265,7 +2265,7 @@ function rCd(){const s=S.site;return backBtn+`<div class="card"><h2>📍 Vị tr
   <div class="btns"><button class="pri" data-act="site-set">📍 Lấy vị trí hiện tại</button></div></div>
   <div class="card"><h2>📡 Bộ đếm ESP32</h2><div class="mut">Máy có bộ đếm gửi số thẳng vào app bằng khoá thiết bị. Tạo khoá: trong Apps Script chạy hàm <b>taoKhoaThietBi</b>, chép khoá trong Nhật ký thực thi vào firmware. Không dán khoá vào chat.</div></div>
   <div class="card"><h2>🗂 Danh mục</h2><div class="mut">Mã hàng theo app Tổng (cột code), mã kế toán KTO ở cột mkt, mã cũ ở cột alias. Sửa trực tiếp trong Google Sheet: NVL, SanPham (perCarton = số cái/thùng), MaKiem, DinhMuc, NhanVien, DoiTac, May; sửa xong bấm ↻ trong app. Trang CuaRa là cửa ra cho App Tổng (Claude đọc lúc 17h40), không sửa tay trừ cột trangThai.</div></div>`}
-const APPV='v144';
+const APPV='v145';
 let SWV='…';
 function verTxt(){return `index.html ${APPV} · KhoTP.gs ${S.khov?S.khov:'chưa nối (chưa dán KhoTP mới?)'} · sw.js ${SWV}`}
 function verLoad(){try{fetch('sw.js',{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const V = '([^']+)'/);SWV=m?m[1]:'?'}).catch(()=>{})}catch(e){}}
@@ -3384,7 +3384,7 @@ function rCn(){
   if(!chu())return backBtn+'<div class="card mut">Mục này chỉ dành cho giám đốc.</div>';
   if(!moreOk())return rMore();
   const C=S.cn,d=C.d;if(!d){if(!C.ld){C.ld=1;cnCall('tcCnLoad',{}).then(r=>{C.ld=r?0:'err';render()})}return backBtn+ldMsg(C,'ld','Đang tải…')}
-  if(S.np)return rNp();
+  if(S.np)return rNp();if(S.sk)return rSk();
   const tk=C.tk,thu=tk==='131',td=d.today,in7=sbAdd(td,7),L=d.items.filter(o=>o.tk===tk);
   const sum=a=>a.reduce((s,o)=>s+o.con,0),qh=L.filter(o=>o.qh>0),sap=L.filter(o=>o.qh<=0&&o.han&&o.han<=in7);
   const g={};L.forEach(o=>{(g[o.dt]=g[o.dt]||[]).push(o)});const dts=Object.keys(g).sort((a,b)=>sum(g[b])-sum(g[a]));
@@ -3409,7 +3409,7 @@ function rCn(){
     <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center;margin-top:8px">${kpi(fmtN(sum(L)),thu?'phải thu':'phải trả')}${kpi(fmtN(sum(qh)),'quá hạn ('+qh.length+')',qh.length?'#B91C1C':'')}${kpi(fmtN(sum(sap)),'đến hạn 7 ngày',sap.length?'#C2410C':'')}</div>
     <div class="mut" style="font-size:12px;margin-top:6px">${d.cap?'Danh sách nợ lấy từ App Tổng lúc '+esc(d.cap)+(cu>24?' · <span class="no">đã cũ, mở App Tổng để cập nhật</span>':'')+'. Tiền ghi ở đây được trừ ngay.':'<span class="no">Chưa có danh sách nợ từ App Tổng.</span> Mở App Tổng (bấm 🔄 app336) một lần để lấy về.'}${d.khoa?' App Tổng đã khoá sổ đến '+esc(dmy(d.khoa))+'.':''}</div></div>
     ${tenC}${goi}
-    <div class="btns"><button class="pri" data-act="cn-them">＋ Thêm khoản chưa có hoá đơn</button><button data-act="cn-tai">↻ Tải lại</button>${thu?'<button data-act="np-vao">Nạp file phải thu</button>':''}</div>
+    <div class="btns"><button class="pri" data-act="cn-them">＋ Thêm khoản chưa có hoá đơn</button><button data-act="cn-tai">↻ Tải lại</button>${thu?'<button data-act="np-vao">Nạp file phải thu</button>':''}<button data-act="sk-vao">Đối chiếu sổ phụ</button></div>
     ${dts.length?dts.map(grp).join(''):`<div class="card mut">Không còn khoản ${thu?'phải thu':'phải trả'} nào.</div>`}
     ${ls.length?`<div class="card"><b>Đã ghi gần đây</b>${ls.map(x=>`<div class="row" style="${x.huy?'opacity:.5':''}"><div class="t"><div class="n">${esc(x.dt)} · <b>${fmtN(x.tien)}</b> · ${esc(d.ht[x.ht]||x.ht)}</div><div class="s">${esc(dmy(x.ngay))} · ${esc(x.tra.map(t=>String(t[0]).startsWith('a336:')?'khoản chưa HĐ':t[0]).join(', '))} · ${esc(x.by||'')}${x.gc?' · '+esc(x.gc):''} · ${x.huy?'đã hoàn tác':x.ct?'App Tổng: '+esc(x.ct):'chờ App Tổng nhận'}</div></div>${x.huy?'':`<button class="chip" data-act="cn-huy" data-id="${esc(x.id)}">↩ Hoàn tác</button>`}</div>`).join('')}</div>`:''}
     <div class="btns"><button data-act="more-lock">🔒 Khoá</button></div>${cnBar(d,tk,sum)}`}
@@ -3573,6 +3573,103 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-act^
   if(a==='np-mo'){const x=N.X[b.dataset.i];x.mo=!(x.mo!=null?x.mo:x.tt==='san'||x.tt==='xem');render();return}
   if(a==='np-ghi'){await npGhi(b.dataset.i!=null?[N.X[b.dataset.i]]:N.X.filter(x=>x.tt==='san'));return}
   if(a==='np-huy'){if(b.dataset.ok!=='1'){b.dataset.ok='1';b.textContent='Bấm lần nữa để hoàn tác';return}await npHoan()}});
+
+/* ---- v145 (A duyệt 01/01/2027): ĐỐI CHIẾU SỔ PHỤ NGÂN HÀNG – tiền tố sk. Đọc PDF sổ phụ MB / VPBank ngay trên máy, máy chủ (TaiChinh 3.6) tự ghép với Công nợ.
+   Chưa bấm “Đã kiểm” thì chưa ghi gì. Dòng lệch không tự ghi, trừ khi người kiểm tick vào đề xuất. ---- */
+LIB.pdfdoc=['https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/legacy/build/pdf.min.js','https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js']; /* bản legacy trước, cho iPhone cũ */
+const SK_AMT=/^-?\d{1,3}([.,]\d{3})*([.,]\d{2})?$/;
+const skSo=(s,b)=>{const t=String(s).trim();if(!SK_AMT.test(t))return null;const v=b==='MB'?+t.replace(/,/g,''):+t.replace(/\./g,'').replace(',','.');return Number.isInteger(v)?v:null};
+/* trang = [{s,x,y,w}] đã lấy từ PDF → {tk,tu,den,dau,cuoi,rows}; sai ở đâu báo rõ ở đó */
+function skDoc(T){const all=T.flat();if(all.length<20)throw new Error('File này là ảnh chụp, không có chữ để đọc. Cần file PDF tải thẳng từ ngân hàng.');
+  const chu=all.map(o=>o.s).join(' ').normalize('NFC'),ng=d=>d.split('/').reverse().join('-'),vp=/Kỳ sao kê\/from/i.test(chu)&&/VPBANK/i.test(chu),mb=!vp&&/MBBank's System|NGÂN HÀNG TMCP QUÂN ĐỘI/i.test(chu);
+  if(!mb&&!vp)throw new Error('App chỉ đọc được sổ phụ MB và VPBank.');
+  if(mb&&!/SỔ PHỤ/i.test(chu))throw new Error('Đây là phiếu báo nợ (file CT). Chọn file sổ phụ, tên bắt đầu bằng SP_.');
+  const B=mb?'MB':'VPBank',ky=mb?/Từ ngày[\s\S]{0,20}?(\d\d\/\d\d\/\d{4})[\s\S]{0,40}?(\d\d\/\d\d\/\d{4})/.exec(chu):/from\s*(\d\d\/\d\d\/\d{4})[\s\S]{0,20}?(\d\d\/\d\d\/\d{4})/i.exec(chu);
+  if(!ky)throw new Error('Không thấy kỳ sổ phụ (từ ngày, đến ngày) trong file.');
+  const R={tu:ng(ky[1]),den:ng(ky[2]),rows:[]},tren=T[0].find(o=>/^(Số tài khoản\/|Tài khoản)$/.test(o.s.trim())),
+    canh=tren&&T[0].filter(o=>/^\d{8,}$/.test(o.s.trim())&&Math.abs(o.y-tren.y)<16&&o.x>tren.x).sort((a,b)=>a.x-b.x)[0];
+  if(!canh)throw new Error('Không thấy số tài khoản trong file.');R.tk=canh.s.trim();
+  const cung=(P,o,f)=>P.filter(z=>Math.abs(z.y-o.y)<3&&z!==o&&f(z)).sort((a,b)=>a.x-b.x);
+  const so1=(re,f)=>{for(const P of T)for(const o of P)if(re.test(o.s.trim())){const g=cung(P,o,z=>z.x>o.x).map(z=>z.s).join(' ')+'';const m=/(-?\d[\d,]*\.\d\d)/.exec(o.s.replace(re,'')+' '+g);if(m)return skSo(m[1],'MB')}return null};
+  let g=null,ngay='',nos=null,cos=null;
+  if(mb){R.dau=so1(/^(Số dư đầu kỳ|Opening Balance)/);R.cuoi=so1(/^(Số dư cuối kỳ|Closing Balance)/)}
+  T.forEach(P=>{const h=re=>P.find(o=>re.test(o.s.trim())),hc=h(/^Phát sinh có$/),hn=h(/^Nội dung$/),hb=h(mb?/^(Đơn vị thụ hưởng|Beneficiary)/:/^Số chứng từ$/),ht=mb?P.filter(o=>/^(Tài khoản|Account)$/.test(o.s.trim())&&hc&&o.y>=hc.y-3).pop():null,hs=mb?null:h(/^Số dư$/);
+    if(hc&&hn&&hb)g={co:hc.x,nd:hn.x,bx:mb?hb.x-4:hb.x-15,tx:ht?ht.x-24:0,sx:hs?hs.x:0,y:Math.max(hc.y,hb.y)+(mb?16:14)};else if(!g)return;else g={...g,y:0};
+    const xr=o=>o.x+o.w,Q=P.filter(o=>o.y>=g.y-(hc?0:0)),am=Q.filter(o=>SK_AMT.test(o.s.trim())),D=[];
+    if(mb)Q.filter(o=>/^\d\d\/\d\d\/\d{4}$/.test(o.s.trim())&&o.x<70).forEach(o=>{const a=am.filter(z=>Math.abs(z.y-o.y)<3&&xr(z)<g.nd-20),ma=cung(Q,o,z=>/^[A-Z0-9][A-Z0-9-]{7,}$/.test(z.s.trim())&&z.x<200)[0];
+        if(a.length!==1||!ma)throw new Error('Dòng ngày '+o.s+' không đọc được số tiền hoặc số bút toán.');D.push({y:o.y,ngay:ng(o.s.trim()),ma:ma.s.trim(),no:xr(a[0])<g.co?skSo(a[0].s,B):0,co:xr(a[0])<g.co?0:skSo(a[0].s,B)})});
+    else Q.filter(o=>/^\d{1,4}$/.test(o.s.trim())&&o.x<55).forEach(o=>{const a=am.filter(z=>Math.abs(z.y-o.y)<3&&z.x>300),du=a.find(z=>xr(z)>g.sx+20),t=a.filter(z=>z!==du),d=Q.filter(z=>/Ngày giao dịch/.test(z.s)&&z.y<o.y).sort((p,q)=>q.y-p.y)[0];if(d)ngay=ng(/(\d\d\/\d\d\/\d{4})/.exec(d.s)[1]);
+        if(t.length!==1||!du||!ngay)throw new Error('Dòng số '+o.s+' không đọc được số tiền.');D.push({y:o.y,ngay,no:xr(t[0])<g.co?skSo(t[0].s,B):0,co:xr(t[0])<g.co?0:skSo(t[0].s,B),du:skSo(du.s,B)})});
+    D.sort((a,b)=>a.y-b.y);
+    /* chữ nhiều dòng nằm cân giữa quanh dòng ngày. Chia các dòng chữ thành khối liền nhau sao cho tâm mỗi khối trùng dòng ngày; phần thừa ở đầu trang là chữ tràn của dòng cuối trang trước */
+    const het=Math.min(...P.filter(o=>D.length&&o.y>D[D.length-1].y+3&&/^Tổng phát sinh|^Số dư cuối|^Closing/.test(o.s.trim())).map(o=>o.y).concat(1e9))-3;
+    const cot=(a,b,bo)=>{const W=[];Q.filter(o=>o.x>=a&&o.x<b&&o.y<het&&!bo(o)).sort((p,q)=>p.y-q.y||p.x-q.x).forEach(o=>{const l=W[W.length-1];if(l&&o.y-l.y<2.5)l.p.push(o);else W.push({y:o.y,p:[o]})});
+      const chu=L=>L.map(l=>l.p.sort((p,q)=>p.x-q.x).map(o=>o.s).join('')).join(' ').replace(/\s+/g,' ').trim(),n=W.length,m=D.length;if(!m)return[];
+      const gia=(i,j,k)=>{if(i===j)return 4;let c=Math.abs((W[i].y+W[j-1].y)/2-D[k].y)*2;for(let t=i+1;t<j;t++)if(W[t].y-W[t-1].y>(mb?9.5:12))c+=3;return c};
+      const F=[Array.from({length:n+1},(_,i)=>i?(R.rows.length?i*.6:1e6):0)],V=[];
+      for(let k=0;k<m;k++){F.push(Array(n+1).fill(1e9));V.push(Array(n+1).fill(0));for(let j=0;j<=n;j++)for(let i=Math.max(0,j-14);i<=j;i++){const c=F[k][i]+gia(i,j,k);if(c<F[k+1][j]){F[k+1][j]=c;V[k][j]=i}}}
+      const out=Array(m);let j=n;for(let k=m-1;k>=0;k--){const i=V[k][j];if(i<j&&Math.abs((W[i].y+W[j-1].y)/2-D[k].y)>(mb?3:6))throw new Error('Không đọc chắc nội dung dòng ngày '+D[k].ngay.split('-').reverse().join('/')+', app chưa nhận file này.');out[k]=chu(W.slice(i,j));j=i}
+      out.tran=j?chu(W.slice(0,j)):'';return out};
+    const rac=o=>/Ngày giao dịch|Chứng từ này|This document|Tổng phát sinh|Số dư cuối|Closing|Người kiểm|Approved/.test(o.s),nd=mb?cot(g.nd-85,g.bx,o=>rac(o)||xr(o)<g.nd-70):cot(58,g.bx,rac),dt=mb?cot(g.bx,g.tx||g.bx+110,rac):[],ma=mb?[]:cot(g.bx,g.bx+95,rac);
+    const tr=R.rows[R.rows.length-1];if(tr){if(nd.tran)tr.nd+=' '+nd.tran;if(dt.tran)tr.dtac+=' '+dt.tran;if(ma.tran)tr.ma+=ma.tran.replace(/\s/g,'')}
+    D.forEach((d,i)=>R.rows.push({...d,nd:nd[i],dtac:dt[i]||'',ma:d.ma||ma[i].replace(/\s/g,'')}))});
+  if(vp){const o=T[0].find(z=>/^Số dư đầu kỳ$/.test(z.s.trim())),c=T[0].find(z=>/^Chi tiết giao dịch/.test(z.s.trim())),L=o&&c?T[0].filter(z=>z.y>o.y&&z.y<c.y&&SK_AMT.test(z.s.trim())).sort((a,b)=>a.x-b.x).map(z=>skSo(z.s,B)):[];if(L.length!==4)throw new Error('Không đọc được số dư đầu kỳ, cuối kỳ.');[R.dau,cos,nos,R.cuoi]=L}
+  else for(const P of T){const o=P.find(z=>/^Tổng phát sinh trong kỳ/.test(z.s.trim()));if(o){const a=cung(P,o,z=>SK_AMT.test(z.s.trim()));if(a.length===2){nos=skSo(a[0].s,B);cos=skSo(a[1].s,B)}}}
+  if(R.dau==null||R.cuoi==null||nos==null||cos==null)throw new Error('Không đọc được số dư hoặc tổng phát sinh trong file.');
+  const n=R.rows.reduce((s,r)=>s+r.no,0),c=R.rows.reduce((s,r)=>s+r.co,0);if(R.rows.some(r=>r.no==null||r.co==null))throw new Error('Có dòng không đọc được số tiền.');
+  if(n!==nos||c!==cos||R.dau+c-n!==R.cuoi)throw new Error('App đọc được chi '+fmtN(n)+', thu '+fmtN(c)+' nhưng ngân hàng ghi chi '+fmtN(nos)+', thu '+fmtN(cos)+'. Chưa nhận file này.');
+  if(vp){let d=R.dau;R.rows.forEach((r,i)=>{d+=r.co-r.no;if(d!==r.du)throw new Error('Số dư ở dòng '+(i+1)+' không khớp.')})}
+  return R}
+async function skPdf(f){if(!window.pdfjsLib&&!(await loadJs(LIB.pdfdoc)))throw new Error('Không tải được bộ đọc PDF. Kiểm tra mạng rồi chọn lại file.');
+  const s=[...document.scripts].map(x=>x.src).find(x=>/pdf\.min\.js$/.test(x));window.pdfjsLib.GlobalWorkerOptions.workerSrc=s.replace('pdf.min.js','pdf.worker.min.js');
+  let d;try{d=await window.pdfjsLib.getDocument({data:new Uint8Array(await f.arrayBuffer())}).promise}catch(e){throw new Error(e&&e.name==='PasswordException'?'File PDF có mật khẩu, app chưa mở được.':'Không mở được file này. Cần file PDF sổ phụ tải từ ngân hàng.')}
+  const T=[];for(let i=1;i<=d.numPages;i++){const p=await d.getPage(i),v=p.getViewport({scale:1}),t=await p.getTextContent();T.push(t.items.filter(z=>z.str&&z.str.trim()).map(z=>{const q=v.convertToViewportPoint(z.transform[4],z.transform[5]);return{s:z.str,x:q[0],y:q[1],w:z.width}}))}
+  return skDoc(T)}
+/* gọi máy chủ: lỗi trả về lời, hiện đứng yên trên màn */
+async function skGoi(a,p){busy(1);try{if(moreOk())S.moreAt=Date.now();const r=await callOnce(a,a==='tcSkLoad'?p:Object.assign({_rid:Date.now().toString(36)+Math.random().toString(36).slice(2,8)},p),true);
+    if(!r||!r.sk)throw new Error('DENY');if(r.cn){S.cn.d=r.cn;S.cn.at=Date.now()}if(S.sk)S.sk.d=r.sk;return r}
+  catch(e){const m=String((e&&e.message)||e);if(m==='DALUU'){const r=await callOnce('tcSkLoad',{th:p.th||''},true);if(S.sk)S.sk.d=r.sk;return{sk:r.sk,res:{dup:1}}}
+    throw new Error(m==='DENY'||/Không được phép/.test(m)?'Máy chủ chưa có phần đối chiếu: cần dán TaiChinh.gs 3.6 rồi tạo Phiên bản mới.':m)}finally{busy(-1)}}
+async function skTai(th){const K=S.sk;K.dang='Đang tải…';render();try{await skGoi('tcSkLoad',{th:th||''});K.tick={}}catch(e){K.loi=e.message}K.dang='';if(S.tab==='cn')render()}
+async function skNap(fs){const K=S.sk;K.loi=K.xong='';const ok=[],sai=[];for(const f of fs){K.dang='Đang đọc '+f.name+'…';render();S.moreAt=Date.now();try{const R=await skPdf(f);K.dang='Đang đối chiếu…';render();
+      const r=await skGoi('tcSkTai',{tk:R.tk,tuNg:R.tu,den:R.den,dau:R.dau,cuoi:R.cuoi,file:f.name,rows:R.rows.map(z=>[z.ngay,z.ma,z.no,z.co,z.nd,z.dtac])});ok.push(f.name+': '+(r.res.dup?'đã nhận':r.res.them?r.res.them+' dòng mới':'đã nạp trước đó, không thêm dòng nào'))}catch(e){sai.push(f.name+': '+e.message)}}
+  K.dang='';K.tick={};K.xong=ok.join(' · ');K.loi=sai.join(' · ');if(S.tab==='cn')render();scrollTo(0,0)}
+const skNh=()=>{const R=S.sk.d.rows,f=t=>R.filter(o=>o.tt===t);return{khop:f('khop'),lech:f('lech'),da:f('da'),tm:f('tm'),khac:f('khac')}},skChon=()=>{const N=skNh();return N.khop.concat(N.lech.filter(o=>o.dx&&S.sk.tick[o.id]))};
+function skDong(o,lech){const K=S.sk,ten=o.dt||o.dtac||(o.tt==='tm'||o.tt==='khac'?o.ly:'Chưa rõ tên');
+  return `<div class="row" style="align-items:flex-start;gap:10px;padding:10px 0" data-sk="${esc(o.ma)}"><div class="t"><div class="n">${esc(ten)}${o.hd?' · HĐ '+esc(o.hd):''}</div><div class="s">${esc(dmy(o.ngay))} · ${esc(o.bank)}${lech?'':' · '+esc(o.ly)}</div>
+    ${lech?`<div style="background:#FEF3C7;color:#78350F;border-radius:8px;padding:6px 10px;margin-top:6px;font-size:14px;font-weight:600">${esc(o.ly)}</div><div class="s" style="margin-top:4px;overflow-wrap:anywhere">${esc(String(o.nd).slice(0,160))}</div>`:''}
+    ${lech&&o.dx?`<label style="display:flex;gap:10px;align-items:center;min-height:44px;margin-top:4px;font-weight:600"><input type="checkbox" class="sk-ck" data-id="${esc(o.id)}" ${K.tick[o.id]?'checked':''} ${K.dang?'disabled':''} style="width:24px;height:24px;flex:none">${esc(o.dx)}</label>`:''}</div>
+    <b style="white-space:nowrap;color:${o.co?'#166534':'#9A3412'}">${o.co?'+':'-'}${fmtN(o.tien)}</b></div>`}
+function skThe(k,ten,nen,chu,L,mo0,lech){if(!L.length)return '';const K=S.sk,mo=K.mo[k]==null?mo0:K.mo[k];
+  return `<div class="card" style="padding:0;overflow:hidden"><button data-act="sk-mo" data-k="${k}" aria-expanded="${mo}" style="display:flex;width:100%;gap:8px;align-items:center;min-height:48px;border:0;border-radius:0;background:${nen};color:${chu};text-align:left;font:inherit;padding:10px 12px"><span>${mo?'▾':'▸'}</span><b style="flex:1">${ten}</b><b>${L.length}</b></button>${mo?`<div style="padding:0 12px 4px">${L.map(o=>skDong(o,lech)).join('')}</div>`:''}</div>`}
+function rSk(){const K=S.sk,d=K.d;if(!d&&!K.dang&&!K.loi){K.dang='Đang tải…';setTimeout(()=>skTai(),0)}
+  const nut=(t,x)=>`<button class="chip" data-act="${x}" style="min-height:44px">${t}</button>`,loi=K.loi?`<div class="alert bad" role="alert" id="sk-loi">${esc(K.loi)}</div>`:'',xong=K.xong?`<div class="alert ok" role="status" id="sk-xong">${esc(K.xong)}</div>`:'';
+  const nap=`<label style="display:flex;align-items:center;justify-content:center;min-height:52px;margin-top:10px;border:2px dashed #1E3A8A;border-radius:12px;color:#1E3A8A;font-weight:700;cursor:pointer">Nạp sổ phụ MB và VPBank (PDF)<input id="sk-f" type="file" accept="application/pdf,.pdf" multiple ${K.dang?'disabled':''} style="position:absolute;width:1px;height:1px;opacity:0"></label>`;
+  const dau=(t)=>`${nut('‹ Công nợ','sk-dong')}<div class="card" style="margin-top:10px"><h2>${t}</h2><div class="mut">App tự ghép với Công nợ. C.P và KTO chỉ kiểm chỗ lệch.</div>${d&&d.ths.length>1?`<label>Tháng</label><select id="sk-th" ${K.dang?'disabled':''}>${d.ths.map(m=>`<option value="${m}" ${m===d.th?'selected':''}>${m.slice(5)}/${m.slice(0,4)}${d.dem[m]&&d.dem[m].khop+d.dem[m].lech?' · còn '+(d.dem[m].khop+d.dem[m].lech)+' dòng':''}</option>`).join('')}</select>`:''}${nap}${K.dang?`<div class="mut" role="status" style="margin-top:8px">${esc(K.dang)}</div>`:''}</div>${loi}${xong}`;
+  if(!d||!d.th)return dau('Đối chiếu sổ phụ')+(d?'<div class="card mut">Chưa nạp sổ phụ nào. Tải file SP_… từ MB, chọn vào đây.</div>':'');
+  const N=skNh(),C=skChon(),tong=C.reduce((s,o)=>s+o.tien,0),ghi=N.da.filter(o=>o.tn),kiem=d.kys.every(k=>k.kiem),k0=d.kys.find(k=>k.kiem);
+  return dau('Đối chiếu tháng '+d.th.slice(5)+'/'+d.th.slice(0,4))+`<div class="card">${['MB','VPBank'].map(b=>{const k=d.kys.find(x=>x.bank===b);return `<div class="row"><div class="t"><div class="n">Sổ phụ ${b}</div><div class="s">${k?esc(dmy(k.tu))+' đến '+esc(dmy(k.den))+' · '+k.n+' dòng · chi '+fmtN(k.no)+' · thu '+fmtN(k.co)+' · số cuối '+fmtN(k.cuoi):'chưa nạp'}</div></div><span class="${k?'ok':'mut'}">${k?'Khớp số dư':'–'}</span></div>`}).join('')}</div>
+    ${skThe('khop','App đã tự ghép, chờ ghi','#DCFCE7','#14532D',N.khop,true)}${skThe('lech','Chỗ lệch cần C.P và KTO kiểm','#FEF3C7','#78350F',N.lech,true,1)}
+    ${kiem&&!C.length?`<div class="alert ok" role="status">${esc(k0.kiem)} đã kiểm lúc ${esc(gio7(+k0.kiemTs))}.</div>`:`<div class="btns"><button class="pri" data-act="sk-ghi" style="flex:1;min-height:52px;background:#C2410C;border-color:#C2410C" ${K.dang?'disabled':''}>${K.dang?esc(K.dang):C.length?`Đã kiểm, ghi ${C.length} khoản · ${fmtN(tong)} đ`:'Đã kiểm, không có khoản cần ghi'}</button></div><div class="mut" style="font-size:13px;margin:6px 2px">Chưa bấm “Đã kiểm” thì app chưa ghi gì. Chỗ lệch không tự ghi, trừ dòng được tick.</div>`}
+    <div class="btns"><button data-act="sk-xls" ${K.dang?'disabled':''}>Xuất Excel cho KTO</button>${ghi.length?`<button data-act="sk-huy" ${K.dang?'disabled':''}>Hoàn tác ${ghi.length} khoản đã ghi</button>`:''}</div>
+    ${skThe('da','Công nợ đã có, không ghi nữa','#DBEAFE','#1E3A8A',N.da,false)}${skThe('tm','Tiền mặt, KTO lo','#E2E8F0','#1E293B',N.tm,false)}${skThe('khac','Không phải công nợ','#E2E8F0','#1E293B',N.khac,false)}`}
+const gio7=t=>{const x=new Date(t+7*36e5).toISOString();return x.slice(11,16)+' '+x.slice(8,10)+'/'+x.slice(5,7)+'/'+x.slice(0,4)};
+async function skXls(){const K=S.sk,d=K.d;K.loi='';if(!window.XLSX&&!(await loadJs(LIB.xlsx))){K.loi='Không tải được bộ tạo Excel (cần mạng).';render();return}
+  const TT={khop:'Đã ghép, chờ ghi',lech:'LỆCH, cần kiểm',da:'Công nợ đã có',tm:'Tiền mặt, KTO lo',khac:'Không phải công nợ'},H=['Ngày','Ngân hàng','Số bút toán','Chi (đ)','Thu (đ)','Đối tượng trên Công nợ','Số HĐ','Kết quả','Ghi rõ','Nội dung chuyển khoản','Tên bên kia'],g=o=>[dmy(o.ngay)+'/'+o.ngay.slice(0,4),o.bank,o.ma,o.no||'',o.co||'',o.dt,o.hd,TT[o.tt],o.ly,o.nd,o.dtac].map((v,i)=>i===0&&/\/\d{4}\/\d{4}$/.test(v)?v.slice(0,-5):v);
+  const w=XLSX.utils.book_new(),them=(n,L,dau)=>{const A=[...dau,H,...L.map(g)],a=XLSX.utils.aoa_to_sheet(A);a['!cols']=[12,10,20,15,15,28,12,20,60,60,34].map(c=>({wch:c}));Object.keys(a).forEach(k=>{if(/^[DE]\d+$/.test(k)&&a[k].t==='n')a[k].z='#,##0'});XLSX.utils.book_append_sheet(w,a,n)};
+  them('Chỗ lệch',d.rows.filter(o=>o.tt==='lech'),[['Chỗ lệch tháng '+d.th.slice(5)+'/'+d.th.slice(0,4)+', C.P và KTO kiểm'],[]]);
+  them('Tất cả',d.rows,[...d.kys.map(k=>['Sổ phụ '+k.bank,'Số dư đầu',k.dau,k.no,k.co,'Số dư cuối',k.cuoi]),[]]);XLSX.writeFile(w,'Doi-chieu-so-phu-'+d.th+'.xlsx');toast('Đã tạo file Excel.')}
+document.addEventListener('change',e=>{const t=e.target,K=S.sk;if(!t||!K||S.tab!=='cn')return;if(t.id==='sk-f'){const f=[...t.files];if(f.length&&!K.dang)skNap(f);return}
+  if(t.id==='sk-th'){K.loi=K.xong='';skTai(t.value);return}if(t.classList&&t.classList.contains('sk-ck')){S.moreAt=Date.now();K.tick[t.dataset.id]=t.checked;render()}});
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-act^="sk-"]');if(!b)return;const a=b.dataset.act;S.moreAt=Date.now();
+  if(a==='sk-vao'){S.sk={d:null,tick:{},mo:{},loi:'',xong:'',dang:''};render();scrollTo(0,0);return}if(a==='sk-dong'){if(S.sk&&S.sk.dang)return;S.sk=null;render();return}const K=S.sk;if(!K||K.dang)return;
+  if(a==='sk-mo'){const k=b.dataset.k;K.mo[k]=b.getAttribute('aria-expanded')!=='true';render();return}
+  if(a==='sk-xls'){await skXls();return}
+  if(a==='sk-huy'&&b.dataset.ok!=='1'){b.dataset.ok='1';b.textContent='Bấm lần nữa để hoàn tác';return}
+  if(a==='sk-ghi'||a==='sk-huy'){const th=K.d.th,C=skChon();K.loi=K.xong='';K.dang=a==='sk-ghi'?'Đang ghi…':'Đang hoàn tác…';render();
+    try{const r=await skGoi(a==='sk-ghi'?'tcSkGhi':'tcSkHuy',a==='sk-ghi'?{th,chon:C.map(o=>[o.id,o.sig])}:{th});K.tick={};K.xong=r.res.dup?'Đã lưu từ lần bấm trước.':a==='sk-huy'?'Đã hoàn tác '+r.res.n+' khoản.':r.res.n?'Đã ghi '+r.res.n+' khoản vào Công nợ, tổng '+fmtN(r.res.tong)+' đ.':'Đã lưu là đã kiểm, không ghi khoản nào.'}
+    catch(x){K.loi=x.message;const tk=K.tick,c=await callOnce('tcSkLoad',{th},true).catch(()=>null);if(c&&c.sk&&S.sk){K.d=c.sk;K.tick=tk;if(a==='sk-ghi'&&C.length&&C.every(o=>{const q=c.sk.rows.find(z=>z.id===o.id);return q&&q.tn})){K.loi='';K.tick={};K.xong='Đã ghi '+C.length+' khoản vào Công nợ (mạng chập chờn nhưng máy chủ đã nhận).'}}}
+    K.dang='';if(S.tab==='cn')render();scrollTo(0,0)}});
 
 function rMore(){hdcHoi();
   if(!chu())return backBtn+'<div class="card mut">Trang này chỉ dành cho giám đốc.</div>';

@@ -445,7 +445,7 @@ async function sbLoad(){
     allUsers:chu?(users.b||[]).map(x=>({id:x.id,name:x.name,role:x.role,active:x.active,hasPin:x.hasPin,manv:x.manv})):null,
     may:sbRows('may',r=>r.code).filter(act),sp:sbRows('sp',r=>r.code).filter(act),kh:sbRows('kh',r=>r.id).filter(x=>x.date>=f&&x.date<=to),
     sl:rec('sl'),dm:rec('dm'),vt:sbRows('vt',r=>r.code),nvl:nvlAll.filter(act),nvlx:nvlAll.filter(x=>x.active==='0'),
-    dc:sbRows('dc',r=>r.id).filter(x=>x.status==='kho'||x.status==='xuong'),kls:klsAll.filter(x=>x.date>=sbAdd(t,-60)),
+    dc:sbRows('dc',r=>r.id).filter(x=>x.status==='kho'||x.status==='xuong'),kls:klsAll.filter(x=>x.date>=sbAdd(t,-60)||(x.date>=sbAdd(t,-400)&&(/^Huỷ /.test(x.note||'')||(x.act==='rxuat'&&/^Giao /.test(x.note||''))))),
     pn:sbRows('pn',r=>r.id).filter(x=>x.date>=sbAdd(t,-150)),kd,dg:rec('dg').sort((a,b)=>Number(a.ts)-Number(b.ts)),
     kmh:sbRows('kmh',r=>r.ma).filter(act),nhom:S.nhom,dmuc:chu?sbRows('dmuc',r=>r.id):[],nv:chu?sbRows('nv',r=>r.manv):null,
     dt:sbRows('dt',r=>r.id).filter(act).map(x=>{const o={id:x.id,loai:x.loai,ma:x.ma,ten:x.ten,vt:x.vt};if(chu)o.hanTT=H[x.id]||'';return o}),
@@ -2265,7 +2265,7 @@ function rCd(){const s=S.site;return backBtn+`<div class="card"><h2>📍 Vị tr
   <div class="btns"><button class="pri" data-act="site-set">📍 Lấy vị trí hiện tại</button></div></div>
   <div class="card"><h2>📡 Bộ đếm ESP32</h2><div class="mut">Máy có bộ đếm gửi số thẳng vào app bằng khoá thiết bị. Tạo khoá: trong Apps Script chạy hàm <b>taoKhoaThietBi</b>, chép khoá trong Nhật ký thực thi vào firmware. Không dán khoá vào chat.</div></div>
   <div class="card"><h2>🗂 Danh mục</h2><div class="mut">Mã hàng theo app Tổng (cột code), mã kế toán KTO ở cột mkt, mã cũ ở cột alias. Sửa trực tiếp trong Google Sheet: NVL, SanPham (perCarton = số cái/thùng), MaKiem, DinhMuc, NhanVien, DoiTac, May; sửa xong bấm ↻ trong app. Trang CuaRa là cửa ra cho App Tổng (Claude đọc lúc 17h40), không sửa tay trừ cột trangThai.</div></div>`}
-const APPV='v143';
+const APPV='v144';
 let SWV='…';
 function verTxt(){return `index.html ${APPV} · KhoTP.gs ${S.khov?S.khov:'chưa nối (chưa dán KhoTP mới?)'} · sw.js ${SWV}`}
 function verLoad(){try{fetch('sw.js',{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const V = '([^']+)'/);SWV=m?m[1]:'?'}).catch(()=>{})}catch(e){}}
